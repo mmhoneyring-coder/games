@@ -1,0 +1,809 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>コイン弾きゲーム（仮）</title>
+<style>
+  :root{
+    --bg:#161718; --panel:#222426; --panel2:#2b2e31; --text:#f3f4f4; --muted:#afb4b8;
+    --border:#44494e; --accent:#79b7ff; --danger:#ff7e7e; --ok:#77d69a;
+  }
+  *{box-sizing:border-box}
+  html,body{width:100%;height:100%;overflow:hidden}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45;display:flex;justify-content:center;align-items:flex-start}
+  button,input,select{font:inherit}
+  button{min-height:42px;border:1px solid var(--border);border-radius:10px;background:var(--panel2);color:var(--text);padding:8px 12px;cursor:pointer}
+  button:disabled{opacity:.4;cursor:not-allowed}
+  button.active{outline:2px solid var(--accent);border-color:var(--accent)}
+  .app{width:100%;max-width:620px;margin:0 auto;padding:8px;display:grid;grid-template-columns:1fr;gap:6px;transform-origin:top center;will-change:transform}
+  .main{min-width:0}
+  .side{display:none}
+  .topbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:4px;align-items:center;margin-bottom:3px}
+  .stat{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:3px 6px;min-width:0;display:flex;align-items:baseline;justify-content:center;gap:4px}
+  .stat b{display:inline;font-size:14px;line-height:1}
+  .stat small{color:var(--muted);font-size:9px;line-height:1}
+  .tables{display:none}
+  .table-card{padding:6px;background:var(--panel);border:1px solid var(--table-color,var(--border));border-radius:10px;cursor:pointer;box-shadow:inset 0 3px 0 var(--table-color,transparent)}
+  .table-card.active{outline:2px solid var(--table-color,var(--accent));border-color:var(--table-color,var(--accent))}
+  .table-card canvas{display:block;width:100%;aspect-ratio:37/80;border-radius:6px;background:#313537}
+  .table-label{display:flex;justify-content:space-between;gap:6px;font-size:12px;margin-bottom:4px;color:var(--muted)}
+  .compare-toolbar{display:grid;grid-template-columns:1fr;gap:6px;margin-bottom:8px;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:7px}
+  .combo-badge{display:none}
+  .compare-panel{min-width:0;background:#1c1e20;border:1px solid var(--border);border-radius:9px;padding:7px}
+  .compare-head{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;font-size:12px}
+  .board-wrap{position:relative;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:8px;overflow:hidden}
+  #board{display:block;width:100%;height:auto;aspect-ratio:37/80;touch-action:none;border-radius:8px;background:#34383a}
+  .controls{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:10px;margin-top:10px}
+  .play-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .play-actions .coin-buttons{display:contents}
+  .coin-buttons button{display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .play-actions button{min-width:0;min-height:46px}
+  .coin-buttons small{color:var(--muted)}
+  .physics-compare{display:none}
+  .physics-compare-head,.control-compare-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+  .mode-buttons{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .mode-buttons button{min-height:38px;padding:5px 7px}
+  .mode-note{display:block;color:var(--muted);font-size:11px;margin-top:6px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .row>*{flex:1 1 120px}
+  .board-toast{position:absolute;left:12px;right:12px;bottom:14px;z-index:4;display:none;justify-content:center;pointer-events:none}
+  .board-toast.show{display:flex}
+  .board-toast>span{max-width:94%;padding:7px 10px;border:1px solid rgba(255,255,255,.18);border-radius:9px;background:rgba(18,20,22,.9);color:var(--text);font-size:12px;line-height:1.35;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+  details{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:10px}
+  summary{cursor:pointer;font-weight:650}
+  .param{display:grid;grid-template-columns:1fr 90px;gap:8px;align-items:center;margin-top:8px}
+  .param label{font-size:13px;color:var(--muted)}
+  .param input{width:100%}
+  .param output{text-align:right;font-variant-numeric:tabular-nums}
+  .group-title{margin-top:10px;font-size:13px;font-weight:700}
+  #testOut{white-space:pre-wrap;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:#111;border:1px solid var(--border);border-radius:8px;padding:8px;max-height:210px;overflow:auto}
+  .modal{position:absolute;inset:8px;display:none;align-items:center;justify-content:center;background:rgba(10,11,12,.78);border-radius:8px;padding:20px;text-align:center}
+  .modal.show{display:flex}
+  .result{background:#242729;border:1px solid var(--border);border-radius:14px;padding:20px;max-width:420px;width:100%}
+  .result h2{margin-top:0}.result .big{font-size:32px;font-weight:800}
+  #exchangeModal{z-index:3}
+  .exchange-note{margin-top:8px;color:var(--muted);font-size:13px}
+  .stat-head{display:flex;align-items:center;justify-content:space-between;gap:4px}
+  .settings-mini{min-height:28px;padding:2px 7px;border-radius:8px;font-size:10px;line-height:1}
+  .settings-modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:18px;z-index:30}
+  .settings-modal.show{display:flex}
+  .settings-backdrop{position:absolute;inset:0;background:rgba(6,7,8,.72)}
+  .settings-card{position:relative;width:min(360px,100%);background:#242729;border:1px solid var(--border);border-radius:14px;padding:14px;box-shadow:0 12px 36px rgba(0,0,0,.38)}
+  .settings-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .settings-close{min-height:30px;padding:4px 9px;font-size:12px}
+  .settings-section-title{font-size:12px;color:var(--muted);margin-bottom:6px}
+  .settings-card .mode-note{margin-top:8px}.settings-help{margin-top:12px;padding-top:10px;border-top:1px solid var(--border);color:var(--muted);font-size:12px;line-height:1.55}
+  @media(max-width:900px){
+    .app{grid-template-columns:1fr;max-width:620px;padding:5px}
+    .side{order:2}.main{order:1}
+    .topbar{grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:3px;margin-bottom:3px}
+    .stat{min-width:0;padding:3px 4px}.stat b{font-size:13px}.stat small{font-size:8px}
+    .compare-toolbar{gap:5px;margin-bottom:7px;padding:5px}.compare-panel{padding:5px}.compare-head{font-size:11px}.compare-toolbar .mode-note{display:none}.compare-toolbar .mode-buttons{gap:4px}.compare-toolbar .mode-buttons button{min-height:34px;padding:3px 4px;font-size:12px}
+    .tables{grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:7px}
+    .table-card{padding:3px}.table-card canvas{aspect-ratio:2/1}.table-label{font-size:10px;margin-bottom:2px}.table-label span:last-child{display:none}
+    .board-wrap{padding:4px;border-radius:9px}#board{border-radius:6px}
+    .controls{margin-top:5px;padding:6px}.play-actions{gap:4px}.coin-buttons button{min-height:44px;padding:3px 2px}.play-actions>#stopBtn{padding:3px 2px}.coin-buttons small{font-size:10px}
+    .board-toast{left:8px;right:8px;bottom:10px}.board-toast>span{padding:6px 8px;font-size:11px}
+    .controls .row{margin-top:5px}.controls .row button{min-height:36px;padding:5px 8px}
+    details{padding:8px}.side{gap:7px}
+  }
+  @media(max-width:420px){
+    .app{padding:4px}.topbar{gap:2px}.stat{padding:2px 3px}.stat b{font-size:12px}.stat small{font-size:8px}.tables{gap:3px}.compare-toolbar{grid-template-columns:1fr 1fr}.compare-head small{display:none}
+    .coin-buttons button{font-size:14px}.coin-buttons small{font-size:9px}
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <section class="main">
+    <div class="topbar">
+      <div class="stat"><small>所持</small><b id="walletTotal">0</b></div>
+      <div class="stat"><small>収支</small><b id="net">0</b></div>
+      <div class="stat"><small>発射</small><b id="shots">0</b></div>
+      <button id="settingsBtn" class="settings-mini" type="button">設定</button>
+    </div>
+    <div class="settings-modal" id="settingsModal" aria-hidden="true">
+      <div class="settings-backdrop" id="settingsBackdrop"></div>
+      <div class="settings-card" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+        <div class="settings-head"><strong id="settingsTitle">設定</strong><button id="settingsCloseBtn" class="settings-close" type="button">閉じる</button></div>
+        <div class="settings-section-title">操作方式</div>
+        <div class="mode-buttons">
+          <button id="pullModeBtn" type="button">引っ張り</button>
+          <button id="swipeModeBtn" type="button">スワイプ</button>
+        </div>
+        <small class="mode-note" id="controlModeDesc">引いた方向と反対へ発射。離すまで角度と力を調整できます。</small>
+        <div class="settings-help">
+          <div class="settings-section-title">遊び方</div>
+          <div id="settingsHelpText">STARTで投入位置を決め、盤面の好きな場所から下へ引っ張って離します。左右端タップ／横スワイプで台を移動できます。</div>
+        </div>
+        <small id="controlModeName" hidden>引っ張り</small>
+      </div>
+    </div>
+    <div class="tables" id="tables"></div>
+    <div class="board-wrap">
+      <canvas id="board" width="444" height="960" aria-label="コイン弾き盤面"></canvas>
+      <div class="modal" id="resultModal"><div class="result" id="resultBox"></div></div>
+      <div class="modal" id="exchangeModal" aria-hidden="true"><div class="result">
+        <h2 id="exchangeTitle">両替</h2>
+        <div id="exchangeText"></div>
+        <div class="exchange-note" id="exchangeNote"></div>
+        <div class="row"><button id="exchangeAcceptBtn" type="button">両替する</button><button id="exchangeDeclineBtn" type="button">しない</button></div>
+      </div></div>
+      <div class="board-toast" id="notice" aria-live="polite"><span></span></div>
+    </div>
+    <div class="controls">
+      <div class="play-actions">
+        <div class="coin-buttons" id="coinButtons"></div>
+        <button id="stopBtn">やめる</button>
+      </div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <details id="labPanel">
+      <summary>AI調整Lab（TEST-ONLY）</summary>
+      <div class="group-title">共通</div>
+      <div class="param"><label for="spawnCount">初期通常コイン枚数</label><span><input id="spawnCount" type="range" min="8" max="70" step="1"><output id="spawnCountOut"></output></span></div>
+      <div class="param"><label for="refillCount">補充1回の通常コイン</label><span><input id="refillCount" type="range" min="2" max="16" step="1"><output id="refillCountOut"></output></span></div>
+      <div class="group-title">50（10円相当の操作感）</div>
+      <div class="param"><label for="s50">動き出し抵抗</label><span><input id="s50" type="range" min="8" max="35" step="1"><output id="s50Out"></output></span></div>
+      <div class="param"><label id="p50Label" for="p50">力積係数</label><span><input id="p50" type="range" min="24" max="40" step="0.5"><output id="p50Out"></output></span></div>
+      <div class="param"><label for="f50">滑走摩擦</label><span><input id="f50" type="range" min="140" max="380" step="10"><output id="f50Out"></output></span></div>
+      <div class="param"><label for="t50">通常域上限</label><span><input id="t50" type="range" min="70" max="160" step="1"><output id="t50Out"></output></span></div>
+      <div class="group-title">200（100円相当）</div>
+      <div class="param"><label for="s200">動き出し抵抗</label><span><input id="s200" type="range" min="10" max="42" step="1"><output id="s200Out"></output></span></div>
+      <div class="param"><label id="p200Label" for="p200">力積係数</label><span><input id="p200" type="range" min="24" max="40" step="0.5"><output id="p200Out"></output></span></div>
+      <div class="param"><label for="f200">滑走摩擦</label><span><input id="f200" type="range" min="140" max="380" step="10"><output id="f200Out"></output></span></div>
+      <div class="param"><label for="t200">通常域上限</label><span><input id="t200" type="range" min="90" max="165" step="1"><output id="t200Out"></output></span></div>
+      <div class="group-title">500（500円相当）</div>
+      <div class="param"><label for="s500">動き出し抵抗</label><span><input id="s500" type="range" min="16" max="55" step="1"><output id="s500Out"></output></span></div>
+      <div class="param"><label id="p500Label" for="p500">力積係数</label><span><input id="p500" type="range" min="24" max="40" step="0.5"><output id="p500Out"></output></span></div>
+      <div class="param"><label for="f500">滑走摩擦</label><span><input id="f500" type="range" min="140" max="400" step="10"><output id="f500Out"></output></span></div>
+      <div class="param"><label for="t500">通常域上限</label><span><input id="t500" type="range" min="110" max="170" step="1"><output id="t500Out"></output></span></div>
+      <div class="row"><button id="applyBtn">値を反映して新規生成</button><button id="resetParamsBtn">初期値へ</button></div>
+    </details>
+
+    <details>
+      <summary>内部テスト</summary>
+      <div class="row"><button id="testBtn">セルフテスト実行</button></div>
+      <pre id="testOut">未実行</pre>
+    </details>
+  </aside>
+</div>
+<script>
+(() => {
+  'use strict';
+  // 盤面はスマホ縦画面に近い約9:19.5。最終UIではこの比率を画面いっぱいへ拡大する。
+  const W=444,H=960,OUT_Y=20,GOAL_Y=144,LAUNCH_Y=848,MAX_PULL=175,STEP=1/120;
+  const SETTLE_JUDGE_DELAY=.42;
+  // 操作量の上限(175)は維持し、引っ張り操作だけ指を動かせる距離を長くして微調整しやすくする。
+  const PULL_MAX_DISTANCE=420;
+  const SWIPE_MAX_DISTANCE=260,SWIPE_MAX_MS=650,SWIPE_MIN_DISTANCE=18;
+  // 視点をさらに近づけるTESTとしてコインを大きくし、初期枚数も半減。滑走距離は表示拡大率に合わせて延長する。
+  // さらに、実戦で奥へ落としにくかったため距離側だけTEST補正を加える。
+  // 入力・パワーカーブ・質量・衝突時の初速はこの調整では変更しない。
+  const ORIGINAL_RADII={50:16.2,200:15.5,500:18.2};
+  const DISTANCE_EXTRA=1.25;
+  // 距離を『低摩擦で長く滑る』のではなく、発射直後の勢いで作る共通TEST。
+  // 初速を上げたぶん基礎減速を二乗で強め、無衝突の大枠の射程は保つ。低速域ではさらにブレーキを強めて尾を短くする。
+  const LAUNCH_KICK_GAIN=1.65,BASE_BRAKE_GAIN=LAUNCH_KICK_GAIN*LAUNCH_KICK_GAIN;
+  const LOW_SPEED_BRAKE_START=280,LOW_SPEED_BRAKE_MAX=2.15;
+  const NOMINAL_FLICK_TIME=.085,REST_IMPULSE_FACTOR=.35;
+  // 発射したコインはよく滑って押し込みやすく、盤面側のコインは止まりやすく押されにくくする。
+  const SHOT_FRICTION_SCALE=.90,BOARD_FRICTION_SCALE=1.15,SHOT_PUSH_SCALE=1.15,BOARD_PUSH_RESIST_SCALE=1.35;
+  const START_WALLET={50:12,200:7,500:2};
+  // 手持ちが0枚になったときだけ使える非常用両替。必ず1段上のコインから崩し、等価交換にはしない。
+  const EXCHANGE_RULES={
+    '50':{from:'200',fromCount:1,toCount:3},
+    '200':{from:'500',fromCount:1,toCount:2}
+  };
+  const LEGACY_DEFAULTS={spawnCount:10,refillCount:3,
+    profiles:{
+      50:{value:50,r:32.0,m:4.5,startPull:12,friction:230,restitution:.34,pushStrength:1.0,pushResistance:1.0,driveGain:7.1,strain:150,jitterDeg:13,fill:'#b87945',stroke:'#e3b185'},
+      200:{value:200,r:31.0,m:4.8,startPull:18,friction:230,restitution:.36,pushStrength:1.5,pushResistance:1.5,driveGain:6.3,strain:160,jitterDeg:11,fill:'#aeb6bd',stroke:'#e7ecef'},
+      500:{value:500,r:36.0,m:7.1,startPull:32,friction:240,restitution:.30,pushStrength:2.2,pushResistance:2.5,driveGain:5.0,strain:165,jitterDeg:9,fill:'#d5b159',stroke:'#f2d783'}
+    }};
+  const PHYSICS_DEFAULTS={spawnCount:10,refillCount:3,
+    profiles:{
+      50:{value:50,r:32.0,m:4.5,startPull:12,friction:230,restitution:.34,pushStrength:1.0,pushResistance:1.0,driveGain:32,strain:150,jitterDeg:13,fill:'#b87945',stroke:'#e3b185'},
+      200:{value:200,r:31.0,m:4.8,startPull:18,friction:230,restitution:.36,pushStrength:1.5,pushResistance:1.5,driveGain:32,strain:160,jitterDeg:11,fill:'#aeb6bd',stroke:'#e7ecef'},
+      500:{value:500,r:36.0,m:7.1,startPull:32,friction:230,restitution:.30,pushStrength:2.2,pushResistance:2.5,driveGain:32,strain:165,jitterDeg:9,fill:'#d5b159',stroke:'#f2d783'}
+    }};
+  const MODE_META={
+    legacy:{label:'ゲーム的モデル',desc:'ゲーム的：コインごとの発射係数・摩擦などを直接調整して狙った手触りを作る。'},
+    physics:{label:'物理モデル',desc:'物理的：入力を力積へ変換し、質量・運動量・エネルギー・静止抵抗を反映。'}
+  };
+  const CONTROL_META={
+    pull:{label:'引っ張り',desc:'引いた方向と反対へ発射。離すまで角度と力を調整できます。'},
+    swipe:{label:'スワイプ',desc:'コインから発射方向へ一気にスワイプ。方向と距離そのものが入力になります。'}
+  };
+  // 4台は色でも識別する。左右端の色帯は、タップすると移動する先の台の色。
+  const TABLE_THEMES=[
+    {name:'青',accent:'#5aa7ff',base:'#343a40',goal:'#28506a',edge:'rgba(90,167,255,.42)'},
+    {name:'橙',accent:'#e6a557',base:'#3d3933',goal:'#65492b',edge:'rgba(230,165,87,.42)'},
+    {name:'緑',accent:'#6cc68a',base:'#333c36',goal:'#2d5c3c',edge:'rgba(108,198,138,.42)'},
+    {name:'紫',accent:'#b494ed',base:'#393641',goal:'#51406e',edge:'rgba(180,148,237,.42)'}
+  ];
+  const TABLE_EDGE_ZONE=56,TABLE_EDGE_SWITCH_Y=H*2/3;
+  const TABLE_SWIPE_MIN=72,TABLE_SWIPE_AXIS_RATIO=1.35;
+  const REFILL_STYLE={fill:'#5aa9c9',stroke:'#b6e8fb'};
+  let physicsMode='legacy',controlMode='pull';
+  const cfgByMode={legacy:clone(LEGACY_DEFAULTS),physics:clone(PHYSICS_DEFAULTS)};
+  let cfg=cfgByMode[physicsMode],game=null,acc=0,last=performance.now(),raf=0;
+  let comparisonSeed=(Date.now()>>>0);
+  let selected='200',launchX=W/2,launchY=0,drag=null,settleTimer=0,shotPending=false;
+  let exchangePendingType=null,exchangeOfferType=null,exchangeModalOpen=false;
+  const board=document.querySelector('#board'),ctx=board.getContext('2d');
+  const els={tables:document.querySelector('#tables'),walletTotal:document.querySelector('#walletTotal'),net:document.querySelector('#net'),shots:document.querySelector('#shots'),coinButtons:document.querySelector('#coinButtons'),notice:document.querySelector('#notice'),resultModal:document.querySelector('#resultModal'),resultBox:document.querySelector('#resultBox'),exchangeModal:document.querySelector('#exchangeModal'),exchangeTitle:document.querySelector('#exchangeTitle'),exchangeText:document.querySelector('#exchangeText'),exchangeNote:document.querySelector('#exchangeNote'),exchangeAcceptBtn:document.querySelector('#exchangeAcceptBtn'),exchangeDeclineBtn:document.querySelector('#exchangeDeclineBtn'),stopBtn:document.querySelector('#stopBtn'),settingsBtn:document.querySelector('#settingsBtn'),testOut:document.querySelector('#testOut')};
+
+  function clone(o){return JSON.parse(JSON.stringify(o));}
+  function displayScaleFor(type){const key=String(type)==='refill'?'200':String(type);return profile(key).r/ORIGINAL_RADII[key];}
+  function travelScaleFor(type){return displayScaleFor(type)*DISTANCE_EXTRA;}
+  function lowSpeedBrakeMultiplier(speed){const t=clamp(1-speed/LOW_SPEED_BRAKE_START,0,1);return 1+(LOW_SPEED_BRAKE_MAX-1)*t*t;}
+  function effectiveFriction(c,speed=Infinity){const roleScale=c.isShot?SHOT_FRICTION_SCALE:BOARD_FRICTION_SCALE;return c.friction/Math.max(1e-9,c.travelScale||1)*BASE_BRAKE_GAIN*lowSpeedBrakeMultiplier(speed)*roleScale;}
+  function mulberry32(seed){return function(){let t=seed+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296;}}
+  function walletValue(w){return w[50]*50+w[200]*200+w[500]*500;}
+  function fmt(n){return n.toLocaleString('ja-JP');}
+  function profile(type){return cfg.profiles[type];}
+  // 点線より下をSTARTゾーンとして使う。タップで投入位置を決め、引っ張り操作は盤面上の任意位置から始められる。
+  function launchBounds(type=selected){
+    const r=profile(type).r,margin=8;
+    return {minX:r+margin,maxX:W-r-margin,minY:LAUNCH_Y+r+6,maxY:H-r-margin};
+  }
+  function resetLaunchPosition(type=selected){
+    const b=launchBounds(type);launchX=W/2;launchY=(b.minY+b.maxY)/2;
+  }
+  function clampLaunchPosition(x,y,type=selected){
+    const b=launchBounds(type);return {x:clamp(x,b.minX,b.maxX),y:clamp(y,b.minY,b.maxY)};
+  }
+  function placeLaunchCoin(x,y){const q=clampLaunchPosition(x,y);launchX=q.x;launchY=q.y;}
+  function pullDistanceToInput(distance){return clamp(distance*MAX_PULL/PULL_MAX_DISTANCE,0,MAX_PULL);}
+  function swipeDistanceToInput(distance){return clamp(distance*MAX_PULL/SWIPE_MAX_DISTANCE,0,MAX_PULL);}
+  function inputLabel(v){return `${Math.round(v)} / ${MAX_PULL}`;}
+  // 操作量と実際に入るパワーを分離する。通常域までは1:1、力み開始後だけ感度が急上昇する。
+  // 値はTEST。最大付近の射程が従来から大きく変わらないよう、各コインの最大パワーを約205前後へ揃えた。
+  const POWER_CURVES={
+    50:[{width:15,gain:1.5},{width:7,gain:3},{width:Infinity,gain:5}],
+    200:[{width:10,gain:2},{width:Infinity,gain:5}],
+    500:[{width:5,gain:2},{width:Infinity,gain:6}]
+  };
+  function inputToPower(type,input){
+    const p=profile(type),base=clamp(input,0,MAX_PULL);
+    if(base<=p.strain)return base;
+    let rest=base-p.strain,power=p.strain;
+    for(const band of POWER_CURVES[String(type)]){
+      const take=Math.min(rest,band.width);power+=take*band.gain;rest-=take;if(rest<=1e-9)break;
+    }
+    return power;
+  }
+  function launchSpeedFromPower(type,power){
+    const p=profile(type),effective=Math.max(0,power-p.startPull);
+    return (physicsMode==='legacy' ? effective*p.driveGain : effective*p.driveGain/p.m)*LAUNCH_KICK_GAIN;
+  }
+  function launchSpeed(type,input){return launchSpeedFromPower(type,inputToPower(type,input));}
+  function launchImpulse(type,input){const p=profile(type);return p.m*launchSpeed(type,input);}
+  function launchEnergy(type,input){const p=profile(type),v=launchSpeed(type,input);return .5*p.m*v*v;}
+  function launchPower(type,input){return launchEnergy(type,input)/NOMINAL_FLICK_TIME;}
+  function restImpulseFor(p){return physicsMode==='physics' ? p.startPull*p.driveGain*REST_IMPULSE_FACTOR : 0;}
+  // 共通の「力みすぎ」モデル。主役は入力→パワー感度の急上昇。ランダム誤差は補助に弱める。
+  const STRAIN_EFFECTS=[
+    null,
+    {angleDeg:1.0,powerErr:.02,slipChance:0},
+    {angleDeg:1.8,powerErr:.03,slipChance:0},
+    {angleDeg:3.0,powerErr:.05,slipChance:0},
+    {angleDeg:4.5,powerErr:.08,slipChance:.02},
+    {angleDeg:6.5,powerErr:.12,slipChance:.05},
+    {angleDeg:9.0,powerErr:.18,slipChance:.10}
+  ];
+  // 力み6だけが長くならないよう、力み開始～最大入力を6段階へ配分する。後半ほど段階幅を短くする。
+  const STRAIN_STAGE_ENDS=[.34,.54,.68,.80,.90,1];
+  function strainStage(type,input){
+    const p=profile(type),over=input-p.strain;
+    if(over<=0)return 0;
+    const room=Math.max(1e-9,MAX_PULL-p.strain),ratio=clamp(over/room,0,1);
+    for(let i=0;i<STRAIN_STAGE_ENDS.length;i++)if(ratio<=STRAIN_STAGE_ENDS[i])return i+1;
+    return 6;
+  }
+  function humanInput(type,input,angle,seed){
+    const p=profile(type),stage=strainStage(type,input),intendedPower=inputToPower(type,input);
+    if(stage===0)return {stage,intendedPower,actualPower:intendedPower,actualAngle:angle,powerMul:1,slip:false,angleError:0};
+    const e=STRAIN_EFFECTS[stage],rng=mulberry32(seed>>>0);
+    const angleSigned=rng()+rng()-1,powerSigned=rng()+rng()-1;
+    let powerMul=1+powerSigned*e.powerErr,slip=false;
+    if(e.slipChance>0 && rng()<e.slipChance){
+      slip=true;powerMul=.40+rng()*.35;
+    }
+    const angleError=angleSigned*e.angleDeg*Math.PI/180;
+    const effective=Math.max(0,intendedPower-p.startPull);
+    const actualPower=Math.max(0,p.startPull+effective*powerMul);
+    return {stage,intendedPower,actualPower,actualAngle:angle+angleError,powerMul,slip,angleError};
+  }
+  function makeCoin(type,x,y){const p=profile(type);return {kind:'coin',type:String(type),value:p.value,r:p.r,m:p.m,friction:p.friction,travelScale:travelScaleFor(type),restitution:p.restitution,pushStrength:p.pushStrength||1,pushResistance:p.pushResistance||1,restImpulse:restImpulseFor(p),isShot:false,fill:p.fill,stroke:p.stroke,x,y,vx:0,vy:0,id:Math.random().toString(36).slice(2)};}
+  function makeRefill(x,y){const p=profile('200');return {kind:'refill',value:0,r:p.r,m:p.m,friction:p.friction,travelScale:travelScaleFor('200'),restitution:p.restitution,pushStrength:p.pushStrength||1,pushResistance:p.pushResistance||1,restImpulse:restImpulseFor(p),isShot:false,fill:REFILL_STYLE.fill,stroke:REFILL_STYLE.stroke,x,y,vx:0,vy:0,id:'r'+Math.random().toString(36).slice(2)};}
+  function overlaps(coins,x,y,r,pad=3){return coins.some(c=>Math.hypot(c.x-x,c.y-y)<c.r+r+pad);}
+  // 初期盤面は高額コインを厚めにし、補充は500の増えすぎを少し抑える。
+  function randomType(rng){const q=rng();return q<.25?'50':q<.75?'200':'500';}
+  function randomInitialType(rng){const q=rng();return q<.20?'50':q<.70?'200':'500';}
+  function findSpot(coins,rng,r,yMin=GOAL_Y+48,yMax=LAUNCH_Y-72,tries=800){
+    for(let i=0;i<tries;i++){const x=r+18+rng()*(W-2*(r+18));const y=yMin+rng()*(yMax-yMin);if(!overlaps(coins,x,y,r,3))return {x,y};}
+    return null;
+  }
+  function findSpotGuaranteed(coins,rng,r,yMin=GOAL_Y+48,yMax=LAUNCH_Y-58){
+    const random=findSpot(coins,rng,r,yMin,yMax,1200);if(random)return random;
+    const step=Math.max(12,Math.floor(r*1.15));
+    for(let y=yMin+r;y<=yMax-r;y+=step)for(let x=r+8;x<=W-r-8;x+=step){if(!overlaps(coins,x,y,r,0))return {x,y};}
+    return null;
+  }
+  function generateTable(seed,index){
+    const rng=mulberry32(seed),coins=[];
+    for(let i=0;i<cfg.spawnCount;i++){const type=randomInitialType(rng),p=profile(type),s=findSpot(coins,rng,p.r);if(s)coins.push(makeCoin(type,s.x,s.y));}
+    for(let i=0;i<2;i++){const s=findSpot(coins,rng,profile('200').r);if(s)coins.push(makeRefill(s.x,s.y));}
+    return {seed,index,coins,rngState:seed,shots:0,collected:0,refills:0};
+  }
+  function newGame(keepComparisonSeed=false){
+    if(!keepComparisonSeed)comparisonSeed=(Date.now()>>>0);
+    const base=comparisonSeed;game={baseSeed:base,tables:[0,1,2,3].map(i=>generateTable((base+1013904223*i)>>>0,i)),active:0,wallet:clone(START_WALLET),startWallet:walletValue(START_WALLET),shots:0,collected:0,ended:false};
+    selected='200';resetLaunchPosition();drag=null;settleTimer=0;shotPending=false;exchangePendingType=null;exchangeOfferType=null;exchangeModalOpen=false;els.resultModal.classList.remove('show');els.exchangeModal.classList.remove('show');els.exchangeModal.setAttribute('aria-hidden','true');updateUI();updateModeUI();setNotice('');
+  }
+  function activeTable(){return game.tables[game.active];}
+  function tableTheme(index=game.active){return TABLE_THEMES[index%TABLE_THEMES.length];}
+  function anyMoving(){return activeTable().coins.some(c=>Math.hypot(c.vx,c.vy)>.8);}
+  function canShoot(){return !game.ended && !anyMoving() && !shotPending && !exchangeModalOpen && game.wallet[selected]>0;}
+
+  function closeExchangeModal(){
+    exchangeModalOpen=false;exchangeOfferType=null;els.exchangeModal.classList.remove('show');els.exchangeModal.setAttribute('aria-hidden','true');
+  }
+  function maybeOfferExchange(){
+    const type=exchangePendingType;exchangePendingType=null;
+    const rule=type&&EXCHANGE_RULES[type];
+    if(!rule||game.wallet[type]!==0||game.wallet[rule.from]<rule.fromCount)return false;
+    const sourceValue=Number(rule.from)*rule.fromCount,targetValue=Number(type)*rule.toCount,loss=sourceValue-targetValue;
+    exchangeOfferType=type;exchangeModalOpen=true;
+    els.exchangeTitle.textContent=`${type}コインが0枚です`;
+    els.exchangeText.textContent=`${rule.from}コイン${rule.fromCount}枚を、${type}コイン${rule.toCount}枚に両替しますか？`;
+    els.exchangeNote.textContent=`${sourceValue}相当 → ${targetValue}相当（${loss}分減ります）`;
+    els.exchangeModal.classList.add('show');els.exchangeModal.setAttribute('aria-hidden','false');updateUI();
+    return true;
+  }
+  function acceptExchange(){
+    const type=exchangeOfferType,rule=type&&EXCHANGE_RULES[type];
+    if(!exchangeModalOpen||!rule)return;
+    if(game.wallet[type]!==0||game.wallet[rule.from]<rule.fromCount){closeExchangeModal();updateUI();return;}
+    game.wallet[rule.from]-=rule.fromCount;game.wallet[type]+=rule.toCount;
+    closeExchangeModal();updateUI();drawBoard();setNotice(`${rule.from}コイン${rule.fromCount}枚 → ${type}コイン${rule.toCount}枚に両替しました。`);
+  }
+  function declineExchange(){
+    const type=exchangeOfferType;if(!exchangeModalOpen)return;closeExchangeModal();updateUI();drawBoard();setNotice(`${type}コインは0枚のまま続行します。`);
+  }
+
+  function refillTable(table,source){
+    const rng=mulberry32(((table.seed ^ (table.refills+1)*2654435761)>>>0));
+    // 「次の補充メダル1枚」を優先して置き、その後に通常コインを足す。
+    const refillSpot=findSpotGuaranteed(table.coins,rng,profile('200').r,GOAL_Y+48,LAUNCH_Y-58);
+    if(refillSpot)table.coins.push(makeRefill(refillSpot.x,refillSpot.y));
+    let added=0;
+    for(let i=0;i<cfg.refillCount;i++){const type=randomType(rng),p=profile(type),s=findSpot(table.coins,rng,p.r,GOAL_Y+48,LAUNCH_Y-58);if(s){table.coins.push(makeCoin(type,s.x,s.y));added++;}}
+    table.refills++;
+    setNotice(`補充メダル：通常コイン${added}枚＋次の補充メダル${refillSpot?'1枚':'配置不能'}を追加。`);
+  }
+
+  function isTouchingOut(c){return c.y-c.r<=OUT_Y;}
+  function isHalfInGet(c){return c.y<GOAL_Y && !isTouchingOut(c);}
+  function resolveSettledZones(table){
+    const got=[],out=[];let refillGets=0;
+    for(let i=table.coins.length-1;i>=0;i--){
+      const c=table.coins[i],isOut=isTouchingOut(c),isGet=!isOut&&isHalfInGet(c);
+      if(!isOut&&!isGet)continue;
+      table.coins.splice(i,1);
+      if(isOut){out.push(c.kind==='coin'?String(c.value):'補充');continue;}
+      if(c.kind==='coin'){
+        game.wallet[c.type]++;game.collected+=c.value;table.collected+=c.value;got.push(String(c.value));
+      }else{
+        refillGets++;refillTable(table,c);
+      }
+    }
+    for(const c of table.coins)c.isShot=false;
+    const msg=[];
+    if(got.length)msg.push(`GET ${got.join('・')}`);
+    if(refillGets)msg.push(`補充メダルGET ×${refillGets}`);
+    if(out.length)msg.push(`OUT ${out.join('・')}`);
+    if(msg.length)setNotice(msg.join(' / '));
+  }
+
+  function integrate(table,dt){
+    for(const c of table.coins){
+      c.x+=c.vx*dt;c.y+=c.vy*dt;
+      const sp=Math.hypot(c.vx,c.vy);
+      if(sp>0){
+        // Friction removes kinetic energy through work.
+        // 距離は発射時の勢いで作り、減速も同時に強める。低速域は追加ブレーキでダラダラ滑る尾を短くする。
+        const ke=.5*c.m*sp*sp,dist=sp*dt,work=c.m*effectiveFriction(c,sp)*dist,nextKe=Math.max(0,ke-work);
+        if(nextKe<=0){c.vx=0;c.vy=0;}else{const next=Math.sqrt(2*nextKe/c.m),k=next/sp;c.vx*=k;c.vy*=k;}
+      }
+      if(c.x-c.r<0){c.x=c.r;c.vx=Math.abs(c.vx)*.45;}
+      if(c.x+c.r>W){c.x=W-c.r;c.vx=-Math.abs(c.vx)*.45;}
+      // OUT判定は停止後に行うため、画面外へ消えず最終位置を確認できるよう最奥端で受け止める。
+      if(c.y-c.r<0){c.y=c.r;if(c.vy<0)c.vy=0;c.vx*=.7;}
+      // 通常コインはSTARTゾーンへ戻らない。発射直後のコインだけは点線の下から上へ通過できる。
+      if(c.launching){
+        if(c.y+c.r<=LAUNCH_Y-2)c.launching=false;
+      }else if(c.y+c.r>LAUNCH_Y-2){
+        c.y=LAUNCH_Y-2-c.r;if(c.vy>0)c.vy=-Math.abs(c.vy)*.35;
+      }
+    }
+    // Resolve circle collisions twice for dense clusters.
+    for(let pass=0;pass<2;pass++){
+      for(let i=0;i<table.coins.length;i++)for(let j=i+1;j<table.coins.length;j++)resolveCollision(table.coins[i],table.coins[j]);
+    }
+  }
+
+  function collisionTransferScale(attacker,defender){
+    const rolePush=attacker.isShot?SHOT_PUSH_SCALE:1;
+    const roleResistance=defender.isShot?1:BOARD_PUSH_RESIST_SCALE;
+    return clamp(((attacker.pushStrength||1)*rolePush)/Math.max(.01,(defender.pushResistance||1)*roleResistance),.35,2.2);
+  }
+
+  function resolveCollision(a,b){
+    let dx=b.x-a.x,dy=b.y-a.y,dist=Math.hypot(dx,dy),min=a.r+b.r;
+    if(dist>=min||dist===0)return false;
+    const nx=dx/dist,ny=dy/dist,pen=min-dist,totalInv=1/a.m+1/b.m;
+    const corr=pen/totalInv*.82;
+    a.x-=nx*corr/a.m;a.y-=ny*corr/a.m;b.x+=nx*corr/b.m;b.y+=ny*corr/b.m;
+    const rvx=b.vx-a.vx,rvy=b.vy-a.vy,velN=rvx*nx+rvy*ny;
+    if(velN<0){
+      const e=Math.min(a.restitution,b.restitution),j=-(1+e)*velN/totalInv;
+      const aRest=Math.hypot(a.vx,a.vy)<1,bRest=Math.hypot(b.vx,b.vy)<1;
+      const aInto=Math.max(0,a.vx*nx+a.vy*ny),bInto=Math.max(0,-(b.vx*nx+b.vy*ny));
+      const aIsPusher=aInto>=bInto,attacker=aIsPusher?a:b,defender=aIsPusher?b:a;
+      const defenderScale=collisionTransferScale(attacker,defender);
+      let jA=j*(aIsPusher?1:defenderScale),jB=j*(aIsPusher?defenderScale:1);
+      if(physicsMode==='physics'){
+        if(aRest)jA=Math.max(0,jA-(a.restImpulse||0));
+        if(bRest)jB=Math.max(0,jB-(b.restImpulse||0));
+      }
+      a.vx-=jA*nx/a.m;a.vy-=jA*ny/a.m;b.vx+=jB*nx/b.m;b.vy+=jB*ny/b.m;
+    }
+    return true;
+  }
+
+  function shoot(angle,pull){
+    if(!canShoot())return;
+    const p=profile(selected),table=activeTable(),nextShot=game.shots+1;
+    const human=humanInput(selected,pull,angle,((table.seed+nextShot*7919)>>>0));
+    const speed=launchSpeedFromPower(selected,human.actualPower);
+    if(speed<=0){
+      drag=null;setNotice(`${p.value}は弱すぎて動き出しません。コインは消費しません。`);updateUI();drawBoard();return;
+    }
+    game.wallet[selected]--;exchangePendingType=(game.wallet[selected]===0&&EXCHANGE_RULES[selected])?selected:null;game.shots++;table.shots++;
+    const c=makeCoin(selected,launchX,launchY);c.launching=true;c.isShot=true;
+    c.vx=Math.sin(human.actualAngle)*speed;c.vy=-Math.cos(human.actualAngle)*speed;
+    table.coins.push(c);drag=null;settleTimer=0;shotPending=true;updateUI();
+    if(human.stage>0){
+      const deg=Math.round((human.angleError*180/Math.PI)*10)/10;
+      const pct=Math.round((human.powerMul-1)*100);
+      const ip=Math.round(human.intendedPower),ap=Math.round(human.actualPower);
+      setNotice(human.slip?`力み${human.stage}：入力${Math.round(pull)}→パワー${ip}、スカで実際${ap}。`:`力み${human.stage}：入力${Math.round(pull)}→パワー${ip}／角度${deg>=0?'+':''}${deg}°／伝達${pct>=0?'+':''}${pct}%（実際${ap}）。`);
+    }else setNotice('発射。');
+  }
+
+  function recoverFailedLaunch(table){
+    for(let i=table.coins.length-1;i>=0;i--){
+      const c=table.coins[i];
+      if(!c.launching||c.kind!=='coin')continue;
+      table.coins.splice(i,1);game.wallet[c.type]++;
+      game.shots=Math.max(0,game.shots-1);table.shots=Math.max(0,table.shots-1);
+      if(exchangePendingType===c.type)exchangePendingType=null;
+      setNotice(`${c.value}はSTARTを越えなかったため回収しました。コインは消費しません。`);
+      return true;
+    }
+    return false;
+  }
+
+  function update(dt){
+    if(!game||game.ended)return;
+    const table=activeTable();integrate(table,dt);
+    if(anyMoving()){settleTimer=0;return;}
+    if(shotPending){
+      settleTimer+=dt;
+      if(settleTimer>=SETTLE_JUDGE_DELAY){
+        const recovered=recoverFailedLaunch(table);
+        if(!recovered)resolveSettledZones(table);
+        shotPending=false;settleTimer=0;updateUI();if(!recovered)maybeOfferExchange();
+      }
+    }
+  }
+
+  function drawCoin(g,c,scale=1){
+    g.beginPath();g.arc(c.x*scale,c.y*scale,c.r*scale,0,Math.PI*2);g.fillStyle=c.fill;g.fill();g.lineWidth=Math.max(1,2*scale);g.strokeStyle=c.stroke;g.stroke();
+    g.fillStyle='#172026';g.textAlign='center';g.textBaseline='middle';g.font=`700 ${Math.max(7,c.r*.78*scale)}px system-ui`;
+    g.fillText(c.kind==='refill'?'↻':c.value,c.x*scale,c.y*scale+.5);
+  }
+  function drawBoard(){
+    const theme=tableTheme(),prevTheme=tableTheme((game.active+game.tables.length-1)%game.tables.length),nextTheme=tableTheme((game.active+1)%game.tables.length);
+    ctx.clearRect(0,0,W,H);ctx.fillStyle=theme.base;ctx.fillRect(0,0,W,H);
+    // subtle horizontal board bands
+    ctx.fillStyle='rgba(255,255,255,.025)';for(let y=0;y<H;y+=80)ctx.fillRect(0,y,W,1);ctx.fillStyle='rgba(0,0,0,.025)';for(let y=38;y<H;y+=96)ctx.fillRect(0,y,W,2);
+    // 最奥は OUT、その手前を GET。判定はコインが完全停止してから行う。
+    ctx.fillStyle='#5a292d';ctx.fillRect(0,0,W,OUT_Y);
+    ctx.fillStyle=theme.goal;ctx.fillRect(0,OUT_Y,W,GOAL_Y-OUT_Y);
+    ctx.textAlign='center';ctx.font='800 15px system-ui';ctx.fillStyle='#ffd9dc';ctx.fillText('OUT',W/2,24);
+    ctx.font='700 20px system-ui';ctx.fillStyle='#eef8f2';ctx.fillText('GET',W/2,OUT_Y+(GOAL_Y-OUT_Y)/2+7);
+    ctx.lineWidth=2;ctx.setLineDash([10,8]);
+    ctx.strokeStyle='rgba(255,210,214,.95)';ctx.beginPath();ctx.moveTo(8,OUT_Y);ctx.lineTo(W-8,OUT_Y);ctx.stroke();
+    ctx.strokeStyle='rgba(238,248,242,.9)';ctx.beginPath();ctx.moveTo(8,GOAL_Y);ctx.lineTo(W-8,GOAL_Y);ctx.stroke();ctx.setLineDash([]);
+    // 上2/3の左右端は台移動ゾーン。色は移動先の台を示す。
+    ctx.fillStyle=prevTheme.edge;ctx.fillRect(0,GOAL_Y,TABLE_EDGE_ZONE,TABLE_EDGE_SWITCH_Y-GOAL_Y);
+    ctx.fillStyle=nextTheme.edge;ctx.fillRect(W-TABLE_EDGE_ZONE,GOAL_Y,TABLE_EDGE_ZONE,TABLE_EDGE_SWITCH_Y-GOAL_Y);
+    ctx.fillStyle=prevTheme.accent;ctx.font='800 32px system-ui';ctx.textAlign='center';ctx.fillText('‹',TABLE_EDGE_ZONE/2,(GOAL_Y+TABLE_EDGE_SWITCH_Y)/2);
+    ctx.fillStyle=nextTheme.accent;ctx.fillText('›',W-TABLE_EDGE_ZONE/2,(GOAL_Y+TABLE_EDGE_SWITCH_Y)/2);
+    ctx.strokeStyle=theme.accent;ctx.lineWidth=6;ctx.strokeRect(3,3,W-6,H-6);
+    ctx.fillStyle='rgba(0,0,0,.48)';ctx.fillRect(W/2-48,GOAL_Y+8,96,26);ctx.fillStyle=theme.accent;ctx.font='700 14px system-ui';ctx.fillText(`台${game.active+1}`,W/2,GOAL_Y+26);
+    ctx.fillStyle='rgba(0,0,0,.16)';ctx.fillRect(0,LAUNCH_Y,W,H-LAUNCH_Y);
+    ctx.strokeStyle='#b4bcc2';ctx.lineWidth=2;ctx.setLineDash([10,8]);ctx.strokeRect(8,LAUNCH_Y+4,W-16,H-LAUNCH_Y-12);ctx.setLineDash([]);
+    ctx.fillStyle='rgba(255,255,255,.5)';ctx.font='700 12px system-ui';ctx.textAlign='left';ctx.fillText('START',16,LAUNCH_Y+22);
+    for(const c of activeTable().coins)drawCoin(ctx,c,1);
+    if(!game.ended&&!anyMoving()){
+      const p=profile(selected),py=launchY;
+      ctx.globalAlpha=game.wallet[selected]>0?1:.35;drawCoin(ctx,{...makeCoin(selected,launchX,py),x:launchX,y:py},1);ctx.globalAlpha=1;
+      if(drag){
+        const fx=drag.x-drag.startX,fy=drag.y-drag.startY,raw=Math.hypot(fx,fy);
+        let input,angle,endX,endY;
+        if(controlMode==='pull'){
+          input=pullDistanceToInput(raw);
+          angle=clamp(Math.atan2(-fx,fy),-Math.PI/3,Math.PI/3);
+          endX=launchX+Math.sin(angle)*input*1.25;endY=py-Math.cos(angle)*input*1.25;
+          ctx.lineWidth=3;ctx.strokeStyle='rgba(255,255,255,.45)';ctx.beginPath();ctx.moveTo(drag.startX,drag.startY);ctx.lineTo(drag.x,drag.y);ctx.stroke();
+          ctx.lineWidth=4;ctx.strokeStyle=strainStage(selected,input)>0?'#ff8b7e':'#85c6ff';ctx.beginPath();ctx.moveTo(launchX,py);ctx.lineTo(endX,endY);ctx.stroke();
+        }else{
+          input=swipeDistanceToInput(raw);
+          angle=clamp(Math.atan2(fx,-fy),-Math.PI/3,Math.PI/3);
+          ctx.lineWidth=5;ctx.strokeStyle=strainStage(selected,input)>0?'#ff8b7e':'#85c6ff';ctx.beginPath();ctx.moveTo(drag.startX,drag.startY);ctx.lineTo(drag.x,drag.y);ctx.stroke();
+          ctx.beginPath();ctx.arc(drag.x,drag.y,7,0,Math.PI*2);ctx.fillStyle=ctx.strokeStyle;ctx.fill();
+        }
+        const st=strainStage(selected,input);
+        ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(12,H-54,330,38);ctx.fillStyle='#fff';ctx.textAlign='left';ctx.font='14px system-ui';
+        const modeText=controlMode==='pull'?'引き':'スワイプ';
+        const power=Math.round(inputToPower(selected,input));
+        ctx.fillText(`${modeText} ${inputLabel(input)} → パワー ${power} ${input<=p.startPull?'（弱すぎ）':st>0?`（力み${st}）`:''}`,22,H-30);
+      }
+    }
+  }
+
+  function drawMini(canvas,table){
+    const theme=tableTheme(table.index),g=canvas.getContext('2d'),sw=canvas.width/W,sh=canvas.height/H,s=Math.min(sw,sh);g.clearRect(0,0,canvas.width,canvas.height);g.fillStyle=theme.base;g.fillRect(0,0,canvas.width,canvas.height);g.fillStyle='#5a292d';g.fillRect(0,0,canvas.width,OUT_Y*sh);g.fillStyle=theme.goal;g.fillRect(0,OUT_Y*sh,canvas.width,(GOAL_Y-OUT_Y)*sh);
+    g.strokeStyle=theme.accent;g.lineWidth=3;g.strokeRect(1.5,1.5,canvas.width-3,canvas.height-3);g.fillStyle='rgba(0,0,0,.14)';g.fillRect(0,LAUNCH_Y*sh,canvas.width,(H-LAUNCH_Y)*sh);
+    for(const c of table.coins){g.beginPath();g.arc(c.x*sw,c.y*sh,Math.max(2,c.r*s),0,Math.PI*2);g.fillStyle=c.fill;g.fill();}
+  }
+  function setActiveTable(index,announce=true){
+    if(exchangeModalOpen)return setNotice('両替するか選んでから台を移動できます。');
+    if(anyMoving()||shotPending)return setNotice('コインが止まり、GET/OUT判定が終わってから台を移動できます。');
+    const n=game.tables.length;game.active=(index+n)%n;resetLaunchPosition();drag=null;updateUI();drawBoard();
+    if(announce)setNotice(`台${game.active+1}へ移動。左右スワイプ、または左右端タップで移れます。`);
+  }
+  function stepTable(delta){setActiveTable(game.active+delta,true);}
+  function renderTableCards(){
+    els.tables.innerHTML='';game.tables.forEach((t,i)=>{const theme=tableTheme(i),card=document.createElement('button');card.type='button';card.className='table-card'+(game.active===i?' active':'');card.dataset.i=i;card.style.setProperty('--table-color',theme.accent);card.innerHTML=`<div class="table-label"><span style="color:${theme.accent};font-weight:700">台${i+1}</span><span>${fmt(t.collected)}獲得</span></div><canvas width="92" height="200"></canvas>`;card.addEventListener('click',()=>setActiveTable(i,true));els.tables.appendChild(card);drawMini(card.querySelector('canvas'),t);});
+  }
+  function renderCoinButtons(){
+    els.coinButtons.innerHTML='';['50','200','500'].forEach(type=>{const p=profile(type),b=document.createElement('button');b.type='button';b.dataset.type=type;b.className=selected===type?'active':'';b.innerHTML=`<strong>${p.value}</strong><small>所持 ${game.wallet[type]}枚</small>`;b.disabled=exchangeModalOpen||game.wallet[type]<=0||game.ended;b.addEventListener('click',()=>{selected=type;const q=clampLaunchPosition(launchX,launchY,type);launchX=q.x;launchY=q.y;renderCoinButtons();drawBoard();});els.coinButtons.appendChild(b);});
+  }
+  function updateUI(){
+    if(!game)return;const total=walletValue(game.wallet);els.walletTotal.textContent=fmt(total);const n=total-game.startWallet;els.net.textContent=(n>=0?'+':'')+fmt(n);els.net.style.color=n>0?'var(--ok)':n<0?'var(--danger)':'';els.shots.textContent=game.shots;renderCoinButtons();els.stopBtn.disabled=game.ended||exchangeModalOpen;els.settingsBtn.disabled=exchangeModalOpen;
+  }
+  let noticeTimer=0;
+  function setNotice(s){
+    if(!els.notice)return;
+    const text=els.notice.querySelector('span');
+    if(noticeTimer){clearTimeout(noticeTimer);noticeTimer=0;}
+    if(!s){if(text)text.textContent='';els.notice.classList.remove('show');return;}
+    if(text)text.textContent=s;
+    els.notice.classList.add('show');
+    noticeTimer=setTimeout(()=>{els.notice.classList.remove('show');noticeTimer=0;},2200);
+  }
+  function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+  function pointerPos(e){const r=board.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+  board.addEventListener('pointerdown',e=>{
+    if(!game||game.ended||exchangeModalOpen)return;const p=pointerPos(e);
+    if(p.y<=TABLE_EDGE_SWITCH_Y && (p.x<=TABLE_EDGE_ZONE||p.x>=W-TABLE_EDGE_ZONE)){
+      if(anyMoving()||shotPending)return setNotice('コインが止まり、GET/OUT判定が終わってから台を移動できます。');
+      e.preventDefault();stepTable(p.x<W/2?-1:1);return;
+    }
+    if(anyMoving()||shotPending||game.wallet[selected]<=0)return;
+    // 引っ張りは盤面上の任意位置から開始できる。短いタップならSTARTゾーンで投入位置を変更する。
+    if(controlMode==='pull'){
+      drag={x:p.x,y:p.y,startX:p.x,startY:p.y,id:e.pointerId,startedAt:performance.now()};board.setPointerCapture(e.pointerId);return;
+    }
+    // スワイプ発射はコイン付近から。上側では、どこからでも横スワイプで台移動できる。
+    const prof=profile(selected);
+    if(p.y>=LAUNCH_Y){placeLaunchCoin(p.x,p.y);drawBoard();return;}
+    const nearCoin=Math.hypot(p.x-launchX,p.y-launchY)<=prof.r*2.2;
+    if(nearCoin||p.y<=TABLE_EDGE_SWITCH_Y){drag={x:p.x,y:p.y,startX:p.x,startY:p.y,id:e.pointerId,startedAt:performance.now(),navOnly:!nearCoin};board.setPointerCapture(e.pointerId);}
+  });
+  board.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const p=pointerPos(e);drag.x=p.x;drag.y=p.y;drawBoard();});
+  board.addEventListener('pointerup',e=>{
+    if(!drag||drag.id!==e.pointerId)return;
+    const p=pointerPos(e),fx=p.x-drag.startX,fy=p.y-drag.startY,raw=Math.hypot(fx,fy),elapsed=performance.now()-drag.startedAt;
+    const tableSwipe=drag.startY<=TABLE_EDGE_SWITCH_Y && raw>=TABLE_SWIPE_MIN && Math.abs(fx)>=Math.max(1,Math.abs(fy))*TABLE_SWIPE_AXIS_RATIO;
+    if(tableSwipe){
+      drag=null;
+      stepTable(fx<0?1:-1);
+      return;
+    }
+    if(drag.navOnly){drag=null;drawBoard();return;}
+    if(controlMode==='pull'){
+      if(raw<14){
+        if(p.y>=LAUNCH_Y){placeLaunchCoin(p.x,p.y);setNotice('投入位置を変更。盤面の好きな場所から引っ張れます。');}
+        drag=null;drawBoard();return;
+      }
+      const input=pullDistanceToInput(raw),angle=clamp(Math.atan2(-fx,fy),-Math.PI/3,Math.PI/3);shoot(angle,input);
+    }else{
+      if(raw<SWIPE_MIN_DISTANCE){drag=null;drawBoard();setNotice('スワイプが短すぎます。');return;}
+      if(elapsed>SWIPE_MAX_MS){drag=null;drawBoard();setNotice(`スワイプがゆっくりすぎます（TEST：${SWIPE_MAX_MS/1000}秒以内）。`);return;}
+      const input=swipeDistanceToInput(raw),angle=clamp(Math.atan2(fx,-fy),-Math.PI/3,Math.PI/3);shoot(angle,input);
+    }
+  });
+  board.addEventListener('pointercancel',()=>{drag=null;});
+
+
+  function endGame(){
+    if(game.ended)return;if(exchangeModalOpen){setNotice('両替するか選んでから終了できます。');return;}if(anyMoving()||shotPending){setNotice('コインが止まり、GET/OUT判定が終わってから終了できます。');return;}game.ended=true;const end=walletValue(game.wallet),net=end-game.startWallet;
+    els.resultBox.innerHTML=`<h2>集計</h2><div>開始所持額：${fmt(game.startWallet)}</div><div>終了所持額：${fmt(end)}</div><div class="big" style="color:${net>=0?'var(--ok)':'var(--danger)'}">${net>=0?'+':''}${fmt(net)}</div><div>獲得総額：${fmt(game.collected)} / 発射 ${game.shots}回</div><div class="row"><button id="closeResult">盤面を見る</button><button id="restartResult">新しいゲーム</button></div>`;
+    els.resultModal.classList.add('show');document.querySelector('#closeResult').addEventListener('click',()=>els.resultModal.classList.remove('show'));document.querySelector('#restartResult').addEventListener('click',()=>newGame(false));updateUI();
+  }
+  document.querySelector('#stopBtn').addEventListener('click',endGame);
+  els.exchangeAcceptBtn.addEventListener('click',acceptExchange);
+  els.exchangeDeclineBtn.addEventListener('click',declineExchange);
+
+  const ids=['spawnCount','refillCount','s50','p50','f50','t50','s200','p200','f200','t200','s500','p500','f500','t500'];
+  function configureGainControls(){
+    for(const t of ['50','200','500']){
+      const el=document.querySelector('#p'+t),label=document.querySelector('#p'+t+'Label');
+      if(physicsMode==='physics'){
+        label.textContent='力積係数';el.min='24';el.max='40';el.step='.5';
+      }else{
+        label.textContent='発射係数';
+        if(t==='50'){el.min='5';el.max='9';}
+        if(t==='200'){el.min='4.8';el.max='8';}
+        if(t==='500'){el.min='3.5';el.max='6.5';}
+        el.step='.1';
+      }
+    }
+  }
+  function loadParams(){
+    configureGainControls();
+    const vals={spawnCount:cfg.spawnCount,refillCount:cfg.refillCount,s50:cfg.profiles[50].startPull,p50:cfg.profiles[50].driveGain,f50:cfg.profiles[50].friction,t50:cfg.profiles[50].strain,s200:cfg.profiles[200].startPull,p200:cfg.profiles[200].driveGain,f200:cfg.profiles[200].friction,t200:cfg.profiles[200].strain,s500:cfg.profiles[500].startPull,p500:cfg.profiles[500].driveGain,f500:cfg.profiles[500].friction,t500:cfg.profiles[500].strain};
+    for(const id of ids){const el=document.querySelector('#'+id),out=document.querySelector('#'+id+'Out');el.value=vals[id];out.textContent=vals[id];el.oninput=()=>out.textContent=el.value;}
+  }
+  function readParams(){cfg.spawnCount=+document.querySelector('#spawnCount').value;cfg.refillCount=+document.querySelector('#refillCount').value;for(const t of ['50','200','500']){cfg.profiles[t].startPull=+document.querySelector('#s'+t).value;cfg.profiles[t].driveGain=+document.querySelector('#p'+t).value;cfg.profiles[t].friction=+document.querySelector('#f'+t).value;cfg.profiles[t].strain=+document.querySelector('#t'+t).value;}}
+  function updateModeUI(){
+    const meta=MODE_META[physicsMode],control=CONTROL_META[controlMode];
+    const setText=(id,text)=>{const el=document.querySelector('#'+id);if(el)el.textContent=text;};
+    const setActive=(id,on)=>{const el=document.querySelector('#'+id);if(el)el.classList.toggle('active',on);};
+    setText('physicsModeName',meta.label);setText('physicsModeDesc',meta.desc);
+    setActive('legacyModeBtn',physicsMode==='legacy');setActive('physicsModeBtn',physicsMode==='physics');
+    setText('controlModeName',control.label);
+    setText('controlModeDesc',controlMode==='pull'?'基本操作。好きな場所から引っ張り、離して発射します。':'オプション。コインから発射方向へスワイプします。');
+    setActive('pullModeBtn',controlMode==='pull');setActive('swipeModeBtn',controlMode==='swipe');
+    setText('comboBadge',`${control.label} × ${meta.label}`);
+    setText('settingsHelpText',controlMode==='pull'
+      ?`STARTで投入位置を決め、盤面の好きな場所から下へ引っ張って離します。左右端タップ／横スワイプで台を移動できます。`
+      :`STARTで投入位置を決め、コインから発射方向へスワイプします。左右端タップ／横スワイプで台を移動できます。`);
+    requestAnimationFrame(fitGameToViewport);
+  }
+  function switchControlMode(mode){
+    if(mode===controlMode)return;
+    if(exchangeModalOpen)return setNotice('両替するか選んでから操作を切り替えてください。');
+    if(game&&(anyMoving()||shotPending))return setNotice('GET/OUT判定が終わってから操作を切り替えてください。');
+    controlMode=mode;drag=null;try{localStorage.setItem('coinFlickControlMode',mode);}catch{}updateModeUI();drawBoard();
+    setNotice(mode==='pull'?'基本操作：引っ張りに切り替えました。':'オプション：スワイプ操作に切り替えました。');
+  }
+  function switchPhysicsMode(mode){
+    if(mode===physicsMode)return;
+    if(exchangeModalOpen)return setNotice('両替するか選んでから物理モデルを切り替えてください。');
+    if(game&&(anyMoving()||shotPending))return setNotice('GET/OUT判定が終わってから物理モデルを切り替えてください。');
+    physicsMode=mode;cfg=cfgByMode[mode];loadParams();newGame(true);
+    setNotice(`${MODE_META[mode].label}へ切替。同じ初期盤面で比較できます。`);
+  }
+  document.querySelector('#pullModeBtn')?.addEventListener('click',()=>switchControlMode('pull'));
+  document.querySelector('#swipeModeBtn')?.addEventListener('click',()=>switchControlMode('swipe'));
+  document.querySelector('#legacyModeBtn')?.addEventListener('click',()=>switchPhysicsMode('legacy'));
+  document.querySelector('#physicsModeBtn')?.addEventListener('click',()=>switchPhysicsMode('physics'));
+  const settingsModal=document.querySelector('#settingsModal');
+  function setSettingsOpen(open){if(!settingsModal)return;if(open&&exchangeModalOpen)return setNotice('両替するか選んでから設定を開けます。');settingsModal.classList.toggle('show',open);settingsModal.setAttribute('aria-hidden',open?'false':'true');}
+  document.querySelector('#settingsBtn')?.addEventListener('click',()=>setSettingsOpen(true));
+  document.querySelector('#settingsCloseBtn')?.addEventListener('click',()=>setSettingsOpen(false));
+  document.querySelector('#settingsBackdrop')?.addEventListener('click',()=>setSettingsOpen(false));
+  document.querySelector('#applyBtn').addEventListener('click',()=>{readParams();newGame(false);setNotice(`${MODE_META[physicsMode].label}のTEST値を反映して4台を新規生成しました。`);});
+  document.querySelector('#resetParamsBtn').addEventListener('click',()=>{cfgByMode[physicsMode]=clone(physicsMode==='legacy'?LEGACY_DEFAULTS:PHYSICS_DEFAULTS);cfg=cfgByMode[physicsMode];loadParams();newGame(true);setNotice(`${MODE_META[physicsMode].label}を初期TEST値へ戻しました。`);});
+
+  function simulateDistanceFromSpeed(type,startSpeed){
+    const p=profile(type),c={friction:p.friction,travelScale:travelScaleFor(type),isShot:true},dt=1/720;
+    let v=Math.max(0,startSpeed),d=0,guard=0;
+    while(v>.05&&guard++<200000){const a=effectiveFriction(c,v),next=Math.max(0,v-a*dt);d+=(v+next)*.5*dt;v=next;}
+    return d;
+  }
+  function simulateDistance(type,input){return simulateDistanceFromSpeed(type,launchSpeed(type,input));}
+  function runSelfTests(){
+    const lines=[`MODE ${CONTROL_META[controlMode].label} × ${MODE_META[physicsMode].label}`];let pass=0,fail=0;
+    function t(name,cond,detail=''){if(cond){pass++;lines.push('PASS '+name+(detail?' | '+detail:''));}else{fail++;lines.push('FAIL '+name+(detail?' | '+detail:''));}}
+    t('2×2比較の4組が定義済み',Object.keys(CONTROL_META).length===2&&Object.keys(MODE_META).length===2,'操作2 × 挙動2');
+    t('4台の識別色が定義済み',TABLE_THEMES.length===4&&new Set(TABLE_THEMES.map(t=>t.accent)).size===4,'4色');
+    t('台移動ゾーンは盤面上2/3',Math.abs(TABLE_EDGE_SWITCH_Y-H*2/3)<1e-9,`y<=${TABLE_EDGE_SWITCH_Y}`);t('横スワイプ台移動の閾値あり',TABLE_SWIPE_MIN>=60&&TABLE_SWIPE_AXIS_RATIO>1,`${TABLE_SWIPE_MIN}px / ratio ${TABLE_SWIPE_AXIS_RATIO}`);
+    t('STARTゾーンは旧未使用領域の約半分',H-LAUNCH_Y>=90&&H-LAUNCH_Y<=120,`height=${H-LAUNCH_Y}`);
+    {const r=profile('500').r;t('GETは半分超え（中心がGET線を越え）、OUT線に触れない時',!isHalfInGet({y:GOAL_Y,r})&&isHalfInGet({y:GOAL_Y-.01,r})&&!isHalfInGet({y:OUT_Y+r+.01,r}),`GET=${GOAL_Y} / OUT=${OUT_Y} / r=${r}`);t('OUTは停止位置でOUT線に触れたら成立',!isTouchingOut({y:OUT_Y+r+.01,r})&&isTouchingOut({y:OUT_Y+r,r}),`OUT=${OUT_Y} / r=${r}`);}
+    t('引っ張り距離は0〜175へ正規化',Math.abs(pullDistanceToInput(PULL_MAX_DISTANCE)-MAX_PULL)<1e-9&&Math.abs(pullDistanceToInput(PULL_MAX_DISTANCE/2)-MAX_PULL/2)<1e-9,`${PULL_MAX_DISTANCE}px→${MAX_PULL}`);
+    t('初期コイン比率の境界は20/50/30',randomInitialType(()=>.19)==='50'&&randomInitialType(()=>.20)==='200'&&randomInitialType(()=>.69)==='200'&&randomInitialType(()=>.70)==='500','50<20% / 200<70% / 500>=70%');
+    t('補充コイン比率の境界は25/50/25',randomType(()=>.24)==='50'&&randomType(()=>.25)==='200'&&randomType(()=>.74)==='200'&&randomType(()=>.75)==='500','50<25% / 200<75% / 500>=75%');
+    t('スワイプ距離は0〜175へ正規化',Math.abs(swipeDistanceToInput(SWIPE_MAX_DISTANCE)-MAX_PULL)<1e-9&&Math.abs(swipeDistanceToInput(SWIPE_MAX_DISTANCE/2)-MAX_PULL/2)<1e-9,`${SWIPE_MAX_DISTANCE}px→${MAX_PULL}`);
+    t('200は160まで入力=パワー',inputToPower('200',160)===160&&inputToPower('200',150)===150,'150→150 / 160→160');
+    t('200高出力域は感度上昇',inputToPower('200',170)===180&&inputToPower('200',175)===205,'170→180 / 175→205');
+    t('両替は1段上だけ',EXCHANGE_RULES['50'].from==='200'&&EXCHANGE_RULES['200'].from==='500'&&!EXCHANGE_RULES['500'],'50←200 / 200←500 / 500なし');
+    t('両替は等価未満',50*EXCHANGE_RULES['50'].toCount<200*EXCHANGE_RULES['50'].fromCount&&200*EXCHANGE_RULES['200'].toCount<500*EXCHANGE_RULES['200'].fromCount,'200→50×3 / 500→200×2');
+    t('3種の最大パワーは約205前後',inputToPower('50',175)>205&&inputToPower('50',175)<210&&inputToPower('200',175)===205&&inputToPower('500',175)===205,`50/200/500=${inputToPower('50',175)}/${inputToPower('200',175)}/${inputToPower('500',175)}`);
+    {const visual=['50','200','500'].map(displayScaleFor),travel=['50','200','500'].map(travelScaleFor);t('コインは初期Lab比で約2倍の表示サイズ',visual.every(v=>v>1.95&&v<2.02),visual.map(v=>'×'+v.toFixed(3)).join('/'));t('滑走距離の表示補正は初期Lab比約2.5倍',travel.every(v=>v>2.44&&v<2.52),travel.map(v=>'×'+v.toFixed(3)).join('/'));}
+    t('動き出し抵抗 50 < 200 < 500',profile('50').startPull<profile('200').startPull&&profile('200').startPull<profile('500').startPull,`${profile('50').startPull}/${profile('200').startPull}/${profile('500').startPull}`);
+    if(physicsMode==='physics'){
+      t('同じ入力の力積係数は共通TEST値',profile('50').driveGain===profile('200').driveGain&&profile('200').driveGain===profile('500').driveGain,`${profile('50').driveGain}/${profile('200').driveGain}/${profile('500').driveGain}`);
+      t('同じ純力積なら重い方ほど初速が低い',1000/profile('50').m>1000/profile('200').m&&1000/profile('200').m>1000/profile('500').m,`${(1000/profile('50').m).toFixed(1)}/${(1000/profile('200').m).toFixed(1)}/${(1000/profile('500').m).toFixed(1)}`);
+      for(const type of ['50','200','500']){const p=profile(type),pull=Math.max(p.startPull+10,55),j=launchImpulse(type,pull),v=launchSpeed(type,pull),ke=launchEnergy(type,pull);t(`${type} 力積→運動量`,Math.abs(p.m*v-j)<1e-7,`J=${j.toFixed(1)} / mv=${(p.m*v).toFixed(1)}`);t(`${type} 運動E=.5mv²`,Math.abs(ke-.5*p.m*v*v)<1e-7,`E=${ke.toFixed(1)}`);}
+      const fr=[profile('50').friction,profile('200').friction,profile('500').friction];t('同じ木面を想定し滑走減速度は共通',Math.max(...fr)-Math.min(...fr)<=1,fr.join('/'));
+      t('静止コインに動き出し抵抗あり',restImpulseFor(profile('500'))>restImpulseFor(profile('50')),`${restImpulseFor(profile('50')).toFixed(1)} / ${restImpulseFor(profile('500')).toFixed(1)}`);
+    }else{
+      t('旧発射係数を保持',Math.abs(profile('50').driveGain-7.1)<1e-9&&Math.abs(profile('200').driveGain-6.3)<1e-9&&Math.abs(profile('500').driveGain-5.0)<1e-9,`${profile('50').driveGain}/${profile('200').driveGain}/${profile('500').driveGain}`);
+      t('旧モデルは静止時追加抵抗なし',restImpulseFor(profile('50'))===0&&restImpulseFor(profile('500'))===0,'J0=0');
+      t('ゲーム的モデルも共通力み処理',strainStage('500',profile('500').strain-1)===0&&strainStage('500',profile('500').strain+1)===1,'通常域0 / 超過後1');
+    }
+    t('押す強さ 50 < 200 < 500',profile('50').pushStrength<profile('200').pushStrength&&profile('200').pushStrength<profile('500').pushStrength,`${profile('50').pushStrength}/${profile('200').pushStrength}/${profile('500').pushStrength}`);
+    t('押されにくさ 50 < 200 < 500',profile('50').pushResistance<profile('200').pushResistance&&profile('200').pushResistance<profile('500').pushResistance,`${profile('50').pushResistance}/${profile('200').pushResistance}/${profile('500').pushResistance}`);
+    t('衝突伝達は50→500より500→50が強い',collisionTransferScale(profile('50'),profile('500'))<collisionTransferScale(profile('500'),profile('50')),`${collisionTransferScale(profile('50'),profile('500')).toFixed(2)} / ${collisionTransferScale(profile('500'),profile('50')).toFixed(2)}`);
+    {const shot=makeCoin('200',0,0),boardCoin=makeCoin('200',0,0),target=makeCoin('200',0,0);shot.isShot=true;t('発射コインは盤面コインより滑りやすい',effectiveFriction(shot,400)<effectiveFriction(boardCoin,400),`${effectiveFriction(shot,400).toFixed(1)} / ${effectiveFriction(boardCoin,400).toFixed(1)}`);t('発射コインは盤面コインより同じ相手を押しやすい',collisionTransferScale(shot,target)>collisionTransferScale(boardCoin,target),`${collisionTransferScale(shot,target).toFixed(2)} / ${collisionTransferScale(boardCoin,target).toFixed(2)}`);}
+    t('通常域上限 50 < 200 < 500',profile('50').strain<profile('200').strain&&profile('200').strain<profile('500').strain,`${profile('50').strain}/${profile('200').strain}/${profile('500').strain}`);
+    {const p=profile('200'),room=MAX_PULL-p.strain;t('力み6は最上部だけ',strainStage('200',p.strain+room*.89)===5&&strainStage('200',p.strain+room*.95)===6,'200では上位10%が力み6');}
+    const rp=makeRefill(100,100),p200=profile('200');t('補充メダルの物理挙動 = 200系',rp.r===p200.r&&rp.m===p200.m&&rp.friction===p200.friction&&Math.abs(rp.travelScale-travelScaleFor('200'))<1e-9&&rp.restitution===p200.restitution&&rp.pushStrength===p200.pushStrength&&rp.pushResistance===p200.pushResistance,`r/m/f/e=${rp.r}/${rp.m}/${rp.friction}/${rp.restitution}`);
+    const needDistance=((launchBounds('500').minY+launchBounds('500').maxY)/2)-GOAL_Y;
+    for(const type of ['50','200','500']){const d=simulateDistance(type,MAX_PULL);t(`${type}は最大入力なら単独で奥へ落下可能`,d>needDistance+profile(type).r,`最大停止距離≈${Math.round(d)}px / 必要≈${Math.round(needDistance)}px`);}
+    const a=makeCoin('500',200,300),b=makeCoin('50',a.x+a.r+profile('50').r-1,300);a.vx=500;resolveCollision(a,b);t('重い500衝突で50が前進',b.vx>0,`50 vx=${b.vx.toFixed(1)}`);t('500も完全停止しない',a.vx>0,`500 vx=${a.vx.toFixed(1)}`);
+    if(physicsMode==='physics'){const c1=makeCoin('50',200,340),c2=makeCoin('500',200+c1.r+profile('500').r-1,340);c1.vx=120;resolveCollision(c1,c2);t('弱い50衝突では500は動きにくい',c2.vx<35,`500 vx=${c2.vx.toFixed(1)}`);}
+    const test200=makeCoin('200',100,100),e0=.5*test200.m*400*400,ds=400*STEP,work=test200.m*effectiveFriction(test200,400)*ds;t('摩擦仕事は運動Eを減らす',work>0&&work<e0,`E=${e0.toFixed(0)} / W(step)=${work.toFixed(1)}`);
+    t('共通TESTは初速↑＋基礎減速↑で射程を作る',Math.abs(BASE_BRAKE_GAIN-LAUNCH_KICK_GAIN*LAUNCH_KICK_GAIN)<1e-9&&LAUNCH_KICK_GAIN>1,`初速×${LAUNCH_KICK_GAIN.toFixed(2)} / 基礎減速×${BASE_BRAKE_GAIN.toFixed(2)}`);
+    t('低速域ほど追加ブレーキが強い',lowSpeedBrakeMultiplier(0)>lowSpeedBrakeMultiplier(LOW_SPEED_BRAKE_START*.5)&&lowSpeedBrakeMultiplier(LOW_SPEED_BRAKE_START*.5)>lowSpeedBrakeMultiplier(LOW_SPEED_BRAKE_START),`0=${lowSpeedBrakeMultiplier(0).toFixed(2)} / 中=${lowSpeedBrakeMultiplier(LOW_SPEED_BRAKE_START*.5).toFixed(2)} / 高=${lowSpeedBrakeMultiplier(LOW_SPEED_BRAKE_START).toFixed(2)}`);
+    const testTable=generateTable(123456,0);let noOverlap=true;for(let i=0;i<testTable.coins.length;i++)for(let j=i+1;j<testTable.coins.length;j++){if(Math.hypot(testTable.coins[i].x-testTable.coins[j].x,testTable.coins[i].y-testTable.coins[j].y)<testTable.coins[i].r+testTable.coins[j].r-0.2)noOverlap=false;}t('初期配置に重なりなし',noOverlap,`count=${testTable.coins.length}`);
+    const before=testTable.coins.length;refillTable(testTable);const refillN=testTable.coins.filter(c=>c.kind==='refill').length;t('補充後に補充メダルが1枚以上追加',refillN>=3,`refill tokens=${refillN}`);t('補充でコイン数増加',testTable.coins.length>before,`${before} -> ${testTable.coins.length}`);
+    for(const type of ['50','200','500']){const p=profile(type),d=simulateDistance(type,p.strain);lines.push(`BENCH ${type}: m=${p.m} / 動き出し=${p.startPull} / ${physicsMode==='legacy'?'発射係数':'力積係数'}=${p.driveGain} / 通常域=${p.strain} / 通常域端距離≈${Math.round(d)}px / MAXパワー=${inputToPower(type,MAX_PULL)}`);}
+    lines.push(`CONTROL ${CONTROL_META[controlMode].label} / PULL max=${PULL_MAX_DISTANCE}px / SWIPE max=${SWIPE_MAX_DISTANCE}px, ${SWIPE_MAX_MS}ms / 入力MAX=${MAX_PULL}`);
+    lines.push(`SEED ${comparisonSeed}`);
+    lines.push(`\nRESULT ${pass} pass / ${fail} fail`);els.testOut.textContent=lines.join('\n');return {pass,fail,lines};
+  }
+  document.querySelector('#testBtn').addEventListener('click',runSelfTests);
+
+  function fitGameToViewport(){
+    const app=document.querySelector('#app');if(!app)return;
+    app.style.transform='none';
+    const rect=app.getBoundingClientRect();
+    const vw=document.documentElement.clientWidth||window.innerWidth;
+    const vh=(window.visualViewport&&window.visualViewport.height)||window.innerHeight;
+    if(!rect.width||!rect.height||!vw||!vh)return;
+    const scale=Math.min(1,vw/rect.width,vh/rect.height);
+    app.style.transform=`scale(${scale})`;
+  }
+  window.addEventListener('resize',fitGameToViewport,{passive:true});
+  window.visualViewport?.addEventListener('resize',fitGameToViewport,{passive:true});
+  window.visualViewport?.addEventListener('scroll',fitGameToViewport,{passive:true});
+  function frame(now){const d=Math.min(.05,(now-last)/1000);last=now;acc+=d;while(acc>=STEP){update(STEP);acc-=STEP;}drawBoard();raf=requestAnimationFrame(frame);}
+  const urlParams=new URLSearchParams(location.search);
+  let savedControl=null;try{savedControl=localStorage.getItem('coinFlickControlMode');}catch{}
+  if(CONTROL_META[savedControl])controlMode=savedControl;
+  if(CONTROL_META[urlParams.get('control')])controlMode=urlParams.get('control');
+  physicsMode='legacy';cfg=cfgByMode.legacy;
+  loadParams();updateModeUI();newGame(false);requestAnimationFrame(fitGameToViewport);
+  const selftestMode=urlParams.has('selftest');
+  if(selftestMode){
+    const r=runSelfTests();drawBoard();document.body.dataset.selftest=r.fail===0?'pass':'fail';document.body.dataset.selftestResult=`${r.pass}/${r.fail}`;
+  }else{
+    raf=requestAnimationFrame(frame);
+  }
+})();
+</script>
+</body>
+</html>
