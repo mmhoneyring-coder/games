@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>数字統合パズル（仮）</title>
+<style>
+:root{color-scheme:light;--ink:#20303f;--muted:#617487;--line:#c7d4df;--accent:#1665a1}*{box-sizing:border-box}body{margin:0;background:#edf2f7;color:var(--ink);font-family:system-ui,-apple-system,sans-serif}main{max-width:590px;margin:auto;padding:14px 12px 28px}h1{font-size:21px;line-height:1.3;margin:0}header{display:flex;align-items:center;justify-content:space-between;gap:8px}button{font:inherit;color:var(--ink);border:1px solid var(--line);background:white;padding:8px 12px;border-radius:9px;cursor:pointer}button:focus-visible{outline:3px solid var(--accent)}.version{font-size:11px;color:var(--muted)}.stats{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:7px;margin:14px 0 8px}.stat{background:white;border:1px solid #d7e0e8;border-radius:9px;padding:7px 9px;min-width:0}.stat span{font-size:11px;display:block;color:var(--muted)}.stat strong{font-size:24px;font-variant-numeric:tabular-nums}.stat small{font-size:12px;color:var(--muted)}#board{width:100%;display:block;aspect-ratio:1;background:white;border:2px solid #536879;border-radius:6px;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}#board text{pointer-events:none;font-weight:700;font-family:system-ui,sans-serif;paint-order:stroke;stroke:#fff;stroke-width:.5px;stroke-opacity:.65}#message{margin:8px 0 6px;min-height:25px;font-size:13px;font-weight:600;color:#244c69}#message.done{color:#8b4c19}.hint{font-size:12px;color:var(--muted);line-height:1.6;margin:6px 0}details{margin-top:10px;padding:9px 12px;border:1px solid #d7e0e8;border-radius:9px;background:#fff;font-size:13px}details p{line-height:1.6;margin:8px 0 0}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:5px}.swatch{display:inline-block;width:12px;height:12px;vertical-align:-2px;border:2px solid #0e568d;background:#dcefff;margin-right:4px}.swatch.chain{border-style:dashed;border-color:#bd6d0f;background:#ffe8ad}@media(max-width:360px){main{padding:8px}h1{font-size:17px}.stat{padding:5px}.stat strong{font-size:20px}}
+</style></head><body><main>
+<header><div><h1>数字統合パズル（仮）</h1><span class="version">試作 v0.1 · 10 × 10</span></div><button id="new">新しい盤面</button></header>
+<div class="stats"><div class="stat"><span>最大領域</span><strong id="score">1</strong><small> / 100</small></div><div class="stat"><span>選択中の和</span><strong id="sum">—</strong><small> / 10</small></div><div class="stat"><span>統合後の面積</span><strong id="area">—</strong><small> マス</small></div></div>
+<svg id="board" viewBox="0 0 100 100" aria-label="数字統合パズルの盤面"></svg>
+<div id="message" role="status" aria-live="polite">上下左右につながる数字をなぞって統合。</div>
+<div class="legend"><span><i class="swatch"></i>選択領域</span><span><i class="swatch chain"></i>自動吸収される領域</span><span id="moves">0 手</span></div>
+<details><summary>遊び方</summary><p>異なる領域を2つ以上なぞり、合計10以下で指を離すと統合します。隣の同じ数字も連鎖的に吸収します。大きな領域は全体が1つの数字です。上下左右のみ。同じ領域の再訪は不可（直前に戻ると選択を取り消せます）。</p><p>最大の1領域の面積が得点。数字の補充・時間制限・手数制限はありません。統合可能な組み合わせがなくなると終了します。</p></details>
+<p class="hint">初期配置の同じ数字は別々の領域です。10の領域は加算できませんが、別の領域から10を作ってつなげられます。</p>
+</main>
+<script id="engine">
+'use strict';
+const CONFIG=Object.freeze({size:10,cap:10,ratio:0.62});
+class Game{
+ constructor(values,size=CONFIG.size,cap=CONFIG.cap){this.n=size;this.cap=cap;if(values.length!==size*size||values.some(v=>!Number.isInteger(v)||v<1||v>cap))throw Error('invalid board');this.cells=values.map((_,i)=>i);this.regions=new Map(values.map((v,i)=>[i,{value:v,cells:[i]}]));this.moves=0;}
+ static initial(rng=Math.random,size=CONFIG.size,cap=CONFIG.cap,ratio=CONFIG.ratio){const weights=Array.from({length:cap},(_,i)=>ratio**i),total=weights.reduce((a,b)=>a+b,0);return new Game(Array.from({length:size*size},()=>{let x=rng()*total;for(let i=0;i<cap;i++){x-=weights[i];if(x<0)return i+1}return cap}),size,cap)}
+ neighborsCell(i){const n=this.n,a=[];if(i>=n)a.push(i-n);if(i<n*(n-1))a.push(i+n);if(i%n)a.push(i-1);if(i%n<n-1)a.push(i+1);return a}
+ neighbors(id){const s=new Set;for(const i of this.regions.get(id).cells)for(const j of this.neighborsCell(i)){const k=this.cells[j];if(k!==id)s.add(k)}return s}
+ sum(path){return path.reduce((a,id)=>a+this.regions.get(id).value,0)}
+ valid(path){if(path.length<2||new Set(path).size!==path.length||path.some(id=>!this.regions.has(id)))return false;return this.sum(path)<=this.cap&&path.slice(1).every((id,i)=>this.neighbors(path[i]).has(id))}
+ preview(path){if(!this.valid(path))return null;const value=this.sum(path),ids=new Set(path),queue=[...path];for(let j=0;j<queue.length;j++)for(const id of this.neighbors(queue[j]))if(!ids.has(id)&&this.regions.get(id).value===value){ids.add(id);queue.push(id)}return {value,ids,area:queue.reduce((a,id)=>a+this.regions.get(id).cells.length,0)}}
+ merge(path){const p=this.preview(path);if(!p)return null;const root=path[0],cells=[];for(const id of p.ids){cells.push(...this.regions.get(id).cells);this.regions.delete(id)}for(const i of cells)this.cells[i]=root;this.regions.set(root,{value:p.value,cells});this.moves++;return p}
+ score(){return Math.max(...Array.from(this.regions.values(),r=>r.cells.length))}
+ hasMove(){for(const [id,r] of this.regions)for(const other of this.neighbors(id))if(r.value+this.regions.get(other).value<=this.cap)return true;return false}
+}
+if(typeof module!=='undefined')module.exports={Game,CONFIG};
+</script>
+<script>
+const el=id=>document.getElementById(id),board=el('board'),NS='http://www.w3.org/2000/svg';
+let game=Game.initial(),path=[],pointer=null,previous=null,lastCell=null,notice='';
+const colors=['#',' #f2f5f8','#e2eef5','#d2e8ef','#d6e9dd','#f4efc8','#f5e0bd','#f1d1c5','#e8d2ec','#d5d8f3','#b9c9e6'];
+function svg(tag,attrs){const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);return e}
+function regionBorder(r,id){let d='';for(const i of r.cells){const x=i%10*10,y=Math.floor(i/10)*10;const edges=[[i-10,i>=10,x,y,x+10,y],[i+10,i<90,x,y+10,x+10,y+10],[i-1,i%10!==0,x,y,x,y+10],[i+1,i%10!==9,x+10,y,x+10,y+10]];for(const [j,ok,x1,y1,x2,y2] of edges)if(!ok||game.cells[j]!==id)d+=`M${x1} ${y1}L${x2} ${y2}`;}return d}
+function labelCell(cells){let x=0,y=0;for(const i of cells){x+=i%10;y+=Math.floor(i/10)}x/=cells.length;y/=cells.length;return cells.reduce((best,i)=>((i%10-x)**2+(Math.floor(i/10)-y)**2<(best%10-x)**2+(Math.floor(best/10)-y)**2)?i:best,cells[0])}
+function render(){const p=game.preview(path),selected=new Set(path),frag=document.createDocumentFragment();
+ for(const [id,r] of game.regions){const sel=selected.has(id),absorb=p?.ids.has(id)&&!sel;for(const i of r.cells)frag.append(svg('rect',{x:i%10*10,y:Math.floor(i/10)*10,width:10,height:10,fill:sel?'#b5ddff':absorb?'#ffe1a0':colors[r.value].trim()}));}
+ for(const [id,r] of game.regions)frag.append(svg('path',{d:regionBorder(r,id),fill:'none',stroke:'#8195a7','stroke-width':.35,'stroke-linejoin':'round'}));
+ for(const [id,r] of game.regions){const sel=selected.has(id),absorb=p?.ids.has(id)&&!sel;if(sel||absorb)frag.append(svg('path',{d:regionBorder(r,id),fill:'none',stroke:sel?'#1665a1':'#b66a12','stroke-width':.8,'stroke-dasharray':absorb?'1.4 .8':'none','stroke-linejoin':'round'}));const i=labelCell(r.cells),x=i%10*10+5,y=Math.floor(i/10)*10+5;const t=svg('text',{x,y,'font-size':r.cells.length===1?4.7:5.7,'text-anchor':'middle','dominant-baseline':'central',fill:'#20303f'});t.textContent=r.value;frag.append(t);}
+ board.replaceChildren(frag);el('score').textContent=game.score();el('sum').textContent=path.length?game.sum(path):'—';el('area').textContent=p?p.area:'—';el('moves').textContent=game.moves+' 手';const done=!game.hasMove();el('message').classList.toggle('done',done);el('message').textContent=done?(game.score()===100?'100点！ 完全統合。':'ゲーム終了：最大 '+game.score()+' マス'):(notice||(p?`${p.ids.size-path.length} 領域を自動吸収。指を離すと統合。`:path.length?'次の隣接領域へなぞる。':'上下左右につながる数字をなぞって統合。'));
+}
+function gridPoint(e){const r=board.getBoundingClientRect();const b=board.clientLeft;return {x:(e.clientX-r.left-b)/board.clientWidth*10,y:(e.clientY-r.top-b)/board.clientHeight*10}}
+function cellAt(p){return p.x>=0&&p.y>=0&&p.x<10&&p.y<10?Math.floor(p.y)*10+Math.floor(p.x):-1}
+function visit(i){if(i<0||i===lastCell)return false;lastCell=i;const id=game.cells[i];const last=path[path.length-1];if(id===last)return false;if(path.length>1&&id===path[path.length-2]){path.pop();notice='';return true}if(path.includes(id)||!game.neighbors(last).has(id))return false;if(game.sum(path)+game.regions.get(id).value>game.cap){notice='合計が10を超えるため選択できません。';return true}path.push(id);notice='';return true}
+function move(e){if(e.pointerId!==pointer)return;const p=gridPoint(e),a=previous??p;const steps=Math.min(200,Math.max(1,Math.ceil(Math.hypot(p.x-a.x,p.y-a.y)*5)));let changed=false;for(let j=1;j<=steps;j++){const t=j/steps;changed=visit(cellAt({x:a.x+(p.x-a.x)*t,y:a.y+(p.y-a.y)*t}))||changed}previous=p;if(changed)render()}
+board.addEventListener('pointerdown',e=>{if(pointer!==null||e.button!==0||!game.hasMove())return;const p=gridPoint(e),i=cellAt(p);if(i<0)return;e.preventDefault();pointer=e.pointerId;board.setPointerCapture(pointer);path=[game.cells[i]];previous=p;lastCell=i;notice='';render()});
+board.addEventListener('pointermove',move);
+function finish(e,commit){if(e.pointerId!==pointer)return;if(commit)move(e);const p=commit&&cellAt(gridPoint(e))>=0?game.merge(path):null;const old=pointer;pointer=null;path=[];previous=null;lastCell=null;notice=p?`${p.value} の領域・${p.area} マスに統合しました。`:'';if(board.hasPointerCapture(old))board.releasePointerCapture(old);render()}
+board.addEventListener('pointerup',e=>finish(e,true));board.addEventListener('pointercancel',e=>finish(e,false));board.addEventListener('lostpointercapture',e=>finish(e,false));
+el('new').addEventListener('click',()=>{if(pointer!==null)return;if(game.moves&&game.hasMove()&&!confirm('現在の盤面を終了して、新しい盤面を始めますか？'))return;game=Game.initial();path=[];notice='';render()});render();
+</script></body></html>
