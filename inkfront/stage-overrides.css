@@ -1,0 +1,150 @@
+
+    #appFit { visibility: hidden; }
+    body.game-mode #appFit { visibility: visible; }
+    body.boot-mode #appFit { display: none; }
+ 
+    .boot-screen {
+      position: fixed;
+      z-index: 100;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+      background: #fbf8ee;
+      color: #282825;
+    }
+    body.game-mode .boot-screen { display: none; }
+    .boot-card {
+      width: min(520px, 88vw);
+      text-align: center;
+    }
+    .boot-mark {
+      width: min(300px, 62vw);
+      height: 22px;
+      margin: 0 auto 20px;
+      border-radius: 55% 45% 58% 42% / 48% 55% 45% 52%;
+      background: #17222d;
+      transform: rotate(-1.5deg);
+      box-shadow: -44px 4px 0 -7px #17222d, 48px -4px 0 -8px #17222d;
+    }
+    .boot-card h1 {
+      margin: 0;
+      font: 900 clamp(38px, 8vw, 72px)/.95 system-ui, -apple-system, sans-serif;
+      letter-spacing: .06em;
+    }
+    .boot-card p {
+      margin: 14px 0 24px;
+      color: #6b665e;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .08em;
+    }
+    .boot-start {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 180px;
+      min-height: 52px;
+      padding: 0 28px;
+      border: 2px solid #17222d;
+      border-radius: 15px;
+      background: #17222d;
+      color: #fff;
+      text-decoration: none;
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: .12em;
+      box-shadow: 0 5px 0 rgba(23,34,45,.18);
+    }
+    .boot-dev {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin-top: 22px;
+      color: #928a7f;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .08em;
+    }
+    .boot-dev a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 30px;
+      border: 1px solid rgba(70,66,60,.22);
+      border-radius: 8px;
+      background: rgba(255,255,255,.68);
+      color: #514b43;
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 900;
+    }
+ 
+    .dev-tools .dev-stage-current {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      padding: 0 8px;
+      color: #5f5951;
+      font-size: 9px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .dev-tools a.dev-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+    }
+ 
+    .stage-clear-overlay {
+      position: fixed;
+      z-index: 90;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(251,248,238,.84);
+      backdrop-filter: blur(5px);
+    }
+    .stage-clear-overlay[hidden] { display: none; }
+    .stage-clear-card {
+      min-width: min(360px, 82vw);
+      padding: 28px 30px;
+      border: 1px solid rgba(65,58,48,.18);
+      border-radius: 18px;
+      background: rgba(255,253,246,.96);
+      box-shadow: 0 12px 40px rgba(40,35,28,.16);
+      text-align: center;
+    }
+    .stage-clear-card h2 {
+      margin: 0 0 8px;
+      color: #24282b;
+      font-size: 25px;
+      letter-spacing: .08em;
+    }
+    .stage-clear-card p {
+      margin: 0 0 18px;
+      color: #756e65;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .stage-clear-card a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 150px;
+      min-height: 42px;
+      padding: 0 18px;
+      border-radius: 12px;
+      background: #17222d;
+      color: #fff;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 900;
+    }
+  

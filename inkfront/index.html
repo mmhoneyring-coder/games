@@ -1,0 +1,139 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
+  <meta name="robots" content="noindex,nofollow,noarchive" />
+  <meta name="theme-color" content="#fbf8ee" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Inkfront" />
+  <title>Inkfront</title>
+  <link rel="stylesheet" href="./app.css">
+  <link rel="stylesheet" href="./stage-overrides.css">
+</head>
+<body>
+<div id="portrait">横向きにしてください</div>
+ 
+<div class="boot-screen" id="bootScreen" aria-label="Ink Front 起動画面">
+  <div class="boot-card">
+    <div class="boot-mark" aria-hidden="true"></div>
+    <h1>INK FRONT</h1>
+    <p>インクで道をつなぎ、兵を導く。</p>
+    <a class="boot-start" href="?stage=1">START</a>
+    <div class="boot-dev" aria-label="開発用ステージ選択">
+      <span>DEV STAGE</span>
+      <a href="?stage=1" aria-label="Stage 1を直接開始">1</a>
+      <a href="?stage=2" aria-label="Stage 2を直接開始">2</a>
+      <a href="?stage=3" aria-label="Stage 3を直接開始">3</a>
+    </div>
+  </div>
+</div>
+ 
+<div id="stageClearOverlay" class="stage-clear-overlay" hidden>
+  <div class="stage-clear-card">
+    <h2 id="stageClearTitle">CLEAR</h2>
+    <p id="stageClearMessage"></p>
+    <a id="stageClearAction" href="?">次へ</a>
+  </div>
+</div>
+ 
+<div id="appFit">
+<div id="app">
+  <div class="progress ui sandbox-progress" aria-label="ステージ進行">
+    <button class="pause" id="pause" type="button" aria-label="一時停止">Ⅱ</button>
+    <div class="pmain">
+      <div class="plabel"><span>Ink Front</span><span id="stageLabel"></span></div>
+      <div class="stages sandbox-stages" aria-hidden="true">
+        <i class="stage now"></i><i class="stage"></i><i class="stage"></i>
+      </div>
+    </div>
+  </div>
+ 
+  <div class="tools" aria-label="インクとペン">
+    <button class="bottle red ui locked" id="red" type="button" aria-label="赤インク 未解放" disabled>
+      <svg viewBox="0 0 48 52" aria-hidden="true"><path d="M17 6h14v6l5 5v25c0 4-3 6-7 6H19c-4 0-7-2-7-6V17l5-5Z" fill="#fff" stroke="#5d5a57" stroke-width="2"/><rect x="17" y="5" width="14" height="8" rx="2" fill="#6d6a67"/><path d="M14 28h20v14c0 2-2 4-5 4H19c-3 0-5-2-5-4Z" fill="#cf4d4d"/></svg>
+    </button>
+    <button class="bottle black active ui" id="black" type="button" aria-label="黒インク タップで装填">
+      <svg viewBox="0 0 48 52" aria-hidden="true"><path d="M17 6h14v6l5 5v25c0 4-3 6-7 6H19c-4 0-7-2-7-6V17l5-5Z" fill="#fff" stroke="#5d5a57" stroke-width="2"/><rect x="17" y="5" width="14" height="8" rx="2" fill="#6d6a67"/><path d="M14 28h20v14c0 2-2 4-5 4H19c-3 0-5-2-5-4Z" fill="#17222d"/></svg>
+      <span class="bottle-level" id="blackReserve">100%</span>
+    </button>
+    <div class="penload ui" aria-label="ペン残量">
+      <svg class="penicon" viewBox="0 0 32 42" aria-hidden="true"><path d="M13 3h8l5 27-9 9-9-9Z" fill="#f8f6ee" stroke="#555" stroke-width="2"/><path d="M13 3h8l1 7h-10Z" fill="#6c7783"/><path d="M12 28h10l-5 11Z" fill="#d8c7a0"/><circle cx="17" cy="28" r="2" fill="#222"/></svg>
+      <div class="meter" aria-hidden="true"><i id="fill"></i></div>
+    </div>
+    <div class="sizes" aria-label="ペンサイズ">
+      <button class="size active" type="button" data-size="thin" aria-label="細ペン"><span class="dot thin"></span></button>
+      <button class="size" type="button" data-size="wide" aria-label="太ペン"><span class="dot wide"></span></button>
+    </div>
+  </div>
+ 
+  <div class="left-console">
+    <div class="jump-row">
+      <button class="mapbtn ui" id="current" type="button" aria-label="兵士の現在地">現在地</button>
+      <button class="mapbtn ui" id="home" type="button">本拠地</button>
+    </div>
+    <div class="mini ui">
+      <div class="mhead"><span>戦域</span><span class="counts" id="unitCounts"></span></div>
+      <div id="minimap" aria-label="ミニマップ">
+        <span class="mmbase" id="mmHome"></span>
+        <span class="mmview" id="mmview"></span>
+      </div>
+    </div>
+    <div class="zoom-row">
+      <button class="zbtn ui" id="zin" type="button" aria-label="拡大">＋</button>
+      <button class="zvalue ui" id="zreset" type="button" aria-label="初期倍率に戻す">100%</button>
+      <button class="zbtn ui" id="zout" type="button" aria-label="縮小">－</button>
+    </div>
+  </div>
+ 
+  <div class="dev-tools" aria-label="開発用操作">
+    <span class="dev-stage-current ui" id="devStageCurrent"></span>
+    <a class="dev-btn ui" href="?stage=1">S1</a>
+    <a class="dev-btn ui" href="?stage=2">S2</a>
+    <a class="dev-btn ui" href="?stage=3">S3</a>
+    <a class="dev-btn ui" href="?">起動</a>
+    <button class="dev-btn ui" id="devClearInk" type="button">線を消す</button>
+    <button class="dev-btn ui" id="devRefresh" type="button" aria-label="最新版に更新">更新</button>
+  </div>
+ 
+  <div class="viewport" id="vp">
+    <div class="world" id="world">
+      <div class="obj base home-base" aria-label="本拠地">
+        <svg viewBox="0 0 54 58" aria-hidden="true"><path class="paper" d="M5 47V20l8-6V7h8v6h12V7h8v7l8 6v27c-7 7-36 7-44 0Z"/><g class="ol"><path d="M10 44V23l8-5v-6h5v6h8v-6h5v6l8 5v21Z" fill="#718baa"/></g></svg>
+      </div>
+ 
+      <div class="obj enemy-base activatable" id="enemyBase" aria-label="敵拠点 未制圧">
+        <svg viewBox="0 0 70 74" aria-hidden="true">
+          <path class="paper" d="M8 61V28l8-6V10h11v10h16V10h11v12l8 6v33c-8 8-46 8-54 0Z"/>
+          <g class="ol">
+            <path class="enemy-fill" d="M15 57V32l8-5V18h6v9h12v-9h6v9l8 5v25Z"/>
+            <path class="enemy-gate" d="M29 57V43c0-5 12-5 12 0v14Z"/>
+          </g>
+          <path class="enemy-flag" d="M35 17V4m0 2h15l-4 5 4 5H35"/>
+        </svg>
+        <span class="object-state enemy-state"></span>
+      </div>
+ 
+      <canvas id="fog" width="1600" height="740" aria-hidden="true"></canvas>
+      <canvas id="ink" width="1600" height="740" aria-label="インク描画面"></canvas>
+      <div class="unit-layer" id="unitLayer" aria-label="味方兵士"></div>
+    </div>
+  </div>
+</div>
+</div>
+ 
+  <script src="./stage-config.js"></script>
+  <script src="./ink-engine.js"></script>
+  <script src="./fog-renderer.js"></script>
+  <script src="./sandbox-game.js"></script>
+  <script src="./stage-runtime.js"></script>
+ 
+<script id="inkfrontStage3TestPatch" src="./stage3-runtime.js"></script>
+ 
+  <script src="./app.js"></script>
+  <script src="./enemy-runtime.js"></script>
+  <script src="./tutorial-runtime.js"></script>
+</body>
+</html>
