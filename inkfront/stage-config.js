@@ -53,6 +53,17 @@
       silhouette: true
     },
     {
+      id: 'red-ink-b',
+      type: 'red-ink',
+      x: 1150,
+      y: 620,
+      viewX: 1150,
+      viewY: 560,
+      poolX: 1150,
+      poolY: 623,
+      silhouette: false
+    },
+    {
       id: 'relay-a',
       type: 'relay',
       x: 930,
@@ -152,6 +163,7 @@
       redGenerationCost: 150,
       redMaxUnits: 3,
       redInkLoads: 3,
+      hiddenRedInkLoads: 3,
       redDisengageDistance: 20,
       blackDisengageDistance: 60,
       enemyMaxUnits: null,

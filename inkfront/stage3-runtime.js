@@ -641,7 +641,7 @@
     const black = document.getElementById('black');
     if (!engine || !red || !black) return;
  
-    let redLoads = Math.max(1, Number(STAGE.redInkLoads) || 3);
+    let redLoads = 0;
     let redUnlocked = false;
     red.disabled = true;
     red.classList.add('locked');
@@ -678,16 +678,31 @@
     });
     renderRed();
  
-    const redLandmarkId = 'red-ink-a';
+    const redSources = new Map([
+      ['red-ink-a', Math.max(1, Number(STAGE.redInkLoads) || 3)],
+      ['red-ink-b', Math.max(1, Number(STAGE.hiddenRedInkLoads) || 3)]
+    ]);
+    const collectedRedSources = new Set();
     const watchRedDiscovery = () => {
-      if (!redUnlocked && window.__INKFRONT_LANDMARK_STATE?.observedIds?.has(redLandmarkId)) {
+      const observed = window.__INKFRONT_LANDMARK_STATE?.observedIds;
+      for (const [id, loads] of redSources) {
+        if (!observed?.has(id) || collectedRedSources.has(id)) continue;
+        collectedRedSources.add(id);
+        redLoads += loads;
         redUnlocked = true;
         renderRed();
       }
       requestAnimationFrame(watchRedDiscovery);
     };
     requestAnimationFrame(watchRedDiscovery);
- 
+    document.getElementById('devClearInk')?.addEventListener('click', () => {
+      collectedRedSources.clear();
+      redLoads = 0;
+      redUnlocked = false;
+      select('black');
+      renderRed();
+    });
+
     const label = document.getElementById('stageLabel');
     if (label) label.textContent = STAGE.stageLabel;
   });
