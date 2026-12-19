@@ -31,7 +31,7 @@
   .rulesModal{z-index:70}.rulesBox{width:min(760px,100%);max-height:calc(100dvh - 36px);display:flex;flex-direction:column;overflow:hidden}.rulesHeader{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.rulesHeader h2{margin:0}.rulesHeader button{padding:6px 10px}.rulesTabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #746b5d}.rulesTabs button{padding:7px 10px;border-radius:6px;background:#444a54;border-color:#696f78;box-shadow:none}.rulesTabs button.active{background:#59616d;border-color:#828a96;box-shadow:inset 0 -2px 0 #d6a83f}.rulesPane{display:none;min-height:0;overflow:auto;padding-right:3px}.rulesPane.active{display:block}.rulesGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ruleItem{background:#d2c3a7;border:1px solid #8b7f6d;color:#2e2b27;border-radius:8px;padding:9px 10px}.ruleItem b{display:block;margin-bottom:5px;font-size:14px;line-height:1.2;color:#2e2b27}.ruleItem span{display:block;color:#5f574c;font-size:12px;line-height:1.5}.ruleLegend{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.ruleLegend em{font-style:normal;font-size:11px;font-weight:800;padding:2px 5px;border:1px solid #8b7f6d;border-radius:4px;background:#bbae95;color:#2e2b27}.rulesDataGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px}.rulesDataItem{background:#d2c3a7;border:1px solid #8b7f6d;color:#2e2b27;border-radius:8px;padding:9px 10px}.rulesDataItem b{display:block;margin-bottom:4px}.rulesDataItem span{color:#5f574c;font-size:12px;line-height:1.45}.unitDataWrap{overflow-x:auto;background:#d2c3a7;border:1px solid #8b7f6d;color:#2e2b27;border-radius:8px;padding:8px}.unitData{width:100%;border-collapse:collapse;font-size:12px}.unitData th,.unitData td{padding:6px 5px;text-align:center;border-bottom:1px solid #6d6355;white-space:nowrap}.unitData th:first-child,.unitData td:first-child{text-align:left}.unitData tr:last-child td{border-bottom:0}.unitData th{color:#2e2b27}.unitData td{color:#5f574c}.dataNote{margin-top:5px;font-size:11px;color:#665e52;line-height:1.4}
   .layout{display:grid;grid-template-columns:minmax(600px,1fr) 320px;gap:12px;align-items:start}
   .boardWrap{background:#594638;border:1px solid #786655;border-radius:12px;padding:10px;overflow:auto;box-shadow:0 3px 0 rgba(10,14,22,.3),0 8px 18px rgba(35,27,19,.16)}
-  .board{display:grid;grid-template-columns:repeat(13,var(--cell));grid-template-rows:repeat(15,var(--cell));gap:2px;width:max-content;background:#30343a;border:3px solid #746958;border-radius:8px;padding:4px;box-shadow:inset 0 2px 6px rgba(42,30,18,.34),0 2px 0 rgba(255,247,230,.08)}
+  .board{display:grid;grid-template-columns:repeat(11,var(--cell));grid-template-rows:repeat(15,var(--cell));gap:2px;width:max-content;background:#30343a;border:3px solid #746958;border-radius:8px;padding:4px;box-shadow:inset 0 2px 6px rgba(42,30,18,.34),0 2px 0 rgba(255,247,230,.08)}
   .cell{position:relative;width:var(--cell);height:var(--cell);background:linear-gradient(180deg,#74695b 0%,var(--empty) 100%);border:0;padding:0;border-radius:4px;display:flex;align-items:center;justify-content:center;user-select:none;box-shadow:inset 0 1px 0 rgba(255,247,226,.18),inset 0 -1px 0 rgba(54,46,38,.18)}
   .cell::after{content:"";position:absolute;inset:0;border:1px solid rgba(61,56,49,.18);border-radius:4px;pointer-events:none}
   .cell.terrain{background:linear-gradient(180deg,#a79e8d 0%,#918877 100%)}.cell.land-p1{background:linear-gradient(180deg,#628ab5 0%,#4d79a6 100%)}.cell.land-p2{background:linear-gradient(180deg,#c16e61 0%,#ad5549 100%)}
@@ -84,7 +84,7 @@
   .mobilePlayTabs button.active{background:#5d5549;border-color:#7e7363;font-weight:800}
   @media(max-width:980px){.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.hand{max-height:300px}.topbar{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px}.topbar #p1Panel{grid-column:1;grid-row:1}.topbar .centerInfo{grid-column:2;grid-row:1}.topbar #p2Panel{grid-column:3;grid-row:1;padding-right:26px}.player{grid-row:1;min-width:0}}
   @media(max-width:640px){
-    :root{--mobile-side:172px;--cell:min(42px,calc((100vw - 56px)/13),calc((100dvh - 88px - var(--mobile-side))/15))}
+    :root{--mobile-side:clamp(140px,22dvh,172px);--cell:min(42px,calc((100vw - 44px)/11),calc((100dvh - 108px - var(--mobile-side))/15))}
     html,body{width:100%;height:100%;overflow:hidden}
     body{height:100dvh;max-height:100dvh;overscroll-behavior:none}
     .app{height:100dvh;max-height:100dvh;padding:4px;overflow:hidden;display:flex;flex-direction:column}
@@ -155,6 +155,16 @@
     .modal.mulligan-mode .modalBtns{margin-top:2px}
   }
 
+  @media(max-width:640px){
+    .board{gap:1px;padding:3px;border-width:2px}
+    .unit{font-size:clamp(11px,calc(var(--cell)*.48),16px)}
+    .player .stat{font-size:11px;white-space:normal}.player .stat b{font-size:16px}
+    .topbar{grid-template-columns:minmax(0,1fr) 54px minmax(0,1fr) 32px}.topbar #rulesBtn{width:30px;height:32px}
+    .actions button,.mobilePlayTabs button{font-size:14px}
+    .actionContext{font-size:13px;overflow:auto}.hint{font-size:12px}
+    .hand .card{grid-template-rows:40px minmax(0,1fr);padding:4px;gap:2px}.hand .card>div:first-child{height:40px}.hand .unitMini{width:36px;height:36px}.hand .card .title{font-size:15px;margin-bottom:2px}.hand .card .desc{font-size:13px;line-height:1.2}
+    .modalBox p,.modalBox .small{font-size:15px}.modalBox .mCard b{font-size:16px}#modalBody{max-height:120px}
+  }
 </style>
 </head>
 <body>
@@ -265,11 +275,11 @@
 <script>
 (()=>{
 'use strict';
-const W=13,H=15,WIN_SCORE=11,BASE_HP=9,HEAL_AMOUNT=1;
+const W=11,H=15,WIN_SCORE=11,BASE_HP=9,HEAL_AMOUNT=1;
 const BOT_ACTION_DELAY=700,BOT_TURN_END_DELAY=650;
-const BASES=[{x:6,y:14},{x:6,y:0}];
+const BASES=[{x:5,y:14},{x:5,y:0}];
 const ISLANDS=[
-  {x:3,y:7,score:3},{x:6,y:7,score:3},{x:9,y:7,score:3}
+  {x:1,y:7,score:3},{x:5,y:7,score:3},{x:9,y:7,score:3}
 ];
 const SHAPES={
  I:[[0,0],[1,0],[2,0],[3,0]], O:[[0,0],[1,0],[0,1],[1,1]], T:[[0,0],[1,0],[2,0],[1,1]],
