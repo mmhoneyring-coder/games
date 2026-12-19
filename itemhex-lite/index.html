@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>ItemHex Lite</title>
+<style>
+:root{
+  --bg:#0d1015;--panel:#1a1f27;--panel2:#202630;--panel3:#151a22;--text:#f2f4f7;--muted:#9aa3b2;
+  --line:#343c49;--line2:#2a313c;--accent:#f2c14e;--danger:#ea7077;--ok:#73cc84;
+  --hex:#303744;--unknown:#12161c;--visited:#555f6d;--current:#f2c14e;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100%}
+body{min-height:100vh}
+button,input{font:inherit}
+button{color:inherit}
+button:disabled{cursor:not-allowed}
+.app{width:min(100%,760px);margin:0 auto;padding:12px 12px calc(22px + env(safe-area-inset-bottom));}
+.card{background:var(--panel);border:1px solid var(--line2);border-radius:16px}
+.header{min-height:70px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}.brandName{font-size:1.24rem;font-weight:850;letter-spacing:.01em}.liteBadge{background:var(--accent);color:#1b1708;font-size:.68rem;font-weight:900;letter-spacing:.14em;padding:6px 10px;border-radius:999px}
+.ghostBtn{border:1px solid #46505f;background:#242b35;border-radius:12px;padding:.65rem .86rem;font-weight:750;white-space:nowrap}
+.hud{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.62fr) minmax(0,.88fr) minmax(0,1.38fr) minmax(0,1.12fr);align-items:stretch;margin-bottom:10px;overflow:hidden}
+.hudCell{padding:9px 10px;min-width:0;border-right:1px solid var(--line)}.hudCell:last-child{border-right:0}
+.hudLabel{font-size:.72rem;color:var(--muted);line-height:1.1}.hudValue{font-size:1rem;font-weight:800;margin-top:2px;line-height:1.1}
+.remainCell{text-align:left;display:flex;flex-direction:column;justify-content:center}.remainValueRow{display:flex;align-items:flex-end;justify-content:flex-start;gap:3px}.remainCell .hudValue{font-size:1.16rem}.turnUnit{font-size:.58rem;color:var(--muted);line-height:1.15;padding-bottom:1px;white-space:nowrap}
+.hpTop,.xpTop,.miniStatRow{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.hpTop .hudValue{font-size:1.04rem}.subValue{font-size:.72rem;color:var(--muted)}
+.bar{height:7px;background:#252d38;border-radius:999px;overflow:hidden;margin-top:7px}.bar>div{height:100%;transition:.2s width}.hpFill{background:var(--ok)}.xpFill{background:#60728d}.hpHudBar{height:5px;margin-top:5px}
+.miniStat{display:flex;flex-direction:column;justify-content:center;gap:5px}.miniStatRow{font-size:.72rem;color:var(--muted)}.miniStatRow b{font-size:.94rem;color:var(--text)}
+.goldCell{display:flex;flex-direction:column;justify-content:center}.goldCell .hudValue{text-align:right;font-size:1.1rem}
+.gameFrame{position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;background:radial-gradient(circle at 50% 48%,#1d242e,#11151b 76%);border-radius:16px;border:1px solid var(--line2);margin-bottom:10px}
+#mapViewport{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none}#mapViewport::-webkit-scrollbar{display:none}.gameFrame.mapFlash::after{content:"";position:absolute;inset:0;z-index:90;background:#000;pointer-events:none}
+#map{position:relative;margin:0 auto}
+.layerBadge{position:absolute;z-index:15;left:12px;top:11px;background:rgba(14,18,24,.76);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(4px);border-radius:10px;padding:6px 9px;font-size:.8rem;font-weight:800;pointer-events:none}
+.hex{position:absolute;width:74px;height:64px;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:.69rem;font-weight:760;line-height:1.05;padding:7px;color:#fff;transition:.12s transform,.12s filter,.12s opacity;user-select:none;border:0;z-index:6;background:var(--hex)}
+.hex:disabled{opacity:.38;cursor:not-allowed}
+.hex>span{position:relative;z-index:1}.tileLayer{position:absolute!important;left:17px;top:14px;font-size:.56rem;font-weight:900;line-height:1;padding:0;background:none;color:#fff;pointer-events:none;white-space:nowrap}
+.hex.visible{background:var(--hex)}.hex.visible.layer1:not(.current){color:#e3ebff}.hex.visible.layer2:not(.current){color:#ffd27d}.hex.visible.layer3:not(.current){color:#ff9f9f}.hex.unknown{background:var(--unknown);color:#4e5662;pointer-events:none;z-index:2}.hex.visited{background:var(--visited);color:#eef1f5}.hex.current{background:var(--current);color:#201a0b;z-index:7;transform:scale(1.08)}
+.hex.moveable{outline:2px solid rgba(255,255,255,.24);outline-offset:-4px}.hex.moveable:hover{transform:scale(1.07);filter:brightness(1.14)}
+.hex.normal{box-shadow:inset 0 0 0 3px #6c8cff}.hex.elite{box-shadow:inset 0 0 0 3px #ff6b6b}.hex.event{box-shadow:inset 0 0 0 3px #bc8cff}.hex.shop{box-shadow:inset 0 0 0 3px #66d6c8}.hex.upgrade{box-shadow:inset 0 0 0 3px #f2c14e}.hex.start{box-shadow:inset 0 0 0 3px #fff}
+.boardOverlay{position:absolute;inset:0;z-index:20;display:none;background:linear-gradient(180deg,#171c23,#11161c);padding:14px;overflow:auto}.boardOverlay.show{display:block}
+.overlayHead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:10px}.overlayTitle{font-size:1.05rem;font-weight:850}.overlayHint{font-size:.72rem;color:var(--muted);padding-top:2px;white-space:nowrap}
+#combatOverlay.show{display:flex;flex-direction:column}.playerCombat{background:#181e27;border:1px solid #3b4552;border-radius:11px;padding:10px 11px;margin-top:auto;margin-bottom:0}.playerCombatTop{display:flex;justify-content:space-between;gap:8px;align-items:center}.playerCombatTop strong{font-size:1.03rem}.incoming{font-size:.74rem;color:#f1999e}.playerHpBar{position:relative;height:7px;background:#25302a;border-radius:999px;overflow:hidden;margin-top:7px}.playerHpBar .combatHpCurrent{position:absolute;inset:0 auto 0 0;height:100%;background:var(--ok);transition:.2s width}.playerHpBar .incomingPreview{position:absolute;top:0;height:100%;background:#e85d66;opacity:.82;animation:incomingBlink 1.8s ease-in-out infinite;transition:.2s left,.2s width}@keyframes incomingBlink{0%,100%{opacity:.38}50%{opacity:.96}}.combatMeta{font-size:.72rem;color:var(--muted);margin-top:5px}
+.enemyList{display:grid;gap:8px;margin-bottom:22px}.enemy{background:#171d25;border:1px solid #3a4451;border-radius:11px;padding:10px;transition:.12s border-color,.12s transform}.enemy.dead{opacity:.34}.enemy.selectable{border-color:#f2c14e;box-shadow:0 0 0 1px rgba(242,193,78,.26);cursor:pointer}.enemy.selectable:active{transform:scale(.99)}.enemyTop{display:flex;justify-content:space-between;gap:8px}.enemyAtk{color:#ef9197;font-size:.77rem}.enemyHp{font-size:1rem;margin-top:5px}.enemyBar{height:6px;background:#302126;border-radius:999px;overflow:hidden;margin-top:6px}.enemyBar>div{height:100%;background:#e86e76}
+.itemsCard{padding:7px 9px;margin-bottom:10px}.itemsCard.shopHidden{visibility:hidden}.sectionTitle{font-size:.95rem;font-weight:850;margin:0 0 5px}.itemGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.itemSlot{position:relative;min-height:64px;background:var(--panel2);border:1px solid #3a4451;border-radius:12px;padding:6px 8px;display:flex;flex-direction:column;text-align:left;transition:.12s background,.12s border-color,.12s opacity,.12s transform,.12s filter}.itemSlot.clickable{cursor:pointer;background:#28303b;border-color:#596575}.itemSlot.clickable:hover{filter:brightness(1.08)}.itemSlot.clickable:active{transform:scale(.985)}.itemSlot.selected{border-color:#f2c14e;box-shadow:0 0 0 1px rgba(242,193,78,.28);background:#303746}.itemSlot.disabled{opacity:.38;filter:saturate(.65);cursor:not-allowed}.slotTop{display:flex;justify-content:space-between;gap:6px;align-items:flex-start}.slotName{font-weight:820;font-size:.86rem}.slotMeta{display:flex;align-items:center;justify-content:flex-end;gap:5px;min-width:0}.slotCount{font-weight:820;white-space:nowrap}.slotEffect{font-size:.68rem;color:var(--muted);margin-top:3px;line-height:1.15}.effectAligned{display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:.35em;row-gap:2px;align-items:baseline}.effectPrefix{white-space:nowrap}.formulaSpacer{visibility:hidden}.slotFormulaText{font-size:.92em;color:#cfd6e0}.badge{font-size:.61rem;background:#3a424f;color:#dbe0e8;border-radius:999px;padding:2px 6px;white-space:nowrap}.badge.up{background:#6c581e;color:#ffe8a3}.actionPower{font-size:.73rem;font-weight:800;white-space:nowrap}
+.logCard{margin-bottom:10px;overflow:hidden;display:flex;flex-direction:column}.logCard[open]{height:180px}.logCard:not([open]){height:auto}.logCard summary{list-style:none;cursor:pointer;padding:12px 14px;font-size:.95rem;font-weight:850;flex:0 0 auto}.logCard summary::-webkit-details-marker{display:none}.logBody{padding:0 14px 12px;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}.logline{font-size:.72rem;color:#c5ccd6;padding:5px 0;border-top:1px dashed #2b333e}
+.bottomControls{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;margin-bottom:0}.bottomControls button{min-height:48px;border:1px solid #46505f;background:#252c36;border-radius:12px}.bottomControls button.secondary{background:#171c23}
+.overlayChoiceGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.choiceBtn{border:1px solid #3b4654;background:#202732;color:var(--text);border-radius:11px;padding:10px;min-height:84px;text-align:left}.choiceBtn:disabled{opacity:.35}.choiceBtn strong{display:block;font-size:.84rem}.choiceBtn small{display:block;color:var(--muted);font-size:.68rem;margin-top:5px;line-height:1.35}.upgradeAligned{display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:.35em;row-gap:2px;align-items:baseline;margin-top:5px}.upgradePrefix,.upgradeValue{color:#f2d98a;font-size:.75rem;font-weight:750;white-space:nowrap}.upgradeFormula{color:var(--muted);font-size:.66rem;line-height:1.25}.overlayFooterBtn{width:100%;margin-top:9px;border:1px solid #46505f;background:#242b35;border-radius:10px;padding:.65rem}.shopInventory{margin-top:10px;background:#151a21;border:1px solid #313a46;border-radius:10px;padding:9px}.shopInventoryTitle{font-size:.68rem;color:var(--muted);margin-bottom:6px}.shopInventoryGrid{width:100%;gap:6px}.shopInvSlot{min-height:64px;cursor:default}.shopInvSlot .slotEffect{margin-top:3px}#choiceOverlay.shopMode #choiceBody{height:calc(100% - 46px);display:flex;flex-direction:column;align-items:center}#choiceOverlay.shopMode .overlayChoiceGrid{width:88%;height:52%;align-items:stretch}#choiceOverlay.shopMode .choiceBtn{height:100%}#choiceOverlay.shopMode .shopInventory{width:90%;height:24%;display:flex;flex-direction:column;justify-content:center;margin-top:8px}#choiceOverlay.shopMode .overlayFooterBtn{width:90%;margin-top:8px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.68);display:none;align-items:center;justify-content:center;padding:14px;z-index:100}.modal.show{display:flex}.modalCard{width:min(640px,100%);max-height:88vh;overflow:auto;background:#1b2028;border:1px solid #3a4451;border-radius:16px;padding:16px;box-shadow:0 24px 70px rgba(0,0,0,.45)}.modalTitleRow{display:flex;justify-content:space-between;gap:12px;align-items:center}.modalCard h2{margin:0;font-size:1.18rem}.closeX{border:0;background:transparent;color:var(--muted);font-size:1.4rem;padding:4px 8px}.howtoLead{color:#d4d9e0;font-size:.84rem;line-height:1.7;margin:12px 0}.howtoGrid{display:grid;gap:8px}.howtoItem{background:#151a21;border-radius:10px;padding:10px}.howtoItem b{display:block;font-size:.82rem;margin-bottom:3px}.howtoItem span{color:var(--muted);font-size:.74rem;line-height:1.5}.detailsBox{margin-top:10px;border-top:1px solid var(--line);padding-top:9px}.detailsBox summary{cursor:pointer;font-weight:800;font-size:.82rem}.detailsBody{color:var(--muted);font-size:.7rem;line-height:1.65;padding-top:8px}.seedRow{display:grid;grid-template-columns:1fr auto;gap:7px;margin-top:8px}.seedRow input{min-width:0;background:#11161c;border:1px solid #3d4653;border-radius:9px;color:var(--text);padding:.55rem}.seedRow button{border:1px solid #46505f;background:#242b35;border-radius:9px;padding:.55rem .7rem}.resultBox{background:#151a21;border-radius:10px;padding:11px;margin-top:10px;font-size:.8rem;line-height:1.65}.endButtons{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.endButtons button{border:1px solid #46505f;background:#242b35;border-radius:10px;padding:.7rem}
+.toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;width:min(280px,76%);min-height:42px;max-height:74px;display:flex;align-items:center;justify-content:center;background:rgba(15,19,25,.90);border:1px solid rgba(120,132,150,.72);border-radius:12px;padding:9px 14px;font-size:.78rem;font-weight:800;line-height:1.35;text-align:center;white-space:normal;overflow:hidden;opacity:0;pointer-events:none;box-shadow:0 0 22px rgba(0,0,0,.42),0 0 10px rgba(140,155,178,.16);backdrop-filter:blur(5px);transition:.16s opacity}.toast.show{opacity:1}
+
+@media(min-width:900px){
+  .app{width:100%;max-width:none;display:grid;grid-template-columns:minmax(0,var(--desktop-main-width,1fr)) minmax(320px,34vw);grid-template-rows:auto 118px auto auto;column-gap:14px;row-gap:10px;align-items:start;justify-content:center;padding-left:12px;padding-right:12px}
+  .header{grid-column:1 / -1;grid-row:1;margin-bottom:0}
+  .gameFrame{grid-column:1;grid-row:2 / span 2;margin-bottom:0}
+  .itemsCard{grid-column:1;grid-row:4;margin-bottom:0;align-self:stretch}
+
+  .hud{grid-column:2;grid-row:2;margin-bottom:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:auto auto;align-self:start}
+  .hud .hudCell{border-right:0;border-bottom:0;padding:8px 9px}
+  .hud .hudCell:nth-child(1){grid-column:1 / span 2;grid-row:1;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .hud .hudCell:nth-child(2){grid-column:3 / span 2;grid-row:1;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .hud .hudCell:nth-child(5){grid-column:5 / span 2;grid-row:1;border-bottom:1px solid var(--line)}
+  .hud .hudCell:nth-child(3){grid-column:1 / span 3;grid-row:2;border-right:1px solid var(--line)}
+  .hud .hudCell:nth-child(4){grid-column:4 / span 3;grid-row:2}
+  .hud .hpHudBar{height:5px;margin-top:5px}
+  .hud .bar{margin-top:5px}
+
+  .logCard{grid-column:2;grid-row:3;margin-bottom:0;min-height:0;height:clamp(180px,28vh,360px);max-height:360px;display:flex;flex-direction:column;overflow:hidden;align-self:start}
+  .logCard[open]{height:clamp(180px,28vh,360px);max-height:360px}
+  .logCard summary{flex:0 0 auto}
+  .logBody{flex:1 1 auto;min-height:0;max-height:100%;overflow-y:auto;overflow-x:hidden}
+  .bottomControls{grid-column:2;grid-row:4;margin-bottom:0;align-self:stretch}
+}
+@media(max-width:620px){
+  .app{padding:9px 8px calc(14px + env(safe-area-inset-bottom))}.header{min-height:58px;padding:10px 12px;border-radius:14px}.brandName{font-size:1.05rem}.liteBadge{font-size:.58rem;padding:5px 8px}.ghostBtn{font-size:.76rem;padding:.55rem .7rem}
+  .hud{grid-template-columns:minmax(0,1fr) minmax(0,.82fr) minmax(0,1fr) minmax(0,1.10fr) minmax(0,.95fr);border-radius:14px}.hudCell{padding:7px 6px}.hudLabel{font-size:.6rem}.hudValue{font-size:.84rem}.remainCell .hudValue{font-size:1rem}.subValue{font-size:.59rem}.bar{height:6px;margin-top:6px}.miniStat{gap:3px}.miniStatRow{font-size:.57rem}.miniStatRow b{font-size:.77rem}.goldCell .hudValue{font-size:.9rem}
+  .gameFrame{border-radius:14px}.layerBadge{left:9px;top:8px;font-size:.68rem;padding:5px 7px;border-radius:8px}.boardOverlay{padding:10px}.overlayTitle{font-size:.92rem}.overlayHint{font-size:.64rem}.playerCombat{padding:8px 9px}.playerCombatTop strong{font-size:.92rem}.enemy{padding:8px}.enemyHp{font-size:.9rem}
+  .itemsCard{padding:6px 8px;border-radius:14px}.sectionTitle{font-size:.84rem;margin-bottom:4px}.itemGrid{gap:5px}.itemSlot{min-height:58px;border-radius:10px;padding:5px 6px}.slotName{font-size:.73rem}.slotCount{font-size:.74rem}.slotEffect{font-size:.59rem;margin-top:2px}.effectAligned{row-gap:1px}.badge{font-size:.54rem;padding:2px 5px}.actionPower{font-size:.64rem}
+  .overlayChoiceGrid{gap:6px}.choiceBtn{min-height:78px;padding:8px}.choiceBtn strong{font-size:.75rem}.choiceBtn small{font-size:.61rem}.choiceBtn .after{font-size:.68rem}
+  .bottomControls{padding:8px}.bottomControls button{font-size:.8rem;min-height:44px}
+}
+@media(max-width:390px){.hudCell{padding-left:4px;padding-right:4px}.hudLabel{font-size:.56rem}.miniStatRow{font-size:.53rem}.itemSlot{padding:4px 5px}.slotName{font-size:.68rem}.slotEffect{font-size:.56rem}}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="card header">
+    <div class="brand"><span class="brandName">ItemHex</span><span class="liteBadge">LITE</span></div>
+    <button class="ghostBtn" id="howtoBtn">遊び方</button>
+  </header>
+
+  <section class="card hud" aria-label="プレイヤー情報">
+    <div class="hudCell remainCell"><span class="hudLabel">残り</span><div class="remainValueRow"><b class="hudValue" id="remain">15</b><span class="turnUnit">ターン</span></div></div>
+    <div class="hudCell">
+      <div class="hpTop"><span class="hudLabel">HP</span><b class="hudValue"><span id="hp">20</span>/<span id="maxHp">20</span></b></div>
+      <div class="bar hpHudBar"><div class="hpFill" id="hpFill"></div></div>
+    </div>
+    <div class="hudCell">
+      <div class="xpTop"><span class="hudLabel">Lv</span><b class="hudValue" id="level">0</b></div>
+      <div class="xpTop" style="margin-top:3px"><span class="hudLabel">EXP</span><span class="subValue"><span id="xp">0</span>/10</span></div>
+      <div class="bar"><div class="xpFill" id="xpFill"></div></div>
+    </div>
+    <div class="hudCell miniStat"><div class="miniStatRow"><span>攻撃力</span><b id="atk">2</b></div><div class="miniStatRow"><span>自然回復</span><b id="regen">1</b></div></div>
+    <div class="hudCell goldCell"><span class="hudLabel">ゴールド</span><b class="hudValue" id="gold">0</b></div>
+  </section>
+
+  <section class="gameFrame" id="gameFrame">
+    <div id="mapViewport"><div id="map"></div></div>
+    <div class="layerBadge" id="layerBadge">第1層</div>
+
+    <div class="boardOverlay" id="combatOverlay">
+      <div class="overlayHead"><div class="overlayTitle" id="combatTitle">戦闘</div><div class="overlayHint" id="combatHint">行動を選択</div></div>
+      <div class="enemyList" id="enemyList"></div>
+      <div class="playerCombat">
+        <div class="playerCombatTop"><strong>HP <span id="combatHp">20</span> / <span id="combatMaxHp">20</span></strong><span class="incoming" id="incomingText"></span></div>
+        <div class="playerHpBar"><div class="combatHpCurrent" id="combatHpFill"></div><div class="incomingPreview" id="combatIncomingFill"></div></div>
+        <div class="combatMeta"><span id="combatRound">1行動目</span>　攻撃力 <span id="combatAtk">2</span>　自然回復 <span id="combatRegen">1</span></div>
+      </div>
+    </div>
+
+    <div class="boardOverlay" id="choiceOverlay">
+      <div class="overlayHead"><div class="overlayTitle" id="choiceTitle"></div><div class="overlayHint" id="choiceHint"></div></div>
+      <div id="choiceBody"></div>
+    </div>
+    <div class="toast" id="toast"></div>
+  </section>
+
+  <section class="card itemsCard">
+    <h2 class="sectionTitle" id="itemsTitle">アイテム</h2>
+    <div class="itemGrid" id="itemGrid"></div>
+  </section>
+
+  <details class="card logCard" open>
+    <summary>ログ</summary>
+    <div class="logBody" id="log"></div>
+  </details>
+
+  <section class="card bottomControls">
+    <button id="newSeedBtn">新しく遊ぶ</button>
+    <button class="secondary" id="sameSeedBtn">同じ条件でもう一度</button>
+  </section>
+</main>
+
+<div class="modal" id="howtoModal">
+  <div class="modalCard">
+    <div class="modalTitleRow"><h2>遊び方</h2><button class="closeX" id="howtoClose" aria-label="閉じる">×</button></div>
+    <p class="howtoLead">戻れないヘクスマップを15ターン探索し、戦闘・イベント・ショップ・強化を選びながら最後のボスに備えます。</p>
+    <div class="howtoGrid">
+      <div class="howtoItem"><b>探索</b><span>現在地に隣接する未訪問マスへ進みます。一度通ったマスには戻れません。</span></div>
+      <div class="howtoItem"><b>戦闘</b><span>1行動につき通常攻撃・単体攻撃・全体攻撃のどれか1つ。生き残った敵だけが反撃します。</span></div>
+      <div class="howtoItem"><b>アイテム</b><span>回復は探索中に使用し1ターン消費。攻撃アイテムは戦闘中に使います。</span></div>
+      <div class="howtoItem"><b>レベルアップ</b><span>EXP10ごとに最大HP+5、現在HP+5、攻撃力+1、自然回復+1。</span></div>
+    </div>
+    <details class="detailsBox">
+      <summary>詳細</summary>
+      <div class="detailsBody">
+        第1層=距離1〜2、第2層=3〜5、第3層=6〜8。15ターン終了時にボス戦。<br>
+        敵：1層 7/3・2体×4/2・12/6、2層 10/4・2体×5/3・18/7、3層 12/5・2体×6/4・エリート2体(10/4・11/4)。ボス34/9。<br>
+        XP：単体/複数/エリート＝1層 2/3/5、2層 4/5/8、3層 6/7/12。<br>
+        ゴールド：単体/複数/エリート＝1層 1/2/4、2層 2/3/6、3層 3/4/8。ショップは全アイテム3ゴールド。<br>
+        初期所持は回復・単体・全体を各1個。通常戦は1個、エリートは2個を確定取得。戦闘ドロップは回復25%・単体40%・全体35%。<br>
+        回復8、単体7、全体4。強化後は回復=8+自然回復、単体=floor(7+攻撃力×1.2)、全体=floor(4+攻撃力×0.5)。<br>
+        イベント：1層=ランダムアイテム1個、2層=アイテム1個70%/HP最大10回復30%、3層=アイテム2個50%/HP最大10回復25%/EXP10が25%。イベントのアイテム種類は各1/3。自然回復は戦闘勝利時に1回。<br>
+        <div class="seedRow"><input id="seedInput" value="1001" aria-label="Seed"><button id="seedStartBtn">このSeedで開始</button></div>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="modal" id="endModal">
+  <div class="modalCard">
+    <h2 id="endTitle"></h2>
+    <div id="endDesc" class="howtoLead" style="margin-bottom:0"></div>
+    <div class="resultBox" id="endResult"></div>
+    <div class="endButtons"><button id="endSame">同じ条件でもう一度</button><button id="endNew">新しく遊ぶ</button></div>
+  </div>
+</div>
+
+<script>
+(()=>{
+const CFG={
+  exploreTurns:15,mapRadius:8,
+  player:{hp:20,atk:2,regen:1},level:{hp:5,atk:1,regen:1,xp:10},
+  layers:[
+    {maxDist:2,enemy:{normalSingle:{count:1,hp:7,atk:3,label:'通常・単体'},normalMulti:{count:2,hp:4,atk:2,label:'通常・複数'},elite:{count:1,hp:12,atk:6,label:'エリート'}},reward:{normalSingle:{xp:2,gold:1},normalMulti:{xp:3,gold:2},elite:{xp:5,gold:4}}},
+    {maxDist:5,enemy:{normalSingle:{count:1,hp:10,atk:4,label:'通常・単体'},normalMulti:{count:2,hp:5,atk:3,label:'通常・複数'},elite:{count:1,hp:18,atk:7,label:'エリート'}},reward:{normalSingle:{xp:4,gold:2},normalMulti:{xp:5,gold:3},elite:{xp:8,gold:6}}},
+    {maxDist:8,enemy:{normalSingle:{count:1,hp:12,atk:5,label:'通常・単体'},normalMulti:{count:2,hp:6,atk:4,label:'通常・複数'},elite:{count:2,hp:[10,11],atk:4,label:'エリート'}},reward:{normalSingle:{xp:6,gold:3},normalMulti:{xp:7,gold:4},elite:{xp:12,gold:8}}}
+  ],
+  boss:{count:1,hp:34,atk:9,label:'ボス'},
+  item:{heal:8,single:7,aoe:4},dropCount:{normal:1,elite:2},gold:{shopPrice:3},
+  weights:[['normal',46],['event',20],['shop',12],['upgrade',12],['elite',10]]
+};
+const DIRS=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];
+const labels={normal:'通常',elite:'エリート',event:'イベント',shop:'ショップ',upgrade:'強化',start:'開始'};
+const itemNames={heal:'回復',single:'単体攻撃',aoe:'全体攻撃'};
+let state,rng,toastTimer;
+const $=id=>document.getElementById(id);
+function hashSeed(str){let h=2166136261>>>0;for(const ch of String(str)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function mulberry32(a){return function(){let t=a+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function key(q,r){return q+','+r}function dist(q,r){return(Math.abs(q)+Math.abs(r)+Math.abs(q+r))/2}function neighbors(q,r){return DIRS.map(([dq,dr])=>[q+dq,r+dr])}
+function weightedType(){const total=CFG.weights.reduce((s,x)=>s+x[1],0);let x=rng()*total;for(const[t,w]of CFG.weights){if((x-=w)<=0)return t}return'normal'}
+function layerNo(q,r){const d=dist(q,r);return d<=2?1:d<=5?2:3}function layerCfg(layer){return CFG.layers[Math.max(1,Math.min(3,layer))-1]}function enemyCfg(kind,layer){return kind==='boss'?CFG.boss:layerCfg(layer).enemy[kind]}
+function fmt(n){return Number.isInteger(n)?String(n):Number(n).toFixed(1)}
+function newGame(seed){
+  rng=mulberry32(hashSeed(seed));state={seed:String(seed),turn:0,q:0,r:0,visited:new Set([key(0,0)]),path:[[0,0]],map:new Map(),hp:20,maxHp:20,atk:2,regen:1,level:0,xp:0,gold:0,items:{heal:1,single:1,aoe:1},upgrades:{heal:false,single:false,aoe:false},combat:null,pendingAction:null,locked:false,pendingBoss:false,ended:false,shopOpen:false,stats:{normal:0,elite:0,events:0,shops:0,upgrades:0,itemsUsed:0,drops:0}};
+  generateMap();clearLog();hideBoardOverlays();$('endModal').classList.remove('show');$('howtoModal').classList.remove('show');$('seedInput').value=state.seed;log(`<strong>開始</strong> Seed ${state.seed}。回復・単体・全体を各1個所持。`);render(true)
+}
+function generateMap(){for(let q=-8;q<=8;q++)for(let r=-8;r<=8;r++)if(dist(q,r)<=8)state.map.set(key(q,r),{q,r,type:(q===0&&r===0)?'start':weightedType()})}
+function isVisible(tile){if(dist(tile.q-state.q,tile.r-state.r)<=2)return true;for(const vk of state.visited){const[vq,vr]=vk.split(',').map(Number);if(dist(tile.q-vq,tile.r-vr)<=1)return true}return false}
+function legalMoves(){return neighbors(state.q,state.r).filter(([q,r])=>state.map.has(key(q,r))&&!state.visited.has(key(q,r)))}
+function render(center=false){renderHud();renderMap();renderItems();if(state.combat)renderCombat();if(center)requestAnimationFrame(()=>centerCurrent(false))}
+function renderHud(){
+  $('remain').textContent=Math.max(0,CFG.exploreTurns-state.turn);$('hp').textContent=fmt(Math.max(0,state.hp));$('maxHp').textContent=fmt(state.maxHp);$('level').textContent=state.level;$('xp').textContent=state.xp;$('atk').textContent=fmt(state.atk);$('regen').textContent=fmt(state.regen);$('gold').textContent=state.gold;
+  $('hpFill').style.width=Math.max(0,Math.min(100,state.hp/state.maxHp*100))+'%';$('xpFill').style.width=Math.max(0,Math.min(100,state.xp/CFG.level.xp*100))+'%';$('layerBadge').textContent=`第${layerNo(state.q,state.r)}層`;
+}
+function mapGeom(q,r){const W=74,H=64,sx=58,sy=200/3,R=8,mapW=Math.ceil(2*(sx*R+W/2)+80),mapH=Math.ceil(2*(sy*.75*R+H/2)+80),cx=mapW/2,cy=mapH/2;return{W,H,sx,sy,mapW,mapH,cx,cy,x:cx+sx*q+sx*.5*r-W/2,y:cy+sy*.75*r-H/2}}
+function renderMap(){
+  const el=$('map');el.innerHTML='';const g=mapGeom(0,0);el.style.width=g.mapW+'px';el.style.height=g.mapH+'px';
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('width',g.mapW);svg.setAttribute('height',g.mapH);svg.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:5;overflow:visible';
+  const poly=document.createElementNS('http://www.w3.org/2000/svg','polygon');const R=8,W=74,H=64,sx=58,sy=200/3,cx=g.cx,cy=g.cy;const pts=[[cx+sx*R+W/2,cy],[cx+sx*.5*R+W/4,cy-sy*.75*R-H/2],[cx-sx*.5*R-W/4,cy-sy*.75*R-H/2],[cx-sx*R-W/2,cy],[cx-sx*.5*R-W/4,cy+sy*.75*R+H/2],[cx+sx*.5*R+W/4,cy+sy*.75*R+H/2]];poly.setAttribute('points',pts.map(p=>p.join(',')).join(' '));poly.setAttribute('fill','none');poly.setAttribute('stroke','#8a94a3');poly.setAttribute('stroke-width','4');poly.setAttribute('stroke-linejoin','round');poly.setAttribute('opacity','.72');svg.appendChild(poly);
+  if(state.path.length>1){const centers=state.path.map(([q,r])=>{const p=mapGeom(q,r);return[p.x+37,p.y+32]});const base=document.createElementNS('http://www.w3.org/2000/svg','polyline');base.setAttribute('points',centers.map(p=>p.join(',')).join(' '));base.setAttribute('fill','none');base.setAttribute('stroke','#dfe6f1');base.setAttribute('stroke-width','8');base.setAttribute('stroke-linecap','round');base.setAttribute('stroke-linejoin','round');base.setAttribute('opacity','.34');svg.appendChild(base);const recent=centers.slice(-3);if(recent.length>1){const hi=document.createElementNS('http://www.w3.org/2000/svg','polyline');hi.setAttribute('points',recent.map(p=>p.join(',')).join(' '));hi.setAttribute('fill','none');hi.setAttribute('stroke','#ffffff');hi.setAttribute('stroke-width','8');hi.setAttribute('stroke-linecap','round');hi.setAttribute('stroke-linejoin','round');hi.setAttribute('opacity','.62');svg.appendChild(hi)}}
+  el.appendChild(svg);const legal=new Set(legalMoves().map(([q,r])=>key(q,r)));
+  for(const tile of state.map.values()){const vis=isVisible(tile),k=key(tile.q,tile.r),visited=state.visited.has(k),current=tile.q===state.q&&tile.r===state.r,p=mapGeom(tile.q,tile.r),L=layerNo(tile.q,tile.r);const b=document.createElement('button');b.className='hex '+(vis?`visible ${tile.type} layer${L}`:'unknown')+(visited?' visited':'')+(current?' current':'')+(legal.has(k)&&!state.locked&&!state.ended?' moveable':'');b.style.left=p.x+'px';b.style.top=p.y+'px';b.disabled=!(legal.has(k)&&!state.locked&&!state.ended);if(vis){const main=current?'現在地':labels[tile.type];b.innerHTML=`<span>${main}</span>${L>1?`<span class="tileLayer">${L}層</span>`:''}`}else b.textContent='？';if(!b.disabled)b.onclick=()=>moveTo(tile.q,tile.r);el.appendChild(b)}
+}
+function centerCurrent(){const wrap=$('mapViewport'),p=mapGeom(state.q,state.r);wrap.scrollLeft=Math.max(0,p.x+37-wrap.clientWidth/2);wrap.scrollTop=Math.max(0,p.y+32-wrap.clientHeight/2)}
+function renderItems(){
+  const grid=$('itemGrid');grid.innerHTML='';const combat=!!state.combat;const card=grid.closest('.itemsCard');if(card)card.classList.toggle('shopHidden',!!state.shopOpen);$('itemsTitle').textContent=combat?'行動':'アイテム';
+  if(combat){
+    addActionSlot(grid,'attack','通常攻撃',`敵1体を攻撃`,'',false,()=>selectOrAct('attack'));
+    addActionSlot(grid,'single','単体攻撃',itemEffectHtml('single'),`×${state.items.single}`,state.items.single<=0,()=>selectOrAct('single'),state.upgrades.single);
+    addActionSlot(grid,'aoe','全体攻撃',itemEffectHtml('aoe'),`×${state.items.aoe}`,state.items.aoe<=0,()=>playerAction('aoe'),state.upgrades.aoe);
+  }else{
+    addExploreSlot(grid,'heal','回復',itemEffectHtml('heal'),state.items.heal,state.items.heal<=0||state.hp>=state.maxHp||state.locked||state.ended||state.turn>=15,()=>useHealOnMap());
+    addExploreSlot(grid,'single','単体攻撃',itemEffectHtml('single'),state.items.single,true,null);
+    addExploreSlot(grid,'aoe','全体攻撃',itemEffectHtml('aoe'),state.items.aoe,true,null);
+  }
+  scheduleDesktopFit();
+}
+function addExploreSlot(grid,t,name,effect,count,disabled,fn){const b=document.createElement('button');b.className='itemSlot'+(disabled?' disabled':' clickable');b.disabled=disabled;b.innerHTML=`<div class="slotTop"><span class="slotName">${name}</span><span class="slotMeta"><span class="badge ${state.upgrades[t]?'up':''}">${state.upgrades[t]?'強化済':'未強化'}</span><span class="slotCount">×${count}</span></span></div><div class="slotEffect">${effect}</div>`;if(fn)b.onclick=fn;grid.appendChild(b)}
+function addActionSlot(grid,t,name,effect,count,disabled,fn,up=false){const b=document.createElement('button');b.className='itemSlot'+(disabled?' disabled':' clickable')+(state.pendingAction===t?' selected':'');b.disabled=disabled;if(t==='attack'){b.innerHTML=`<div class="slotTop"><span class="slotName">${name}</span><span class="actionPower">攻撃力 ${fmt(state.atk)}</span></div><div class="slotEffect">${effect}</div>`}else{b.innerHTML=`<div class="slotTop"><span class="slotName">${name}</span><span class="slotMeta"><span class="badge ${up?'up':''}">${up?'強化済':'未強化'}</span><span class="slotCount">${count}</span></span></div><div class="slotEffect">${effect}</div>`}b.onclick=fn;grid.appendChild(b)}
+function moveTo(q,r){if(state.locked||state.ended)return;const ok=legalMoves().some(([x,y])=>x===q&&y===r);if(!ok)return;state.q=q;state.r=r;state.turn++;state.visited.add(key(q,r));state.path.push([q,r]);const tile=state.map.get(key(q,r));log(`<strong>${state.turn}T</strong> 第${layerNo(q,r)}層・${labels[tile.type]}へ移動。`);state.locked=true;const frame=$('gameFrame');frame.classList.add('mapFlash');render(false);requestAnimationFrame(()=>{centerCurrent();resolveTile(tile);setTimeout(()=>frame.classList.remove('mapFlash'),40)})}
+function resolveTile(tile){state.locked=true;const layer=layerNo(tile.q,tile.r);if(tile.type==='normal'){const multi=rng()<.45;state.stats.normal++;startCombat(multi?'normalMulti':'normalSingle','normal',layer)}else if(tile.type==='elite'){state.stats.elite++;startCombat('elite','elite',layer)}else if(tile.type==='event'){state.stats.events++;resolveEvent(layer);finishTile()}else if(tile.type==='shop'){state.stats.shops++;openShop()}else if(tile.type==='upgrade'){state.stats.upgrades++;openUpgrade()}else finishTile()}
+function resolveEvent(layer){let msg='',result='';if(layer===1){const t=randomItem();state.items[t]++;msg=`第1層イベント：${itemNames[t]}を1個獲得。`;result=`${itemNames[t]} +1`}else if(layer===2){if(rng()<.7){const t=randomItem();state.items[t]++;msg=`第2層イベント：${itemNames[t]}を1個獲得。`;result=`${itemNames[t]} +1`}else{const v=Math.min(10,state.maxHp-state.hp);state.hp+=v;msg=`第2層イベント：HPを${fmt(v)}回復。`;result=`HP +${fmt(v)}`}}else{const x=rng();if(x<.5){const t1=randomItem(),t2=randomItem();state.items[t1]++;state.items[t2]++;msg=`第3層イベント：${itemNames[t1]}・${itemNames[t2]}を獲得。`;result=t1===t2?`${itemNames[t1]} +2`:`${itemNames[t1]} +1 / ${itemNames[t2]} +1`}else if(x<.75){const v=Math.min(10,state.maxHp-state.hp);state.hp+=v;msg=`第3層イベント：HPを${fmt(v)}回復。`;result=`HP +${fmt(v)}`}else{addXp(10);msg='第3層イベント：EXP+10。';result='EXP +10'}}log(msg);toast(result)}
+function useHealOnMap(){if(state.locked||state.ended||state.turn>=15||state.items.heal<=0||state.hp>=state.maxHp)return;const v=itemValue('heal');state.items.heal--;state.stats.itemsUsed++;state.hp=Math.min(state.maxHp,state.hp+v);state.turn++;log(`<strong>${state.turn}T</strong> 回復アイテム：HP ${fmt(v)}回復。`);render();toast(`HP +${fmt(v)} / 回復 -1`);if(state.turn>=15){state.pendingBoss=true;startBossIfReady();return}if(legalMoves().length===0)endGame(false,'行き止まり')}
+function makeEnemies(kind,layer){const e=enemyCfg(kind,layer);return Array.from({length:e.count},(_,i)=>{const hp=Array.isArray(e.hp)?e.hp[i]:e.hp;const atk=Array.isArray(e.atk)?e.atk[i]:e.atk;return{name:e.count>1?`${e.label}${i+1}`:e.label,hp,maxHp:hp,atk}})}
+function startCombat(kind,rewardType,layer){state.combat={kind,rewardType,layer,enemies:makeEnemies(kind,layer),round:1};state.pendingAction=null;state.locked=true;$('combatOverlay').classList.add('show');$('choiceOverlay').classList.remove('show');renderItems();renderCombat()}
+function aliveEnemies(){return state.combat?state.combat.enemies.filter(e=>e.hp>0):[]}
+function renderCombat(){const c=state.combat;if(!c)return;$('combatTitle').textContent=c.kind==='boss'?'ボス戦':`第${c.layer}層 ${enemyCfg(c.kind,c.layer).label}`;$('combatHint').textContent=state.pendingAction?'対象を選択':'行動を選択';$('combatHp').textContent=fmt(Math.max(0,state.hp));$('combatMaxHp').textContent=fmt(state.maxHp);$('combatHpFill').style.width=Math.max(0,Math.min(100,state.hp/state.maxHp*100))+'%';const incomingPreview=aliveEnemies().reduce((s,e)=>s+e.atk,0),previewLoss=Math.min(Math.max(0,state.hp),incomingPreview),previewLeft=Math.max(0,(state.hp-previewLoss)/state.maxHp*100),previewWidth=Math.max(0,previewLoss/state.maxHp*100);$('combatIncomingFill').style.left=previewLeft+'%';$('combatIncomingFill').style.width=previewWidth+'%';$('combatAtk').textContent=fmt(state.atk);$('combatRegen').textContent=fmt(state.regen);$('combatRound').textContent=`${c.round}行動目`;const incoming=incomingPreview;$('incomingText').textContent=aliveEnemies().length?`反撃 ${incoming}`:'';const list=$('enemyList');list.innerHTML='';c.enemies.forEach((e,i)=>{const row=document.createElement('div');row.className='enemy'+(e.hp<=0?' dead':'')+(state.pendingAction&&e.hp>0?' selectable':'');row.innerHTML=`<div class="enemyTop"><strong>${e.name}</strong><span class="enemyAtk">攻 ${e.atk}</span></div><div class="enemyHp">HP ${fmt(Math.max(0,e.hp))} / ${fmt(e.maxHp)}</div><div class="enemyBar"><div style="width:${Math.max(0,e.hp/e.maxHp*100)}%"></div></div>`;if(state.pendingAction&&e.hp>0)row.onclick=()=>playerAction(state.pendingAction,i);list.appendChild(row)})}
+function selectOrAct(type){const alive=aliveEnemies();if(!alive.length)return;if(alive.length===1){playerAction(type,state.combat.enemies.indexOf(alive[0]));return}state.pendingAction=type;renderCombat();renderItems()}
+function playerAction(type,targetIndex=0){const c=state.combat;if(!c||state.hp<=0)return;state.pendingAction=null;if(type==='attack'){const e=c.enemies[targetIndex];if(!e||e.hp<=0)return;e.hp-=state.atk;log(`戦闘：${e.name}へ通常攻撃 ${fmt(state.atk)}。`)}else if(type==='single'){if(state.items.single<=0)return;const e=c.enemies[targetIndex];if(!e||e.hp<=0)return;state.items.single--;state.stats.itemsUsed++;const v=itemValue('single');e.hp-=v;log(`戦闘：${e.name}へ単体攻撃 ${fmt(v)}。`)}else if(type==='aoe'){if(state.items.aoe<=0)return;state.items.aoe--;state.stats.itemsUsed++;const v=itemValue('aoe');c.enemies.filter(e=>e.hp>0).forEach(e=>e.hp-=v);log(`戦闘：全体攻撃で全敵へ ${fmt(v)}。`)}if(aliveEnemies().length===0){winCombat();return}let dmg=0;for(const e of aliveEnemies()){state.hp-=e.atk;dmg+=e.atk}if(state.hp<=0){log(`敵反撃 ${fmt(dmg)}。HP 0。`);renderHud();renderCombat();renderItems();hideBoardOverlays();endGame(false,c.kind==='boss'?'ボスに敗北':'戦闘で敗北');return}log(`敵反撃 ${fmt(dmg)}。HP ${fmt(state.hp)}。`);c.round++;renderHud();renderCombat();renderItems()}
+function winCombat(){const c=state.combat;const recovered=Math.min(state.regen,state.maxHp-state.hp);state.hp+=recovered;log(`戦闘終了：自然回復 +${fmt(recovered)}。`);let msg='';if(c.rewardType==='normal'||c.rewardType==='elite'){const reward=layerCfg(c.layer).reward[c.kind];state.gold+=reward.gold;addXp(reward.xp);msg=`${c.rewardType==='elite'?'エリート':'通常戦闘'}勝利：+${reward.gold}ゴールド / EXP+${reward.xp}`;const count=CFG.dropCount[c.rewardType]||0;const got=[];for(let i=0;i<count;i++){const t=randomCombatDropItem();state.items[t]++;state.stats.drops++;got.push(itemNames[t])}if(got.length)msg+=` / ${got.join('・')}`;const resultParts=[];if(recovered>0)resultParts.push(`HP +${fmt(recovered)}`);resultParts.push(`ゴールド +${reward.gold}`,`EXP +${reward.xp}`);for(const t of ['heal','single','aoe']){const n=got.filter(x=>x===itemNames[t]).length;if(n)resultParts.push(`${itemNames[t]} +${n}`)}toast(resultParts.join(' / '))}else{msg='ボス撃破。';if(recovered>0)toast(`HP +${fmt(recovered)}`)}log(`<strong>${msg}</strong>`);const boss=c.rewardType==='boss';state.combat=null;state.pendingAction=null;hideBoardOverlays();renderHud();renderItems();if(boss){endGame(true,'ボス撃破');return}finishTile()}
+function addXp(v){state.xp+=v;while(state.xp>=10){state.xp-=10;state.level++;state.maxHp+=5;state.hp+=5;state.atk++;state.regen++;log(`<strong>レベルアップ Lv${state.level}</strong>：最大HP+5 / 攻撃力+1 / 自然回復+1。`)}}
+function itemValue(t){if(t==='heal')return 8+(state.upgrades.heal?state.regen:0);if(t==='single')return state.upgrades.single?Math.floor(7+state.atk*1.2):7;return state.upgrades.aoe?Math.floor(4+state.atk*.5):4}
+function effectPrefix(t){return t==='heal'?'HP':t==='single'?'単体':'全体'}
+function effectValueText(t,v=itemValue(t)){return t==='heal'?`${fmt(v)}回復`:`${fmt(v)}ダメージ`}
+function itemEffectText(t){return`${effectPrefix(t)} ${effectValueText(t)}`}
+function upgradeFormulaText(t){if(t==='heal')return'8回復＋自然回復';if(t==='single')return'7ダメージ＋攻撃力×1.2';return'4ダメージ＋攻撃力×0.5'}
+function itemEffectHtml(t){if(!state.upgrades[t])return itemEffectText(t);const p=effectPrefix(t);return`<span class="effectAligned"><span class="effectPrefix">${p}</span><span>${effectValueText(t)}</span><span class="effectPrefix formulaSpacer">${p}</span><span class="slotFormulaText">${upgradeFormulaText(t)}</span></span>`}
+function upgradedValueText(t){if(t==='heal')return effectValueText(t,8+state.regen);if(t==='single')return effectValueText(t,Math.floor(7+state.atk*1.2));return effectValueText(t,Math.floor(4+state.atk*.5))}
+function upgradeResultHtml(t){const p=`→ ${effectPrefix(t)}`;return`<span class="upgradeAligned"><span class="upgradePrefix">${p}</span><span class="upgradeValue">${upgradedValueText(t)}</span><span class="upgradePrefix formulaSpacer">${p}</span><span class="upgradeFormula">${upgradeFormulaText(t)}</span></span>`}
+function randomItem(){return['heal','single','aoe'][Math.floor(rng()*3)]}
+function randomCombatDropItem(){const x=rng();return x<.25?'heal':x<.65?'single':'aoe'}
+function openShop(){state.shopOpen=true;state.locked=true;$('choiceOverlay').classList.add('show','shopMode');$('combatOverlay').classList.remove('show');$('choiceTitle').textContent='ショップ';$('choiceHint').textContent=`所持ゴールド ${state.gold}`;renderShopBody();renderItems()}
+function renderShopBody(){const body=$('choiceBody');body.innerHTML='';const g=document.createElement('div');g.className='overlayChoiceGrid';for(const t of['heal','single','aoe']){const b=document.createElement('button');b.className='choiceBtn';b.disabled=state.gold<3;b.innerHTML=`<strong>${itemNames[t]}　3ゴールド</strong><small>${itemEffectText(t)}</small>`;b.onclick=()=>{if(state.gold<3)return;state.gold-=3;state.items[t]++;log(`ショップ：${itemNames[t]}を3ゴールドで購入。`);toast(`ゴールド -3 / ${itemNames[t]} +1`);renderHud();renderShopBody()};g.appendChild(b)}body.appendChild(g);const inv=document.createElement('div');inv.className='shopInventory';inv.innerHTML=`<div class="shopInventoryTitle">所持アイテム</div><div class="itemGrid shopInventoryGrid">${['heal','single','aoe'].map(t=>`<div class="itemSlot shopInvSlot"><div class="slotTop"><span class="slotName">${itemNames[t]}</span><span class="slotMeta"><span class="badge ${state.upgrades[t]?'up':''}">${state.upgrades[t]?'強化済':'未強化'}</span><span class="slotCount">×${state.items[t]}</span></span></div><div class="slotEffect">${itemEffectHtml(t)}</div></div>`).join('')}</div>`;body.appendChild(inv);const close=document.createElement('button');close.className='overlayFooterBtn';close.textContent='ショップを出る';close.onclick=()=>{state.shopOpen=false;hideBoardOverlays();finishTile()};body.appendChild(close);$('choiceHint').textContent=`所持ゴールド ${state.gold}`}
+function openUpgrade(){state.locked=true;$('choiceOverlay').classList.remove('shopMode');$('choiceOverlay').classList.add('show');$('combatOverlay').classList.remove('show');$('choiceTitle').textContent='強化';$('choiceHint').textContent='1つ選択';const body=$('choiceBody');body.innerHTML='';const g=document.createElement('div');g.className='overlayChoiceGrid';for(const t of['heal','single','aoe']){const b=document.createElement('button');b.className='choiceBtn';b.disabled=state.upgrades[t];const current=itemEffectText(t);b.innerHTML=`<strong>${itemNames[t]}を強化</strong><small>${state.upgrades[t]?'強化済み':current}</small>${state.upgrades[t]?'':upgradeResultHtml(t)}`;b.onclick=()=>{state.upgrades[t]=true;log(`強化：${itemNames[t]}を強化。`);toast(`${itemNames[t]} 強化`);hideBoardOverlays();finishTile()};g.appendChild(b)}body.appendChild(g);const heal=document.createElement('button');heal.className='overlayFooterBtn';heal.disabled=state.items.heal<=0||state.hp>=state.maxHp;heal.textContent=`回復アイテムを使う（HP ${fmt(itemValue('heal'))}回復 / 追加ターンなし）`;heal.onclick=()=>{if(heal.disabled)return;const before=state.hp;state.items.heal--;state.stats.itemsUsed++;state.hp=Math.min(state.maxHp,state.hp+itemValue('heal'));log(`強化マス：回復アイテムでHP ${fmt(state.hp-before)}回復。`);toast(`HP +${fmt(state.hp-before)} / 回復 -1`);hideBoardOverlays();finishTile()};body.appendChild(heal);const skip=document.createElement('button');skip.className='overlayFooterBtn';skip.textContent='何もせず進む';skip.onclick=()=>{hideBoardOverlays();finishTile()};body.appendChild(skip);renderItems()}
+function finishTile(){state.locked=false;render();if(state.hp<=0){endGame(false,'探索中に倒れた');return}if(state.turn>=15){state.pendingBoss=true;startBossIfReady();return}if(legalMoves().length===0)endGame(false,'行き止まり')}
+function startBossIfReady(){if(!state.pendingBoss||state.combat||state.ended)return;state.pendingBoss=false;state.locked=true;log('<strong>15T到達：</strong>ボス襲来。');startCombat('boss','boss',null)}
+function hideBoardOverlays(){$('combatOverlay').classList.remove('show');$('choiceOverlay').classList.remove('show','shopMode')}
+function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),1100)}
+function endGame(win,reason){if(state.ended)return;state.ended=true;state.locked=true;render();$('endModal').classList.add('show');$('endTitle').textContent=win?'クリア':'ゲーム終了';$('endDesc').textContent=reason;$('endResult').innerHTML=`Seed <strong>${state.seed}</strong><br>探索 ${state.turn}T / Lv${state.level} / HP ${fmt(Math.max(0,state.hp))}/${fmt(state.maxHp)} / ゴールド ${state.gold}<br>所持：回復×${state.items.heal}・単体×${state.items.single}・全体×${state.items.aoe}<br>強化：${['heal','single','aoe'].filter(t=>state.upgrades[t]).map(t=>itemNames[t]).join('、')||'なし'}<br>通常戦闘 ${state.stats.normal} / エリート ${state.stats.elite} / イベント ${state.stats.events} / ショップ ${state.stats.shops} / 強化 ${state.stats.upgrades}<br>使用アイテム ${state.stats.itemsUsed}`}
+function log(html){const d=document.createElement('div');d.className='logline';d.innerHTML=html;$('log').prepend(d)}function clearLog(){$('log').innerHTML=''}
+$('howtoBtn').onclick=()=>$('howtoModal').classList.add('show');$('howtoClose').onclick=()=>$('howtoModal').classList.remove('show');$('howtoModal').onclick=e=>{if(e.target===$('howtoModal'))$('howtoModal').classList.remove('show')};
+$('seedStartBtn').onclick=()=>newGame($('seedInput').value||'1001');$('newSeedBtn').onclick=()=>newGame(String(Math.floor(Math.random()*999999)));$('sameSeedBtn').onclick=()=>newGame(state.seed);$('endSame').onclick=()=>newGame(state.seed);$('endNew').onclick=()=>newGame(String(Math.floor(Math.random()*999999)));
+let desktopFitRaf=0;
+function fitDesktopLayout(){
+  desktopFitRaf=0;
+  const app=document.querySelector('.app');
+  if(!app)return;
+  if(!window.matchMedia('(min-width:900px)').matches){
+    app.style.removeProperty('--desktop-main-width');
+    return;
+  }
+  const header=document.querySelector('.header'),items=document.querySelector('.itemsCard'),hud=document.querySelector('.hud');
+  if(!header||!items||!hud)return;
+  const cs=getComputedStyle(app),px=v=>parseFloat(v)||0;
+  const contentWidth=app.clientWidth-px(cs.paddingLeft)-px(cs.paddingRight);
+  const widthLimit=Math.max(0,contentWidth-px(cs.columnGap)-hud.getBoundingClientRect().width);
+  const heightLimit=Math.max(0,window.innerHeight-px(cs.paddingTop)-px(cs.paddingBottom)-header.getBoundingClientRect().height-items.getBoundingClientRect().height-px(cs.rowGap)*2-2);
+  const fittedWidth=Math.floor(Math.min(widthLimit,heightLimit*4/3));
+  if(fittedWidth>0)app.style.setProperty('--desktop-main-width',fittedWidth+'px');
+  requestAnimationFrame(()=>centerCurrent());
+}
+function scheduleDesktopFit(){cancelAnimationFrame(desktopFitRaf);desktopFitRaf=requestAnimationFrame(fitDesktopLayout)}
+window.addEventListener('resize',scheduleDesktopFit,{passive:true});
+newGame('1001');
+scheduleDesktopFit();
+})();
+</script>
+</body>
+</html>
