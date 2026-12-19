@@ -45,6 +45,30 @@
           backdrop-filter: none;
         }
         .if-tutorial-overlay[hidden] { display: none; }
+        .if-help-button { min-width: 44px; font-size: 18px; opacity: 1; }
+        .if-help-open { background: rgba(25,30,35,.32); }
+        .if-help-open .if-tutorial-card {
+          width: min(520px, 90vw);
+          max-height: 88vh;
+          max-height: 88dvh;
+          box-sizing: border-box;
+          display: flex;
+          flex-direction: column;
+        }
+        .if-help-open .if-tutorial-copy {
+          overflow-y: auto;
+          min-height: 0;
+          text-align: left;
+          padding: 0 8px;
+          touch-action: pan-y;
+          overscroll-behavior: contain;
+        }
+        .if-help-open .if-tutorial-copy .if-help-heading {
+          margin-top: 8px;
+          font-size: 14px;
+          color: #24282b;
+        }
+        .if-help-open .if-tutorial-button { flex-shrink: 0; }
         .if-tutorial-card {
           width: min(430px, 86vw);
           padding: 25px 26px 23px;
@@ -170,9 +194,11 @@
   function renderTutorial(message) {
     if (!ui.overlay || !ui.title || !ui.copy || !ui.button) return false;
     ui.title.textContent = message.title;
+    ui.overlay.classList.toggle('if-help-open', Boolean(message.help));
     ui.copy.replaceChildren(...message.lines.map(line => {
       const p = document.createElement('p');
       p.textContent = line;
+      if (message.help && line.startsWith('■ ')) p.className = 'if-help-heading';
       return p;
     }));
     ui.button.textContent = message.button ?? '続ける';
@@ -209,6 +235,41 @@
     restorePauseAfterOverlay();
   }
  
+  const helpButton = document.createElement('button');
+  helpButton.type = 'button';
+  helpButton.id = 'inkfrontHelp';
+  helpButton.className = 'dev-btn ui if-help-button';
+  helpButton.textContent = '？';
+  helpButton.setAttribute('aria-label', 'ヘルプ');
+  helpButton.setAttribute('aria-haspopup', 'dialog');
+  document.querySelector('.dev-tools')?.appendChild(helpButton);
+
+  helpButton.addEventListener('click', () => {
+    if (state.overlayActive) return;
+    engine.endStroke();
+    const lines = [
+      '■ インク',
+      '本拠点につながる道から黒インクを伸ばす。重ねると濃さ1→2→3になる。',
+      '道が切れても残ったインクは消えない。つなぎ直すまで、その先から新しい道は描けない。',
+      '中立インクにつなぐと黒の濃さ1になる。',
+      '■ 兵士',
+      '兵士はインクの道を自動で進む。黒の濃さ3を100作ると黒兵が1体増える。',
+      '■ 戦闘',
+      '濃さ2以上の道では移動速度が上がり、兵士は1回だけ致命的なダメージをHP1で耐える。',
+      '■ 視界',
+      '暗い場所は未探索。道を描くと周辺がぼんやり見え、兵士が探索すると明るくなる。',
+      '本拠点との接続が切れると、兵士の周囲を除いて探索済みの視界はぼんやりに戻る。再接続で回復する。',
+      '■ 拠点',
+      '敵拠点に黒兵を' + STAGE.enemyBase.captureRequired + '人送り込むと制圧できる。'
+    ];
+    if (STAGE.id === 3) {
+      lines.splice(4, 0, '赤インクは発見後に使用可能。黒に重ねると濃さを保ったまま赤になり、赤に重ねると濃さが上がる。');
+      lines.splice(lines.indexOf('■ 戦闘'), 0, '赤の濃さ3を' + STAGE.redGenerationCost + '作ると赤兵が1体増える。赤兵は黒兵より戦闘に強い。');
+      lines.push('赤兵は敵拠点を制圧できない。敵インクは通行できるが、塗り替えられない。');
+    }
+    showTutorial({ title: 'ヘルプ', lines, button: '閉じる', help: true });
+  });
+
   ui.button?.addEventListener('click', closeTutorial);
   window.addEventListener('keydown', event => {
     if (event.key === 'Escape' && state.overlayActive) closeTutorial();
