@@ -583,7 +583,7 @@
  
     function maybeReinforce() {
       if (game.enemyCaptured) return;
-      const max = Math.max(3, Number(STAGE.enemyMaxUnits) || 5);
+      const max = STAGE.enemyMaxUnits == null ? Infinity : Math.max(3, Number(STAGE.enemyMaxUnits) || 5);
       if (enemies.length >= max || activeElapsedMs < nextReinforcementMs) return;
       const outer = (STAGE.enemyGuards ?? []).filter(spec => spec.role !== 'center');
       const fallback = { x: STAGE.enemyBase.x, y: STAGE.enemyBase.y + 150, role: 'outer' };

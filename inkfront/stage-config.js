@@ -154,9 +154,9 @@
       redInkLoads: 3,
       redDisengageDistance: 20,
       blackDisengageDistance: 60,
-      enemyMaxUnits: 5,
-      enemyFirstReinforcementMs: 60000,
-      enemyReinforcementIntervalMs: 45000,
+      enemyMaxUnits: null,
+      enemyFirstReinforcementMs: 150000,
+      enemyReinforcementIntervalMs: 75000,
       enemyPatrolRadius: 155,
       enemyGuards: [
         { id: 'guard-center', role: 'center', x: 1320, y: 250 },
