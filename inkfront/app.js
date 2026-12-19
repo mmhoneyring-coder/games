@@ -522,6 +522,7 @@
     centerOn(game.getFocusPoint());
   });
   document.getElementById('pause').addEventListener('click', event => {
+    if (game.stageTimedOut || game.enemyCaptured) return;
     paused = !paused;
     game.setPaused(paused);
     event.currentTarget.textContent = paused ? '▶' : 'Ⅱ';

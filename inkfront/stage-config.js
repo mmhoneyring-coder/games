@@ -136,6 +136,9 @@
         { id: 'wild-base', x: 1240, y: 250 }
       ],
       landmarks: sharedLandmarks(),
+      enemyFirstReinforcementMs: 180000,
+      enemyReinforcementIntervalMs: 120000,
+      timeLimitMs: 900000,
       nextStage: 3,
       stageLabel: 'Stage 2 / 野生戦闘 / 制圧3体'
     },
@@ -167,6 +170,7 @@
       redDisengageDistance: 20,
       blackDisengageDistance: 60,
       enemyMaxUnits: null,
+      timeLimitMs: 900000,
       enemyFirstReinforcementMs: 150000,
       enemyReinforcementIntervalMs: 75000,
       enemyPatrolRadius: 155,

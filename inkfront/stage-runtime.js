@@ -1091,6 +1091,9 @@
     const layer = document.getElementById('unitLayer');
     const enemies = [];
     let nextEnemyId = 1;
+    let activeElapsedMs = 0;
+    let nextReinforcementMs = Infinity;
+    let reinforcementIndex = 0;
     let lastFrameAt = performance.now();
  
     function nearest(origin, list, maxDistance) {
@@ -1212,6 +1215,9 @@
     function resetWildlife() {
       for (const enemy of enemies) enemy.element?.remove();
       enemies.length = 0;
+      activeElapsedMs = 0;
+      nextReinforcementMs = STAGE.id === 2 ? STAGE.enemyFirstReinforcementMs : Infinity;
+      reinforcementIndex = 0;
       for (const point of STAGE.wildlife) spawnWildlife(point);
     }
  
@@ -1373,7 +1379,16 @@
     function frame(now) {
       const dt = Math.min(0.05, Math.max(0, (now - lastFrameAt) / 1000));
       lastFrameAt = now;
-      if (!game.paused) {
+      if (!game.paused && !game.stageTimedOut) {
+        activeElapsedMs += dt * 1000;
+        if (STAGE.id === 2 && !game.enemyCaptured && activeElapsedMs >= nextReinforcementMs) {
+          const points = STAGE.wildlife.filter(point => freePoint(point.x, point.y));
+          if (points.length) {
+            const point = points[reinforcementIndex % points.length];
+            spawnWildlife({ ...point, id: `wild-reinforcement-${++reinforcementIndex}` });
+            nextReinforcementMs += STAGE.enemyReinforcementIntervalMs;
+          }
+        }
         for (const enemy of enemies) {
           moveEnemy(enemy, dt, now);
           renderEnemy(enemy);
@@ -1412,6 +1427,7 @@
   }
  
   function showStageClear(game) {
+    if (game.stageTimedOut) return;
     game.setPaused(true);
     const overlay = document.getElementById('stageClearOverlay');
     const title = document.getElementById('stageClearTitle');
@@ -1435,6 +1451,7 @@
   function resetStage(engine, game, fog, combat) {
     const overlay = document.getElementById('stageClearOverlay');
     if (overlay) overlay.hidden = true;
+    game.stageTimedOut = false;
     engine.resetLandmarks();
     const ready = seedHomePool(engine, game, fog);
     if (ready) combat?.resetWildlife?.();
@@ -1457,7 +1474,37 @@
  
       window.addEventListener('inkfront-stage-clear', () => showStageClear(game));
  
-      const observe = () => {
+      let elapsed = 0;
+      let lastClock = performance.now();
+      const limit = Number(STAGE.timeLimitMs) || 0;
+      const clock = document.createElement('div');
+      if (limit) {
+        clock.style.cssText = 'font-size:12px;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:6px';
+        clock.innerHTML = '<span></span><progress max="900000" value="0" aria-label="制限時間の経過" style="flex:1;min-width:0;height:8px"></progress>';
+        clock.querySelector('progress').max = limit;
+        document.querySelector('.sandbox-progress .pmain')?.appendChild(clock);
+      }
+      document.getElementById('devClearInk')?.addEventListener('click', () => { elapsed = 0; });
+      const observe = (now) => {
+        const dt = Math.min(50, Math.max(0, now - lastClock));
+        lastClock = now;
+        if (limit && !game.paused && !game.enemyCaptured && !game.stageTimedOut) elapsed = Math.min(limit, elapsed + dt);
+        if (limit) {
+          const seconds = Math.ceil((limit - elapsed) / 1000);
+          clock.querySelector('span').textContent = '残り ' + Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+          clock.querySelector('progress').value = elapsed;
+          if (elapsed >= limit && !game.enemyCaptured && !game.stageTimedOut) {
+            game.stageTimedOut = true;
+            engine.endStroke();
+            game.setPaused(true);
+            document.getElementById('stageClearTitle').textContent = STAGE.title + ' FAILED';
+            document.getElementById('stageClearMessage').textContent = '制限時間に達しました。';
+            const action = document.getElementById('stageClearAction');
+            action.textContent = '再挑戦';
+            action.href = '?stage=' + STAGE.id;
+            document.getElementById('stageClearOverlay').hidden = false;
+          }
+        }
         updateLandmarkObservation(game, fog);
         requestAnimationFrame(observe);
       };
