@@ -1399,7 +1399,7 @@
     }
  
     requestAnimationFrame(frame);
-    return { enemies, resetWildlife, chooseFriendlyNext };
+    return { enemies, resetWildlife, chooseFriendlyNext, get reinforcementRemainingMs() { return Math.max(0, nextReinforcementMs - activeElapsedMs); } };
   }
  
   function updateLandmarkObservation(game, fog) {
@@ -1480,7 +1480,7 @@
       const clock = document.createElement('div');
       if (limit) {
         clock.style.cssText = 'font-size:12px;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:6px';
-        clock.innerHTML = '<span></span><progress max="900000" value="0" aria-label="制限時間の経過" style="flex:1;min-width:0;height:8px"></progress>';
+        clock.innerHTML = '<span></span><progress max="900000" value="0" aria-label="制限時間の経過" style="flex:1;min-width:0;height:8px"></progress><span class="if-reinforcement-clock"></span>';
         clock.querySelector('progress').max = limit;
         document.querySelector('.sandbox-progress .pmain')?.appendChild(clock);
       }
@@ -1493,6 +1493,10 @@
           const seconds = Math.ceil((limit - elapsed) / 1000);
           clock.querySelector('span').textContent = '残り ' + Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
           clock.querySelector('progress').value = elapsed;
+          const remaining = game.combatController?.reinforcementRemainingMs;
+          const next = clock.querySelector('.if-reinforcement-clock');
+          const sec = Math.ceil(remaining / 1000);
+          next.textContent = Number.isFinite(sec) && remaining < limit - elapsed ? (sec === 0 ? '増援待機' : '増援 ' + Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0')) : '増援なし';
           if (elapsed >= limit && !game.enemyCaptured && !game.stageTimedOut) {
             game.stageTimedOut = true;
             engine.endStroke();

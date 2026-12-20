@@ -609,7 +609,7 @@
  
     resetGuards();
     requestAnimationFrame(frame);
-    return { enemies, resetWildlife: resetGuards, resetGuards, chooseFriendlyNext };
+    return { enemies, resetWildlife: resetGuards, resetGuards, chooseFriendlyNext, get reinforcementRemainingMs() { return Math.max(0, nextReinforcementMs - activeElapsedMs); } };
   }
  
   window.InkfrontStageRuntime = {

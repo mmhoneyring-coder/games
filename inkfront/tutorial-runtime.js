@@ -182,7 +182,7 @@
   }
  
   function restorePauseAfterOverlay() {
-    if (state.pausedBeforeOverlay) return;
+    if (state.pausedBeforeOverlay || game.stageTimedOut || game.enemyCaptured) return;
     const pauseButton = document.getElementById('pause');
     if (state.pausedViaButton && pauseButton && game.paused) {
       pauseButton.click();
@@ -208,6 +208,7 @@
   }
  
   function showTutorial(message) {
+    if (game.stageTimedOut || game.enemyCaptured) return false;
     if (state.overlayActive) {
       state.queue.push(message);
       return true;
@@ -266,7 +267,9 @@
       lines.splice(4, 0, '赤インクは発見後に使用可能。黒に重ねると濃さを保ったまま赤になり、赤に重ねると濃さが上がる。');
       lines.splice(lines.indexOf('■ 戦闘'), 0, '赤の濃さ3を' + STAGE.redGenerationCost + '作ると赤兵が1体増える。赤兵は黒兵より戦闘に強い。');
       lines.push('赤兵は敵拠点を制圧できない。敵インクは通行できるが、塗り替えられない。');
+      lines.push('濃さ2以上の赤インクの支援では、致命的なダメージを2回までHP1で耐える。');
     }
+    if (STAGE.timeLimitMs) lines.push('■ 時間', '増援予告が0になると敵が増える。15分で時間切れ。一時停止中は時間が進まない。');
     showTutorial({ title: 'ヘルプ', lines, button: '閉じる', help: true });
   });
 
@@ -431,12 +434,32 @@
     });
   }
  
+  let redExplained = false;
+  function watchStage3RedDiscovery() {
+    if (STAGE.id !== 3 || redExplained || game.stageTimedOut || game.enemyCaptured) return;
+    const observed = window.__INKFRONT_LANDMARK_STATE?.observedIds;
+    if (!observed?.has('red-ink-a') && !observed?.has('red-ink-b')) return;
+    redExplained = true;
+    engine.endStroke();
+    showTutorial({
+      title: '赤インクを発見',
+      lines: [
+        '赤インクを装填できるようになった。装填回数には限りがある。',
+        '黒インクに重ねると濃さを保ったまま赤になる。赤に重ねると濃さが上がる。',
+        'つながった赤の濃さ3を150作ると赤兵が1体増える。',
+        '赤兵は戦闘に強いが、敵拠点を制圧できるのは黒兵だけ。'
+      ]
+    });
+  }
+  document.getElementById('devClearInk')?.addEventListener('click', () => { redExplained = false; });
+
   let lastVisibilitySampleAt = -Infinity;
   function visibilityLoop(now) {
     if (now - lastVisibilitySampleAt >= VISIBILITY_SAMPLE_MS) {
       lastVisibilitySampleAt = now;
       watchStage1EnemyBaseVisibility();
       watchStage2EnemyVisibility();
+      watchStage3RedDiscovery();
     }
     requestAnimationFrame(visibilityLoop);
   }
@@ -455,6 +478,18 @@
     });
   }
  
+  if (STAGE.id === 2 || STAGE.id === 3) {
+    showTutorial({
+      title: STAGE.id === 2 ? '時間と戦闘' : '赤戦線',
+      lines: [
+        STAGE.id === 2 ? '野生の敵が時間経過で増える。' : '赤インクを探し、赤兵で前線を支えよう。',
+        '増援までの時間は画面上部で確認できる。',
+        '15分以内に敵拠点を制圧しよう。'
+      ],
+      button: 'はじめる'
+    });
+  }
+
   window.__INKFRONT_TUTORIAL = {
     state,
     showTutorial,
