@@ -1,0 +1,375 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>トレジャーカード v2</title><style>
+:root{color-scheme:dark;--bg:#151c1d;--panel:#222c2b;--line:#45554d;--ink:#f1eddf;--muted:#aebbb0;--gold:#e3b868;--green:#a9d5ab;--red:#ec9991}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:20px}header{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:13px}h1{font-size:23px;margin:0}h2{font-size:18px;margin:0 0 8px}h3{margin:0 0 6px;font-size:16px}small,.muted{color:var(--muted)}button{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:8px;background:#31443b;color:var(--ink);padding:8px 12px}button:hover:not(:disabled){border-color:var(--gold);background:#3b5143}button:disabled{cursor:default;opacity:.43}button.primary{background:var(--gold);color:#242019;font-weight:bold}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:13px}.status{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}.stat{background:#192321;padding:10px;border-radius:8px}.stat strong{display:block;font-size:21px}.gold{color:var(--gold)}.danger{color:var(--red)}.good{color:var(--green)}.bar{height:6px;background:#424e47;border-radius:8px;overflow:hidden}.bar span{height:100%;display:block;background:var(--green)}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.card{text-align:left;min-height:154px;display:flex;flex-direction:column;gap:9px;justify-content:flex-start;padding:13px;background:#283a33;border:1px solid #6b8070}.card.enemy{background:#482d2b;border-color:#966459}.card.treasure,.card.goal{background:#443b25;border-color:#aa9059}.card.shop{background:#263947;border-color:#668798}.card.weapon,.card.armor{background:#39404a;border-color:#8192a4}.card.block{background:#333;opacity:.65}.card strong{font-size:18px}.badge.key-card{color:var(--gold);font-weight:bold}.badge{font-size:11px;letter-spacing:.08em;color:var(--muted)}.card .desc{font-size:13px}.layout{display:grid;grid-template-columns:1.7fr 1fr;gap:12px}.log{max-height:300px;overflow:auto;font-size:13px}.log div{border-bottom:1px solid #3a463e;padding:5px 0}.pile{font-size:13px;line-height:1.8}.tag{display:inline-block;background:#35443d;padding:2px 6px;border-radius:5px;margin:2px}.seed{width:125px;background:#192321;color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:6px}details summary{cursor:pointer}#notice{min-height:1.5em;color:var(--gold)}@media(max-width:680px){main{padding:10px}.layout{grid-template-columns:1fr}.status{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}.card{min-height:140px;padding:9px}.card strong{font-size:16px}}
+
+:root{--gold:#f4c76f;--ink:#f6f2df;--line:#405550;--muted:#bbcac0}
+body{background:radial-gradient(ellipse at top,#1e3832 0,#111e20 70%);min-height:100vh}
+header{padding:7px 0 15px}header small{font-size:13px;letter-spacing:.1em;color:var(--gold)}
+.panel{background:#1c2c2b;box-shadow:0 5px 20px #0002}
+.stat{background:#142322}.layout{grid-template-columns:minmax(0,1.85fr) minmax(0,1fr)}
+.card{position:relative;min-width:0;transition:background .15s,border-color .15s;gap:6px}
+.card:enabled:hover,.card:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.card.event{background:#203a3e;border-color:#478880}
+.card.unseen{align-items:center;text-align:center;justify-content:center;background-image:repeating-linear-gradient(45deg,#ffffff03 0 1px,transparent 1px 8px)}
+.unseen .badge{font-size:11px}.unseen strong{letter-spacing:.1em}
+.card.unseen.enemy{color:#ffb2a5}.card.unseen.treasure{color:#ffd581}.card.unseen.event{color:#8ee0cc}.card.unseen.shop{color:#a4d6f5}
+.card.unseen.fog{background:#363244;color:#d3c5ef;border-color:#766f9a}
+.card.unseen .desc{color:var(--muted);font-size:11px}
+.sigil{width:44px;height:44px;display:block;margin:1px auto}
+.card.block{opacity:.78;background:#252d2c;color:#c0c9c2;border-style:dashed}
+.card .badge{font-weight:600}.card .desc{line-height:1.53;overflow-wrap:anywhere}
+.hand{display:grid;gap:9px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.hand:has(>:nth-child(4)){grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.hand:not(:has(>:nth-child(3))){grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+.last{border-left:3px solid #68be9e;margin-top:10px;padding:7px 10px;background:#152823;font-size:13px}
+.last b{color:#a3e6c6}.watch{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--gold);margin-top:8px}
+#notice{font-size:13px;margin-bottom:8px;min-height:0}.manual p{margin:8px 0;font-size:14px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.status{grid-template-columns:repeat(3,minmax(0,1fr))}.panel{padding:10px}.stat{padding:7px;font-size:12px}.stat strong{font-size:18px}.stat:nth-child(4){grid-column:span 2}.stat small{font-size:11px}.hand{gap:6px}.card{padding:8px}.card .desc{font-size:12px}.card strong{font-size:15px}.badge{font-size:10px}header button{font-size:12px;padding:8px}h1{font-size:19px}header small{font-size:11px}.sigil{width:37px;height:37px}.hand:has(>:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head><body><main><header><div><h1>トレジャーカード <span class="gold">v2</span></h1><small>未知の遺跡</small></div><button id="reset">新しく始める</button></header><div id="app"></div></main>
+<script id="engine">
+'use strict';
+const C={};function card(k,n,t,d,p=0,x={}){C[k]={k,n,t,d,p,...x}}
+card('road','道','normal','安全に進む。',2);card('bad','悪路','normal','HPを2失う。');card('paved','舗装された道','normal','2Gを得る。',5);card('pave','舗装','normal','使用料2G。道・悪路1枚を選び舗装された道へ恒久変換。',4,{target:'pave',fee:2});
+card('camp','焚き火','normal','HPを5回復。',5);card('herb','薬草','normal','HPを8回復。使用後消耗。',3,{consume:true});card('garden','薬草園','normal','薬草1枚を獲得し、現在の山札に加える。',7);card('injury','負傷','normal','HPを3失う。使用後消耗。',0,{consume:true});card('ban','侵入禁止','block','選択不可。恒久デッキに残る。');card('bridge','簡易的な橋','normal','安全に進む。使用後消耗。',1,{consume:true});
+card('detour','怪しい寄り道','normal','回復・ダメージ・金銭のいずれかが発生。',4);card('bypass','迂回路','normal','山札と捨て札を入れ替える。',4);card('look','見晴らし台','normal','次の選択肢+1。使用後消耗。',3,{consume:true});card('fork','分かれ道','normal','次の選択肢+1。そのとき見送ったカードは使用済み（必須カードは除く）。',5);card('mine','危険な採掘場','normal','6Gを得る。負傷1枚を即時追加。',5);card('inn','ケチな宿屋','normal','HP8回復、5G支払う。',5);
+card('train','訓練所','normal','最大HP+4。使用後消耗（試作の簡略版）。',8,{consume:true});card('barrier','障壁の石碑','normal','このステージ中、戦闘開始時の障壁+1。使用後消耗。',9,{consume:true});card('sharpen','砥石','normal','使用料1G。次の戦闘中、攻撃力の上下限+2。',4,{fee:1});card('meal','活力の食事','normal','使用料2G。このステージ中、攻撃力の上下限+1。',6,{fee:2});card('dagger','短剣','weapon','攻撃力2〜4。選ぶと装備。',5,{atk:[2,4],uses:3});card('sword','鉄の剣','weapon','攻撃力3〜6。選ぶと装備。',9,{atk:[3,6],uses:3});card('axe','重い斧','weapon','攻撃力2〜9。選ぶと装備。',10,{atk:[2,9],uses:2});card('shield','革の盾','armor','戦闘開始時の障壁+3。選ぶと装備。',6,{wall:3,uses:3});card('mail','鉄の盾','armor','戦闘開始時の障壁+6。選ぶと装備。',11,{wall:6,uses:3});
+card('oldSword','古びた剣','weapon','攻撃力3〜5。消耗装備。',3,{atk:[3,5],uses:2,consume:true});
+card('magicSword','魔力の剣','weapon','攻撃力5〜8。消耗装備。',4,{atk:[5,8],uses:2,consume:true});
+card('temporaryShield','応急の盾','armor','戦闘開始時の障壁+5。消耗装備。',3,{wall:5,uses:2,consume:true});
+card('lightArmor','軽装備','armor','戦闘開始時の障壁+1。自分→敵の順で攻撃。敵を倒すと反撃なし。',7,{wall:1,uses:3,first:true});
+card('trader','旅商人','shop','汎用商品を販売。',4);card('smith','武器屋','shop','武器・防具・戦闘補助を販売。',6);card('medic','薬屋','shop','回復・成長を販売。',6);card('mapshop','地図屋','shop','探索補助・カード整理を販売。',5);card('toolshop','道具屋','shop','手持ちアイテムを販売。',5);
+card('merchant','中級商人','shop','中級の汎用商品を販売。',6);
+card('masterMerchant','上級商人','shop','上級の汎用商品を販売。',9);
+card('specialist','専門ショップ','event','入店すると武器屋・薬屋・地図屋・道具屋のどれかになる。');
+card('signpost','案内板','event','次の選択肢をすべて公開する。');
+card('roadFind','道の発見','event','道1枚を獲得し、現在の山札に加える。');
+card('gold','宝箱','treasure','その場で換金。価値は取得まで不明。');card('key','鍵のかけら','goal','このステージの出口を解禁する。',0,{keyCard:true});card('relic','最後の宝','goal','出口を解禁。残った敵を強化する。',0,{keyCard:true});card('exit','出口','goal','目的の宝を入手したら脱出できる。',0,{keyCard:true});card('rubble','瓦礫','block','選択不可。ステージ限り。');
+card('rat','遺跡ネズミ','enemy','HP3 / 攻撃1〜1 / 報酬4G',0,{hp:3,atk:[1,1],loot:4});card('bat','大コウモリ','enemy','HP5 / 攻撃1〜1 / 報酬5G',0,{hp:5,atk:[1,1],loot:5});card('guard','遺跡の番兵','enemy','HP8 / 攻撃1〜3 / 報酬7G',0,{hp:8,atk:[1,3],loot:7});card('beast','洞窟の魔獣','enemy','HP12 / 攻撃2〜4 / 報酬10G',0,{hp:12,atk:[2,4],loot:10});card('boss','巣の主','enemy','HP16 / 攻撃4〜7 / 報酬14G',0,{hp:16,atk:[4,7],loot:14});
+card('coin','幸運のコイン','event','50%で+4G、50%で-2G。');card('thief','盗賊','event','ステージ番号×2Gを失う。');card('rock','岩崩れ','event','6G支払うか、侵入禁止を追加。',0,{target:'rock'});card('mud','ぬかるみ','event','所有する道1枚を悪路へ変換。');card('forest','迷いの森','event','次の選択肢はすべて中身が不明になる。');card('swamp','腐食沼','event','ランダムに所持アイテム1個を失う。');card('bounty','討伐依頼','event','次の討伐報酬が2倍になる。重複時は次回以降に持ち越す。');card('find','拾い物','event','ランダムなカードを1枚獲得（次ステージから）。');card('herbfield','薬草の群生地','event','薬草60% / 薬草園40%を獲得（次ステージから）。');card('doctor','怪しい医者','event','HP12回復、負傷1枚を即時追加。');card('endroad','行き止まり','event','山札の出口を捨て札へ送る。');card('collapse','廃坑探索','event','50%で6G、50%で侵入禁止1枚を次ステージに追加。');
+// TEST03: 前回検証と同様、購入できるカードのみ価格を2倍。アイテム・サービス・リロール料金は維持。
+const CARD_PRICE_MULTIPLIER=2;for(const d of Object.values(C))if(d.p>0)d.p*=CARD_PRICE_MULTIPLIER;
+card('trapGold','罠付き宝箱','treasure','宝箱の報酬。50%で負傷を1枚獲得。',0,{disguise:'gold'});
+card('mimic','ミミック','enemy','HP5 / 攻撃1〜3 / 報酬なし',0,{hp:5,atk:[1,3],loot:0,disguise:'gold'});
+card('vaultKey','金庫の鍵','event','鍵付き金庫を開けられるようになる。ステージ限り。',0,{keyCard:true});
+card('vault','鍵付き金庫','treasure','金庫の鍵が必要。高額報酬。');
+card('rumor','宝の噂','event','このステージの山札に宝箱1枚を追加。');
+card('vein','鉱脈','event','HP3を消費して10Gを得る。');
+card('rest','休憩所','event','5GでHP10回復。',0,{fee:5,heal:10});
+card('spring','湧き水','event','HP6回復。',0,{heal:6});
+card('harvest','薬草採集','event','薬草1枚を獲得し、現在の山札に加える。');
+card('strangeHerb','怪しい薬草','event','最大HP+2。負傷2枚を獲得し、現在の山札に加える。');
+card('cleanse','清めの泉','event','悪路・負傷・侵入禁止から所有カード1枚を除去。');
+card('maze','迷路','event','山札の出口と宝箱を捨て札へ送る。');
+card('toll','料金所','event','3Gを支払う。');
+card('shortcut','抜け道','event','次の選択肢+2。');
+card('routeGuide','道案内','event','山札の所有カード1枚を選び、次の選択肢に出す。');
+card('branchRoad','分岐路','event','次の3回の探索で選択肢+1（重複時は残り3回に更新）。');
+card('pitfall','落とし穴','event','山札の所有カードをランダムに最大2枚、捨て札に送る。');
+card('roadSeal','封鎖','event','次の探索は1択になる。');
+card('altar','古びた祭壇','event','提示された所有カードのうち1枚を除去し、最大HP+2。');
+for(const d of Object.values(C))if(d.uses)d.d+=` 戦闘${d.uses}回で装備解除。${d.consume?'装備時に所有デッキから消耗。':'カードは残り、次ステージで再装備できる。'}`;
+card("guide","道しるべ","normal","山札の所有カード1枚を選び次の選択肢に確定出現。",12,{consume:false});
+card("backtrack","引き返す","normal","捨て札の所有カード1枚を選び次の選択肢に確定出現。",12,{consume:false});
+card("preview","下見","normal","山札の上5枚を好きな順番に並べ替える。",8,{consume:false});
+card("skipPath","近道","normal","山札の上5枚を捨て札へ。",6,{consume:false});
+card("seal","道の封鎖","normal","山札の必須以外1枚を使用済みにする。",16,{consume:false});
+card("revisit","再探索","normal","使用済みカード1枚を山札へ。",6,{consume:true});
+card("wide","道の選別","normal","次の選択肢を5枚にし、見送ったカードを山札へ戻す。",10,{consume:true});
+card("recallOwn","道の記憶","normal","使用済みの所有カードからランダムに1枚を次の選択肢へ。使用後消耗。",8,{consume:true});
+card("recallGear","装備の再発見","normal","使用済みの所有装備1枚を選び、次の選択肢へ。使用後消耗。",10,{consume:true});
+card("recallShop","商人との再会","normal","使用済みの所有商店1枚を選び、次の選択肢へ。使用後消耗。",10,{consume:true});
+card("recallEvent","再訪","normal","使用済みのステージイベントからランダムに1枚を次の選択肢へ。使用後消耗。",8,{consume:true});
+card("luggage","旅人の荷物","event","装備・回復・探索カードの3択から1枚獲得。");
+card("hiddenPass","隠し通路","event","次の選択肢に宝箱を確定出現。");
+card("oldMap","古い地図","event","山札の上5枚から次に出現する1枚を選ぶ。");
+card("campSite","野営跡","event","HP8回復か消耗装備1枚獲得。");
+card("mysteryAltar","謎の祭壇","event","所有通常カード1枚をランダムな別の通常カードへ変換。");
+card("share","宝の分け前","event","6Gで宝箱2枚を山札に追加。");
+card("ambush","待ち伏せ","event","次の選択肢に敵を追加し、その敵の報酬+4G。");
+card("warehouse","忘れられた倉庫","event","消耗装備3択から1枚獲得。");
+const I={potion:{n:'回復薬',d:'戦闘前・探索中にHP10回復。',p:5},smoke:{n:'煙玉',d:'公開中の敵1枚を報酬なしで追い払う。',p:5},pick:{n:'つるはし',d:'公開中の進行不可カードを除去して補充。必須カードは除く。',p:4},charm:{n:'護りの護符',d:'次の戦闘開始時の障壁+5。',p:4}};
+card("roar","魔物の咆哮","event","次の選択肢に敵1枚が確定出現する。");
+card("s7collapse","崩落","event","山札の所有カード3枚をランダムに捨て札に送る。");
+card("s7seal","封印","event","山札の所有カード1枚をランダムに使用済みにする。");
+card("weaponDamage","武器の損傷","event","装備中の武器の耐久−2。");
+card("armorDamage","防具の損傷","event","装備中の防具の耐久−2。");
+card("s7fog","魔力の霧","event","次の選択肢がすべて伏せられる。");
+card("reinforce","魔物の増援","event","山札に遺跡の番兵2枚を加える。");
+card("reviveEnemy","魔物の再生","event","使用済みの敵1枚を山札に戻す。");
+card("s7curse","呪いの祭壇","event","山札の所有カード1枚をランダムに消耗させる。");
+card("s7exit","脱出妨害","event","出口を捨て札に送る。");
+card('eliteRat','巨大ネズミ','enemy','HP6 / 攻撃1〜2 / 報酬7G',0,{hp:6,atk:[1,2],loot:7});
+card('eliteBat','巨大コウモリ','enemy','HP8 / 攻撃2〜2 / 報酬9G',0,{hp:8,atk:[2,2],loot:9});
+card('eliteVault','宝庫の守護者','enemy','HP12 / 攻撃2〜4 / 報酬13G',0,{hp:12,atk:[2,4],loot:13});
+card('eliteGuard','重装の番兵','enemy','HP14 / 攻撃2〜4 / 報酬14G',0,{hp:14,atk:[2,4],loot:14});
+card('eliteSwamp','沼地の魔獣','enemy','HP16 / 攻撃3〜5 / 報酬16G',0,{hp:16,atk:[3,5],loot:16});
+card('elitePass','通路の守護者','enemy','HP17 / 攻撃3〜5 / 報酬17G',0,{hp:17,atk:[3,5],loot:17});
+const STAGES=[{"number":1,"n":"入口の遺跡","goal":"key","range":[5,10],"cards":{"rat":4,"bat":3,"guard":5,"gold":3,"rubble":2,"coin":1,"smith":1,"medic":1,"harvest":2,"eliteRat":1},"generic":0},{"number":2,"n":"古い街道","goal":"key","range":[6,12],"cards":{"rat":5,"bat":4,"guard":6,"gold":4,"rubble":3,"forest":3,"signpost":2,"roadFind":1,"specialist":2,"eliteBat":1},"generic":3,"hiddenChoices":1},{"number":3,"n":"埋もれた宝庫","goal":"key","range":[7,13],"cards":{"rat":1,"bat":5,"guard":4,"beast":5,"gold":3,"rubble":3,"find":1,"trapGold":1,"mimic":1,"vaultKey":1,"vault":1,"rumor":1,"specialist":3,"eliteVault":1},"generic":3,"vaultReward":16},{"number":4,"n":"崩れた坑道","goal":"key","range":[8,14],"cards":{"bat":5,"guard":6,"beast":6,"gold":4,"rubble":5,"rock":3,"find":1,"vein":2,"rest":2,"spring":2,"specialist":3,"eliteGuard":1},"generic":4,"stepDamage":1},{"number":5,"n":"沼地","goal":"key","range":[9,16],"cards":{"bat":3,"guard":7,"beast":5,"gold":5,"rubble":3,"mud":2,"swamp":2,"herbfield":1,"doctor":1,"harvest":2,"strangeHerb":1,"cleanse":1,"specialist":4,"eliteSwamp":2},"generic":4,"swampRoads":true},{"number":6,"n":"狭い通路","goal":"key","range":[10,18],"cards":{"guard":7,"beast":7,"gold":3,"rubble":2,"maze":1,"toll":1,"shortcut":2,"altar":1,"rest":1,"harvest":1,"specialist":3,"routeGuide":1,"branchRoad":1,"pitfall":1,"roadSeal":1,"elitePass":2},"generic":0,"choiceMinus":1},{"number":7,"n":"魔物の巣","goal":"relic","range":[10,18],"cards":{"guard":10,"beast":4,"boss":1,"roar":1,"s7collapse":1,"s7seal":1,"weaponDamage":1,"armorDamage":1,"s7fog":1,"reinforce":1,"reviveEnemy":1,"s7curse":1,"s7exit":1},"generic":0,"hiddenChoices":0,"escapeStepDamage":1,"escapeRoadDamage":0,"escapeNarrow":10}];
+const CFG={genre:true,perks:true,scouting:true,hp:30,gold:6,heal:4,debtEntry:2,debtExit:3,stock:5};const BASE={n:'初期武器',atk:[1,2]};const POOL=['coin','thief','bounty','find','endroad','collapse','doctor','rock'];
+const SPECIALISTS=['smith','medic','mapshop','toolshop'];
+const SHOP={trader:['road','dagger','camp','herb','shield','detour','pave','trader','merchant','oldSword','temporaryShield','@potion','@smoke'],merchant:['road','dagger','sword','shield','camp','herb','garden','meal','pave','fork','masterMerchant','oldSword','lightArmor','@potion','@charm'],masterMerchant:['sword','axe','mail','shield','meal','train','barrier','garden','camp','fork','magicSword','lightArmor','@potion','@charm','@smoke'],smith:['dagger','sword','axe','shield','mail','sharpen','meal','oldSword','magicSword','temporaryShield','lightArmor'],medic:['camp','herb','garden','inn','@potion'],mapshop:['road','look','fork','bypass','bridge','pave','!delete'],toolshop:['@potion','@smoke','@pick','@charm']};const SERVICE={'!delete':{n:'カード削除',d:'所有カード1枚を現在の探索と恒久デッキから除く。',p:6}};
+for(const k of ['guide','backtrack','preview','skipPath','seal','revisit','wide','recallOwn','recallGear','recallShop','recallEvent'])SHOP.mapshop.push(k);
+SHOP.trader.push('preview','skipPath');SHOP.merchant.push('guide','backtrack','seal');SHOP.masterMerchant.push('revisit','wide','recallOwn','recallGear','recallShop','recallEvent');
+for(const [i,ks] of [[0,['luggage']],[1,['oldMap','campSite']],[2,['hiddenPass','share']],[3,['warehouse','ambush']],[4,['campSite','mysteryAltar']],[5,['oldMap','ambush']]])for(const k of ks)STAGES[i].cards[k]=1;
+card('treasureMap','宝の地図','normal','宝箱2枚を山札に追加。',16);
+card('lostItem','落し物','normal','空き枠にランダムなアイテムを獲得。',12);
+card('junk','ガラクタ','block','通行不可。鑑定眼鏡で高額な宝に変化。',2);
+card('repair','応急修理','normal','使用料2G。装備中の武器・防具の耐久を各2回回復（上限まで）。',10,{fee:2});
+card('recover','再利用','normal','このステージで既に消耗した所有カード1枚を再獲得。',14,{consume:true});
+card('lure','おびき寄せ','normal','山札の敵1枚を次の選択肢へ。',8);
+card('evade','危険回避','normal','山札のステージイベント1枚を使用済みにする。',6);
+card('broker','仲介人','event','商人カード3択から1枚獲得。');
+card('exchange','交換じいさん','event','所有カード1枚を同分類の別カードへ変換。');
+card('loan','借金','event','12G獲得、脱出時16G返済。');
+card('appraised','鑑定済みの宝','treasure','現在ステージの宝箱の最高額の2倍を獲得し消耗。',0,{consume:true});
+I.glass={n:'鑑定眼鏡',d:'選択肢1枚の伏せ・偽装・ランダム結果・宝箱の金額を看破し固定。ガラクタは宝に変化。',p:4};
+I.letter={n:'推薦状',d:'公開中の所有商人を1段階昇格。',p:6};
+I.shovel={n:'シャベル',d:'公開中のステージイベントを別の汎用イベントへ変換。',p:4};
+I.scope={n:'望遠鏡',d:'現在の選択肢を山札に戻し再抽選。',p:4};
+SHOP.mapshop.push('treasureMap','lure','evade','recover');SHOP.merchant.push('lostItem','repair','treasureMap');SHOP.trader.push('junk','lostItem');SHOP.smith.push('repair');SHOP.masterMerchant.push('recover','repair');I.repairKit={n:'修理道具',d:'装備中の武器・防具の耐久を各2回復（上限まで）。',p:5};I.whistle={n:'呼び笛',d:'捨て札の所有カード1枚を現在の選択肢に追加。',p:5};SHOP.toolshop.push('@glass','@letter','@shovel','@scope','@repairKit','@whistle');
+SHOP.mapshop=SHOP.mapshop.filter(k=>k!=='seal');SHOP.merchant=SHOP.merchant.filter(k=>k!=='seal');SHOP.masterMerchant.push('seal');SHOP.trader.push('evade');
+card('intro','商人の紹介状','normal','4Gを支払い、任意の専門店1つで買い物する。',12);
+C.fork.consume=true;C.fork.p=5;C.fork.d+=' 使用後消耗。';C.train.p=10;C.barrier.p=12;
+SHOP.trader=[...new Set([...SHOP.trader,...SPECIALISTS])];
+SHOP.merchant=[...new Set([...SPECIALISTS.flatMap(k=>SHOP[k]),'masterMerchant','intro','lostItem'])];
+SHOP.masterMerchant=['sword','axe','mail','lightArmor','magicSword','meal','garden','inn','train','barrier','guide','backtrack','seal','wide','recover','recallGear','recallShop','intro','repair','@potion','@smoke','@charm','@repairKit','@whistle','@glass','@letter'];
+card('develop','開拓','normal','所有カード1枚（キーカードを除く）をランダムな別の通常カードに変換。使用後消耗。',4,{consume:true});
+card('spear','槍','weapon','攻撃力3〜5。耐久5。',16,{atk:[3,5],uses:5});
+card('greatSword','大剣','weapon','攻撃力5〜7。耐久2。',20,{atk:[5,7],uses:2});
+card('longSword','長剣','weapon','攻撃力4〜5。耐久4。',22,{atk:[4,5],uses:4});
+card('ancientSword','古代の剣','weapon','攻撃力6〜9。耐久5。消耗・イベント限定。',0,{atk:[6,9],uses:5,consume:true});
+card('ancientShield','古代の盾','armor','障壁+9。耐久5。消耗・イベント限定。',0,{wall:9,uses:5,consume:true});
+card('secretBook','秘伝の書','normal','ステージ中の攻撃力+3。消耗・イベント限定。',0,{consume:true});
+card('guardianStone','守護の石碑','normal','ステージ中の障壁+3。消耗・イベント限定。',0,{consume:true});
+I.elixir={n:'秘薬',d:'HPを全回復。イベント限定。',p:0};
+I.repairGem={n:'修復の宝玉',d:'装備中の武器・防具を完全修理。イベント限定。',p:0};
+SHOP.smith.push('spear','greatSword','longSword');SHOP.masterMerchant.push('greatSword','longSword');
+const EVENT_ONLY=['treasureMap','lure','recallOwn','recallEvent'];
+SHOP.mapshop=SHOP.mapshop.filter(k=>!['!delete','recallGear','recallShop',...EVENT_ONLY].includes(k));SHOP.mapshop.push('develop');
+SHOP.smith.push('recallGear');
+for(const k of ['trader','masterMerchant'])SHOP[k]=SHOP[k].filter(x=>!EVENT_ONLY.includes(x));
+SHOP.merchant=[...new Set([...SPECIALISTS.flatMap(k=>SHOP[k]),'masterMerchant','intro','lostItem','recallShop'])];
+C.oldSword.p=4;C.magicSword.p=5;C.temporaryShield.p=4;C.evade.p=4;C.recover.p=11;
+const SHOP_RATE={merchant:1.2,masterMerchant:1.5};
+function price(s,k){return Math.ceil(goods(k).p*(SHOP_RATE[s.shop?.k]||1))}
+
+STAGES[1].cards.broker=1;STAGES[2].cards.loan=1;STAGES[3].cards.exchange=1;STAGES[5].cards.broker=1;
+C.inn.d='5GでHP8回復、装備耐久各1回回復。';
+
+const signals={scout:['偵察','all','ステージカード'],sense:['危険察知','enemy','敵'],identify:['宝の鑑定','treasure','宝'],inquire:['情報収集','event','イベント']};
+const categoryNames={enemy:'敵',treasure:'宝',event:'イベント',shop:'商店',fog:'不明'};
+function configure25(){
+ if(CFG.scouting){
+  for(const [k,[n,group,label]] of Object.entries(signals)){
+   card(k,n,'normal','次に'+label+'が並んだとき、該当する未鑑定のカードをすべて鑑定。ステージ内で有効。',k==='scout'?9:5);
+   SHOP.mapshop.push(k);SHOP.merchant.push(k);
+  }
+  C.signpost.d='次にステージカードが並んだとき、その場の全ステージカードを鑑定。';
+ }
+ if(CFG.genre){
+  I.glass.d='選択肢1枚を鑑定。伏せ・偽装を見破り、宝の金額やランダム結果を確定。ガラクタは宝に変化。';
+  C.forest.d=C.s7fog.d='次の未鑑定のステージカードはジャンルも不明になる（キーカードを除く）。';
+  C.lure.d='山札の敵1枚を次の選択肢へ。宝に偽装中の敵は対象外。';
+ }
+ if(CFG.perks){
+  C.harvest.d='薬草1枚を山札に加え、その場でHPを4回復。';
+  C.campSite.d='装備中の武器・防具を完全修理し、HP12回復か消耗装備1枚を選ぶ。';
+  C.rumor.d='このステージの山札に宝箱を2枚追加。';
+  C.warehouse.d='消耗装備3択から1枚を獲得。装備中の武器・防具も完全修理。';
+  C.spring.d='HPを10回復。';C.spring.heal=10;
+  C.rest.d='5GでHP14回復。';C.rest.heal=14;
+  C.doctor.d='HP16回復、負傷1枚を即時追加。';
+  C.cleanse.d='悪路・負傷・侵入禁止から所有カード1枚を除去し、HPを6回復。';
+  C.shortcut.d='次の選択肢を2枚増やす。';
+  C.altar.d='提示された所有カード1枚を除去し、最大HP＋2、HPを6回復。';
+ }
+}
+configure25();
+C.warehouse.d+=' または5Gで通常装備1枚に変更。';
+C.strangeHerb.d+=' 5Gで負傷なし。';
+C.doctor.d+=' 4Gで負傷なし。';
+C.harvest.d='HP4回復。薬草1枚を獲得、または3Gで薬草園1枚に変更。';
+function kind(a){
+ let d=C[a.k];if(a.own||d.keyCard)return null;
+ if(a.k==='specialist'||d.t==='shop')return 'shop';
+ if(d.disguise&&!a.inspected&&!a.revealed)return 'treasure';
+ return ['treasure','enemy'].includes(d.t)?d.t:'event'
+}
+function face(s,a){
+ if(isHidden(s,a))return 'fog';
+ if(CFG.genre&&kind(a)&&!a.inspected&&!a.revealed)return kind(a);
+ return null
+}
+function see(s,a){
+ if(a.k==='junk')transform(s,a,'appraised');
+ a.inspected=true;a.revealed=true;
+ if(randomKinds.includes(a.k))a.fixed=outcome(s,a);
+}
+function watch(s,k){s.watches.push(k);say(s,C[k].n+'：対象が並ぶまで有効。')}
+function checkWatches(s,arr){
+ if(!s.watches.length)return;
+ const fresh=arr.filter(x=>kind(x)&&!x.inspected&&!x.revealed);
+ if(!fresh.length)return;
+ const keep=[];
+ for(const k of s.watches.slice().sort((a,b)=>Number(a==='scout')-Number(b==='scout'))){
+  const group=signals[k][1],matches=fresh.filter(x=>!x.inspected&&(group==='all'||kind(x)===group));
+  if(!matches.length){keep.push(k);continue}
+  for(let x of matches)see(s,x);
+  say(s,C[k].n+'：'+matches.map(x=>C[x.k].n).join('・')+'を鑑定。');
+  s.stats.scans=(s.stats.scans||0)+matches.length;
+ }
+ s.watches=keep
+}
+function benefitRepair(s){
+ if(!CFG.perks)return;
+ let lost=['weapon','armor'].reduce((v,k)=>v+(s[k]?C[s[k].k].uses-s[k+'Uses']:0),0);
+ if(lost){repairGear(s,999);say(s,'装備を完全修理。')}
+}
+function repairGear(s,n){for(const k of ['weapon','armor'])if(s[k])s[k+'Uses']=Math.min(C[s[k].k].uses,s[k+'Uses']+n)}
+const replayKeys=['recallOwn','recallGear','recallShop','recallEvent'];
+const stageEvent=a=>!a.own&&['event','block','shop'].includes(C[a.k].t)&&a.k!=='vaultKey';
+function replayTargets(s,k){return s.used.filter(a=>k==='recallOwn'?a.own:k==='recallGear'?a.own&&['weapon','armor'].includes(C[a.k].t):k==='recallShop'?a.own&&C[a.k].t==='shop':stageEvent(a));}
+function targets(s,k){return replayKeys.includes(k)?replayTargets(s,k):['guide','routeGuide'].includes(k)?s.draw.filter(a=>a.own):k==='backtrack'?s.discard.filter(a=>a.own):k==='preview'||k==='oldMap'?s.draw.slice(-5):k==='seal'?s.draw.filter(a=>!C[a.k].keyCard):k==='revisit'?s.used.slice():k==='mysteryAltar'?s.deck.filter(a=>C[a.k].t==='normal'):k==='recover'?s.consumed:k==='lure'?s.draw.filter(a=>C[a.k].t==='enemy'&&(!CFG.genre||kind(a)==='enemy')):k==='evade'?s.draw.filter(a=>stageEvent(a)&&!C[a.k].keyCard):k==='develop'?s.deck.filter(a=>!C[a.k].keyCard):k==='exchange'?s.deck.filter(a=>['normal','weapon','armor','shop'].includes(C[a.k].t)):[]}
+function force(s,a){for(const p of ['draw','discard','used'])s[p]=s[p].filter(x=>x.id!==a.id);s.draw.push(a);s.forceId=a.id;}
+function rng(seed){let a=seed>>>0;return ()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296}}
+function ri(s,a,b){return a+Math.floor(s.rand()*(b-a+1))}function sh(s,a){for(let i=a.length-1;i>0;i--){let j=ri(s,0,i);[a[i],a[j]]=[a[j],a[i]]}return a}function pick(s,a){return a[ri(s,0,a.length-1)]}function obj(s,k,own=false){return {id:++s.id,k,own,boost:0}}function say(s,m){s.log.unshift(m);if(s.log.length>180)s.log.pop()}
+function ownAdd(s,k,now=true){const a=obj(s,k,true);s.deck.push(a);if(now)s.draw.splice(ri(s,0,s.draw.length),0,a);return a}function insert(s,k){const a=obj(s,k);s.draw.splice(ri(s,0,s.draw.length),0,a);return a}function removeOwn(s,a){if(C[a.k].keyCard)return;if(a.own&&s.deck.some(x=>x.id===a.id))s.consumed.push(a);s.deck=s.deck.filter(x=>x.id!==a.id);for(let p of ['draw','discard','used','shown'])s[p]=s[p].filter(x=>x.id!==a.id);if(s.weapon===a){s.weapon=null;s.weaponUses=0}if(s.armor===a){s.armor=null;s.armorUses=0}}function transform(s,a,k){if(s.weapon===a){s.weapon=null;s.weaponUses=0}if(s.armor===a){s.armor=null;s.armorUses=0}a.k=k;delete a.fixed;delete a.inspected;delete a.revealed;}
+function hp(s,n){s.hp=Math.min(s.max,s.hp+n);if(s.hp<=0){s.hp=0;s.result='dead';say(s,'力尽きた。')}}function gold(s,n){const before=s.gold;s.gold+=n;if(before>=0&&s.gold<0){hp(s,-CFG.debtEntry);say(s,`金欠ペナルティ：HP-${CFG.debtEntry}`)}}function attack(s){let a=s.weapon?C[s.weapon.k].atk:BASE.atk;let b=s.stageAtk+s.nextAtk;return [a[0]+b,a[1]+b]}function firstStrike(s){return !!(s.armor&&C[s.armor.k].first)}function wall(s){return s.stageWall+(s.armor?C[s.armor.k].wall:0)+s.nextWall}
+function create(seed=1){const s={seed,rand:rng(seed),id:0,stage:0,max:CFG.hp,hp:CFG.hp,gold:CFG.gold,stageWall:0,deck:[],draw:[],discard:[],used:[],shown:[],items:[],log:[],result:null,stats:{fights:0,bought:0,treasures:0,exitsSkipped:0,damage:0}};for(let k of ['road','road','bad','bad','trader'])ownAdd(s,k,false);stageStart(s);return s}
+function stageStart(s){const cfg=STAGES[s.stage];s.draw=s.deck.slice();for(let a of s.draw){delete a.fixed;delete a.inspected;delete a.revealed}s.discard=[];s.used=[];s.shown=[];s.goal=false;s.consumed=[];s.loan=0;s.forceId=null;s.wide=false;s.wideActive=false;s.last=null;s.lastPick=null;s.vaultKey=false;s.weapon=null;s.weaponUses=0;s.armor=null;s.armorUses=0;s.stageAtk=0;s.stageWall=0;s.nextAtk=0;s.nextWall=0;s.bounty=0;s.branchTurns=0;s.sealedNext=false;s.plus=0;s.fork=false;s.forkActive=false;s.hide=false;s.watches=[];s.fogIds=[];s.revealNext=false;s.hidden=0;s.turn=0;s.shop=null;s.pending=null;for(let [k,n] of Object.entries(cfg.cards))for(let j=0;j<n;j++)s.draw.push(obj(s,k));for(let k of sh(s,POOL.slice()).slice(0,cfg.generic))s.draw.push(obj(s,k));s.draw.push(obj(s,cfg.goal),obj(s,'exit'));sh(s,s.draw);say(s,`STAGE ${cfg.number} ${cfg.n}：${s.draw.length}枚から探索開始`);deal(s)}
+function altarTargets(s){return s.deck.filter(a=>['normal','block'].includes(C[a.k].t))}
+function cleanseTargets(s){return s.deck.filter(a=>['bad','injury','ban'].includes(a.k))}
+function mazeTarget(a){return a.k==='exit'||a.k==='gold'||a.k==='trapGold'||a.k==='mimic'}
+function reshuffle(s){if(!s.discard.length)return false;s.draw=sh(s,s.discard.splice(0));say(s,'捨て札を再構築。');return true}
+function stepCost(s){let cfg=STAGES[s.stage],n=(cfg.stepDamage||0)+(s.goal?(cfg.escapeStepDamage||0):0);if(n&&!s.result){hp(s,-n);say(s,`探索ダメージ：HP-${n}`);if(s.result){s.shop=null;s.pending=null}}}
+function block(s,a){const k=a.k;return (a.own&&['pave','repair','sharpen','meal'].includes(k)&&s.gold<C[k].fee)||(k==='pitfall'&&!s.draw.some(x=>x.own&&!C[x.k].keyCard))||(k==='routeGuide'&&!targets(s,k).length)||(k==='develop'&&!targets(s,k).some(x=>x!==a))||(k==='intro'&&s.gold<4)||(k==='roar'&&!s.draw.some(x=>C[x.k].t==='enemy'))||(['s7collapse','s7seal','s7curse'].includes(k)&&!s.draw.some(x=>x.own&&!C[x.k].keyCard))||(k==='weaponDamage'&&!s.weapon)||(k==='armorDamage'&&!s.armor)||(k==='reviveEnemy'&&!s.used.some(x=>C[x.k].t==='enemy'))||(k==='s7exit'&&!s.draw.some(x=>x.k==='exit'))||(['guide','backtrack','preview','oldMap','seal','revisit','mysteryAltar','recover','lure','evade','exchange'].includes(k)&&!targets(s,k).length&&!(k==='backtrack'&&s.shown.some(x=>x!==a&&x.own)))||(k==='lostItem'&&s.items.length>=2)||(k==='repair'&&!['weapon','armor'].some(slot=>s[slot]&&s[slot+'Uses']<C[s[slot].k].uses))||(k==='skipPath'&&!s.draw.length)||(replayKeys.includes(k)&&!targets(s,k).length)||(k==='share'&&s.gold<6)||C[k].t==='block'||(k==='exit'&&!s.goal)||(k==='vault'&&!s.vaultKey)||(k==='rest'&&s.gold<C.rest.fee)||(k==='cleanse'&&!cleanseTargets(s).length)||(k==='altar'&&!altarTargets(s).length)||(k==='maze'&&!s.draw.some(mazeTarget))||(k==='pave'&&!s.deck.some(x=>x.k==='road'||x.k==='bad'))||(k==='mud'&&!s.deck.some(x=>x.k==='road'))||(k==='swamp'&&!s.items.length)||(k==='endroad'&&!s.draw.some(x=>x.k==='exit'))}
+function isHidden(s,a){if(CFG.genre)return !!(kind(a)&&!a.inspected&&!a.revealed&&s.fogIds.includes(a.id)&&s.shown.includes(a));let i=s.shown.indexOf(a);return !a.inspected&&i>=0&&i>=s.shown.length-(s.hidden||0)}
+function deal(s){if(s.result||s.shop||s.pending)return;for(let attempt=0;attempt<100;attempt++){if(!s.draw.length){if(!reshuffle(s)){s.result='stalled';say(s,'探索できるカードがなくなった。');return}}
+let cfg=STAGES[s.stage],n=3+s.plus-(s.goal&&cfg.escapeNarrow&&s.draw.length<=cfg.escapeNarrow?1:0)-(STAGES[s.stage].choiceMinus||0)-(STAGES[s.stage].hard&&(s.turn+1)%3===0?1:0);if(s.branchTurns>0)n++;if(s.wide)n=5;if(s.sealedNext)n=1;s.wideActive=s.wide;s.wide=false;s.plus=0;s.forkActive=s.fork;s.fork=false;let escapeFog=cfg.number===7&&s.goal&&s.draw.length>=11&&s.draw.length<=25&&n===3;s.shown=s.draw.splice(Math.max(0,s.draw.length-n),n).reverse();s.hidden=s.revealNext?0:s.hide?s.shown.length:Math.min(s.shown.length,(escapeFog?1:STAGES[s.stage].hiddenChoices||0));if(s.forceId){let i=s.shown.findIndex(a=>a.id===s.forceId);if(i>0)s.shown.unshift(s.shown.splice(i,1)[0]);s.hidden=Math.min(s.hidden,Math.max(0,s.shown.length-1));s.forceId=null;}if(s.shown.some(a=>!block(s,a))){if(CFG.genre){
+ const eligible=s.shown.filter(x=>faceCandidate(x));
+ function faceCandidate(x){return kind(x)&&!x.inspected&&!x.revealed}
+ s.fogIds=s.hidden?eligible.slice(-s.hidden).map(x=>x.id):[];
+ checkWatches(s,s.shown);
+}
+if(s.branchTurns>0)s.branchTurns--;s.sealedNext=false;s.hide=false;s.revealNext=false;return}s.discard.push(...s.shown);s.shown=[];say(s,'全選択肢が進行不可：引き直し。') }s.result='stalled';say(s,'進行不可が連続しました。')}
+function wearGear(s){for(let slot of ['weapon','armor'])if(s[slot]){let k=slot+'Uses';s[k]--;if(s[k]<=0){say(s,`${C[s[slot].k].n}：使用回数切れ（装備解除）`);s[slot]=null;s[k]=0;s.stats.gearSpent=(s.stats.gearSpent||0)+1;}}}
+function battle(s,a){const d=C[a.k],at=attack(s),en=[d.atk[0]+a.boost,d.atk[1]+a.boost],eh0=d.hp+a.boost*2;let eh=eh0,b=wall(s),r=0,dam=0,lines=[],first=firstStrike(s);s.stats.fights++;if(first)s.stats.firstStrikeFights=(s.stats.firstStrikeFights||0)+1;while(eh>0&&s.hp>0){let p=ri(s,...at);eh-=p;if(first&&eh<=0){r++;lines.push(`${r}手目：与${p} / 反撃なし`);break}let e=ri(s,...en);let cover=Math.min(b,e);b-=cover;let hit=e-cover;dam+=hit;s.hp=Math.max(0,s.hp-hit);r++;lines.push(`${r}手目：与${p} / 被${e}${cover?`（障壁${cover}）`:''}`)}wearGear(s);s.nextAtk=0;s.nextWall=0;s.stats.damage+=dam;say(s,`${d.n}：${first?'先手・':''}${r}手・HP-${dam}／${lines.join('、')}`);if(s.hp<=0){s.result='dead';say(s,eh<=0?'相打ち：死亡。':'戦闘で力尽きた。');return}let reward=(d.loot+(a.extraLoot||0))*(s.bounty>0?2:1);if(s.bounty>0&&reward>0)s.bounty--;gold(s,reward);say(s,`討伐報酬 +${reward}G`)}
+function discardOthers(s,a){for(let x of s.shown){if(x===a)continue;if(x.k==='exit'&&s.goal)s.stats.exitsSkipped++;if(s.forkActive&&!C[x.k].keyCard)s.used.push(x);else if(s.wideActive)s.draw.unshift(x);else s.discard.push(x)}s.wideActive=false;s.shown=[];s.forkActive=false;s.hidden=false;s.turn++}
+function select(s,id,skip=false){if(s.result||s.shop||s.pending)return false;let a=s.shown.find(x=>x.id===id);if(!a||block(s,a))return false;let k=a.k,d=C[k],priorConsumed=k==='recover'?s.consumed.map(x=>x.id):null;a.revealed=true;s.lastPick=a;s.lastInfo=skip?'煙玉で戦闘を回避。報酬なし。':null;discardOthers(s,a);say(s,`選択：${d.n}`);if(k==='exit'){if(s.loan)gold(s,-s.loan);stepCost(s);if(s.result)return true;if(s.gold<0){hp(s,-CFG.debtExit);say(s,`脱出時の金欠ペナルティ：HP-${CFG.debtExit}`)}if(s.result)return true;if(s.stage===STAGES.length-1){s.result='clear';say(s,'7ステージの冒険を完了した！');return true}hp(s,CFG.heal);say(s,`脱出：HP+${CFG.heal}（上限まで）`);s.stage++;stageStart(s);return true}
+let previous=s.last;s.last=a;s.used.push(a);if(skip){say(s,'煙玉で追い払った。報酬なし。');stepCost(s);deal(s);return true}if(a.own&&['pave','repair','sharpen','meal'].includes(k)){gold(s,-d.fee);say(s,'使用料：'+d.fee+'G')}if(d.consume){removeOwn(s,a);if(d.uses){say(s,`${d.n}：消耗装備のため所有デッキから消耗`);s.stats.consumableGear=(s.stats.consumableGear||0)+1}}if(d.t==='enemy')battle(s,a);else if(d.t==='weapon'){s.weapon=a;s.weaponUses=d.uses;say(s,`装備：${d.n}（残り${d.uses}戦）`)}else if(d.t==='armor'){s.armor=a;s.armorUses=d.uses;say(s,`装備：${d.n}（残り${d.uses}戦）`)}else if(d.t==='shop'){openShop(s,k)}else if(signals[k])watch(s,k);else switch(k){case 'intro':gold(s,-4);s.pending={kind:'introShop',options:SPECIALISTS.slice()};break;case 'develop':case 'recover':case 'lure':case 'evade':case 'exchange':case 'routeGuide':case 'guide':case 'backtrack':case 'seal':case 'revisit':case 'oldMap':case 'mysteryAltar':{if(k==='oldMap')ownAdd(s,'recallEvent');let ids=targets(s,k).map(x=>x.id).filter(id=>k!=='recover'||priorConsumed.includes(id));if(ids.length)s.pending={kind:'newTarget',mode:k,ids};break}
+case 'treasureMap':insert(s,'gold');insert(s,'gold');break;case 'lostItem':s.items.push(outcome(s,a).k);break;case 'appraised':gold(s,STAGES[s.stage].range[1]*2);s.stats.treasures++;break;case 'repair':repairGear(s,2);break;case 'broker':s.pending={kind:'reward',options:['trader','merchant','masterMerchant']};break;case 'loan':gold(s,12);s.loan+=16;break;case 'preview':{let ids=targets(s,k).map(x=>x.id);if(ids.length)s.pending={kind:'order',ids,ordered:[]};break}
+case 'skipPath':s.discard.push(...s.draw.splice(-5));break;
+case 'wide':s.wide=true;break;
+case 'recallOwn':case 'recallEvent':{let a=targets(s,k);if(a.length)force(s,pick(s,a));break;}
+case 'recallGear':case 'recallShop':{let ids=targets(s,k).map(x=>x.id);if(ids.length)s.pending={kind:'newTarget',mode:k,ids};break;}
+case 'luggage':s.pending={kind:'reward',options:['dagger','herb',pick(s,['preview','recallOwn','lure','secretBook','@elixir'])]};break;
+case 'hiddenPass':ownAdd(s,'treasureMap');force(s,insert(s,'gold'));break;
+case 'campSite':benefitRepair(s);s.pending={kind:'reward',options:['heal','oldSword',pick(s,['temporaryShield','guardianStone','@repairGem'])]};break;
+case 'share':gold(s,-6);insert(s,'gold');insert(s,'gold');break;
+case 'ambush':{let e=insert(s,s.stage<3?'guard':'beast');e.extraLoot=4;force(s,e);break}
+case 'warehouse':benefitRepair(s);offer(s,k);break;
+case 'key':case 'relic':{let first=!s.goal;s.goal=true;if(k==='relic'&&first){for(let x of [...s.draw,...s.discard])if(C[x.k].t==='enemy')x.boost+=1;let exits=[...s.draw,...s.discard].filter(x=>x.k==='exit');s.draw=exits.concat(sh(s,[...s.draw,...s.discard].filter(x=>x.k!=='exit')));s.discard=[];say(s,'残っている敵が強化された。捨て札を山札に戻し、出口を最後尾に移動した。')}break;}
+case 'gold':case 'trapGold':{let o=outcome(s,a),g=o.g;gold(s,g);s.stats.treasures++;s.lastInfo='＋'+g+'G'+(k==='trapGold'?(o.trap?' ／ 負傷1枚':' ／ 罠は不発'):'');say(s,`宝箱 +${g}G（即時換金）`);if(k==='trapGold'&&o.trap){ownAdd(s,'injury');say(s,'罠が作動：負傷1枚を獲得。')}break}
+case 'vaultKey':s.vaultKey=true;say(s,'金庫の鍵を入手。');break;
+case 'vault':{let g=STAGES[s.stage].vaultReward; s.vaultKey=false;gold(s,g);s.stats.treasures++;s.stats.vaults=(s.stats.vaults||0)+1;say(s,`金庫 +${g}G`);break}
+case 'rumor':insert(s,'gold');if(CFG.perks)insert(s,'gold');say(s,C.rumor.d);break;
+case 'specialist':{let k=outcome(s,a).k;say(s,'専門ショップ：'+C[k].n);openShop(s,k);break}
+case 'signpost':if(CFG.scouting)watch(s,'scout');else s.revealNext=true;break;
+case 'roadFind':ownAdd(s,'road');say(s,'道1枚を獲得。');break;
+case 'vein':hp(s,-3);if(!s.result){gold(s,10);say(s,'鉱脈：HP-3 / +10G')}break;
+case 'rest':gold(s,-C.rest.fee);hp(s,C.rest.heal);say(s,`休憩所：-${C.rest.fee}G / HP+${C.rest.heal}`);break;
+case 'spring':hp(s,C.spring.heal);say(s,`湧き水：HP+${C.spring.heal}`);break;
+case 'harvest':if(CFG.perks)hp(s,4);offer(s,k);break;
+case 'strangeHerb':offer(s,k);break;
+case 'cleanse':s.pending={kind:'cleanse',ids:cleanseTargets(s).map(x=>x.id)};break;
+case 'roar':force(s,pick(s,s.draw.filter(x=>C[x.k].t==='enemy')));break;
+case 's7collapse':case 's7seal':case 's7curse':{let xs=sh(s,s.draw.filter(x=>x.own&&!C[x.k].keyCard)).slice(0,k==='s7collapse'?3:1);for(let x of xs){if(k==='s7curse')removeOwn(s,x);else{s.draw=s.draw.filter(y=>y!==x);s[k==='s7seal'?'used':'discard'].push(x)}say(s,C[x.k].n+'：'+(k==='s7curse'?'消耗':k==='s7seal'?'使用済み':'捨て札'))}break;}
+case 'weaponDamage':case 'armorDamage':{let slot=k==='weaponDamage'?'weapon':'armor';s[slot+'Uses']=Math.max(0,s[slot+'Uses']-2);if(!s[slot+'Uses'])s[slot]=null;break;}
+case 's7fog':s.hide=true;break;
+case 'reinforce':for(let i=0;i<2;i++)insert(s,'guard').boost=s.goal?1:0;break;
+case 'reviveEnemy':{let x=pick(s,s.used.filter(x=>C[x.k].t==='enemy'));s.used=s.used.filter(y=>y!==x);x.boost=s.goal?1:0;s.draw.splice(ri(s,0,s.draw.length),0,x);break;}
+case 's7exit':{let i=s.draw.findIndex(x=>x.k==='exit');if(i>=0)s.discard.push(s.draw.splice(i,1)[0]);break;}
+case 'maze':{let moved=s.draw.filter(mazeTarget);s.draw=s.draw.filter(x=>!mazeTarget(x));s.discard.push(...moved);say(s,`迷路：${moved.length}枚を捨て札へ。`);break;}
+case 'toll':gold(s,-3);say(s,'料金所：-3G');break;
+case 'shortcut':s.plus=CFG.perks?2:1;say(s,'次の選択肢+'+s.plus+'。');break;
+case 'branchRoad':s.branchTurns=3;say(s,'分岐路：次の3回の探索で選択肢+1。');break;
+case 'pitfall':{let xs=sh(s,s.draw.filter(x=>x.own&&!C[x.k].keyCard)).slice(0,2);s.draw=s.draw.filter(x=>!xs.includes(x));s.discard.push(...xs);say(s,'落とし穴：所有カード'+xs.length+'枚を捨て札へ。');break;}
+case 'roadSeal':s.sealedNext=true;say(s,'封鎖：次の探索は1択。');break;
+case 'altar':{let seen=new Set();let candidates=sh(s,altarTargets(s).slice()).filter(a=>{if(seen.has(a.k))return false;seen.add(a.k);return true}).slice(0,3);s.pending={kind:'altar',ids:candidates.map(x=>x.id)};break}
+
+case 'secretBook':s.stageAtk+=3;break;case 'guardianStone':s.stageWall+=3;break;case 'road':if(STAGES[s.stage].swampRoads||(s.goal&&STAGES[s.stage].escapeRoadDamage)){hp(s,-2);say(s,'道の通行でHP-2。')}break;case 'bad':hp(s,-2);break;case 'paved':gold(s,2);break;case 'pave':s.pending={kind:'pave'};break;case 'camp':hp(s,5);break;case 'herb':hp(s,8);break;case 'garden':ownAdd(s,'herb');break;case 'injury':hp(s,-3);break;case 'detour':{let q=outcome(s,a).q;if(q===0)hp(s,6);else if(q===1)hp(s,-3);else gold(s,5);say(s,['HP+6','HP-3','+5G'][q]);break}case 'bypass':[s.draw,s.discard]=[s.discard,s.draw];break;case 'look':s.plus=1;break;case 'fork':s.plus=1;s.fork=true;break;case 'mine':gold(s,6);ownAdd(s,'injury');break;case 'inn':hp(s,8);gold(s,-5);repairGear(s,1);break;case 'train':s.max+=4;say(s,'最大HP+4');break;case 'barrier':s.stageWall++;say(s,'このステージ中、障壁+1');break;case 'sharpen':s.nextAtk+=2;break;case 'meal':s.stageAtk++;break;case 'coin':gold(s,outcome(s,a).g);break;case 'thief':gold(s,-2*(STAGES[s.stage].number));break;case 'rock':s.pending={kind:'rock'};break;case 'mud':transform(s,pick(s,s.deck.filter(x=>x.k==='road')),'bad');break;case 'forest':s.hide=true;break;case 'swamp':s.items.splice(ri(s,0,s.items.length-1),1);break;case 'bounty':s.bounty++;say(s,'次の討伐報酬2倍（残り'+s.bounty+'回）');break;case 'find':{let k=outcome(s,a).k;ownAdd(s,k,false);say(s,`${C[k].n}獲得：次ステージから`);break}case 'herbfield':{let k=outcome(s,a).k;ownAdd(s,k,false);say(s,`${C[k].n}獲得：次ステージから`);break}case 'doctor':offer(s,k);break;case 'endroad':{let i=s.draw.findIndex(x=>x.k==='exit');if(i>=0)s.discard.push(s.draw.splice(i,1)[0]);break}case 'collapse':if(outcome(s,a).safe)gold(s,6);else ownAdd(s,'ban',false);break;}
+if(s.pending?.kind!=='eventDeal'||!['doctor','strangeHerb','harvest'].includes(s.pending.k))stepCost(s);if(!s.shop&&!s.pending)deal(s);return true}
+function goods(k){return k.startsWith('@')?I[k.slice(1)]:k.startsWith('!')?SERVICE[k]:C[k]}function openShop(s,k){s.shop={k,reroll:2,stock:[]};stock(s)}function stock(s,initial=true){let pool=SHOP[s.shop.k].slice(),temp=pool.filter(k=>C[k]?.uses&&C[k].consume);pool=pool.filter(k=>!temp.includes(k));let a=[];if(s.shop.k==='trader'){a.push('road');pool=pool.filter(x=>x!=='road')}s.shop.stock=a.concat(sh(s,pool).slice(0,CFG.stock-a.length+(s.shop.k==='mapshop'&&!initial?1:0)));if(s.shop.k==='mapshop'&&initial)s.shop.stock.unshift('!delete');if(temp.length)s.shop.stock.push(pick(s,temp))}function reroll(s){if(!s.shop||s.pending||s.gold<s.shop.reroll)return false;gold(s,-s.shop.reroll++);stock(s,false);return true}
+function buy(s,k){if(!k||!s.shop||s.pending||!s.shop.stock.includes(k)||s.gold<price(s,k))return false;let d=goods(k);if(k.startsWith('!')&&!s.deck.some(a=>!C[a.k].keyCard))return false;if(k.startsWith('@')&&s.items.length>=2){s.pending={kind:'replace',k};return true}if(k.startsWith('!')){s.pending={kind:k,k};return true}finishBuy(s,k);return true}function finishBuy(s,k){let d=goods(k);let cost=price(s,k);gold(s,-cost);s.shop.stock[s.shop.stock.indexOf(k)]=null;s.stats.bought++;if(k.startsWith('@'))s.items.push(k.slice(1));else if(!k.startsWith('!'))ownAdd(s,k);say(s,`購入：${d.n} -${cost}G`)}function closeShop(s){if(s.pending)return;s.shop=null;deal(s)}
+const EVENT_DEALS={harvest:{fee:3,label:'薬草園1枚',apply:s=>ownAdd(s,'garden')},doctor:{fee:4,label:'負傷なしでHP16回復',apply:s=>hp(s,16)},strangeHerb:{fee:5,label:'負傷なしで最大HP＋2',apply:s=>{s.max+=2}},warehouse:{fee:5,label:'通常装備1枚を選択',apply:s=>{s.pending={kind:'reward',options:['dagger','shield','sword','mail']}}}};
+function offer(s,k){s.pending={kind:'eventDeal',k};}
+function freeDeal(s,k){if(k==='harvest')ownAdd(s,'herb');else if(k==='doctor'){hp(s,16);ownAdd(s,'injury')}else if(k==='strangeHerb'){s.max+=2;ownAdd(s,'injury');ownAdd(s,'injury')}else if(k==='warehouse')s.pending={kind:'reward',options:['oldSword','magicSword',pick(s,['temporaryShield','ancientSword','ancientShield'])]};}
+function resolve(s,value){if(!s.pending)return false;const p=s.pending;s.pending=null;if(p.kind==='eventDeal'){let d=EVENT_DEALS[p.k];if(!['free','pay'].includes(value)||(value==='pay'&&s.gold<d.fee)){s.pending=p;return false}if(value==='pay'){gold(s,-d.fee);say(s,'追加支払い：'+d.fee+'G');d.apply(s)}else freeDeal(s,p.k);if(['doctor','strangeHerb','harvest'].includes(p.k))stepCost(s);if(!s.pending&&!s.result)deal(s);return true}if(p.kind==='introShop'){if(!p.options.includes(value)){s.pending=p;return false}openShop(s,value);return true}if(p.kind==='whistle'){let a=s.discard.find(x=>x.own&&x.id===Number(value)&&p.ids.includes(x.id));if(!a||s.items[p.i]!=='whistle'){s.pending=p;return false}s.items.splice(p.i,1);s.discard=s.discard.filter(x=>x!==a);s.shown.unshift(a);return true}if(p.kind==='reward'){if(!p.options.includes(value)){s.pending=p;return false}if(value==='heal')hp(s,CFG.perks?12:8);else if(value.startsWith('@')){if(s.items.length>=2){s.pending={kind:'rewardItem',k:value.slice(1)};return true}s.items.push(value.slice(1))}else ownAdd(s,value)}else if(p.kind==='rewardItem'){if(value!=='cancel'){let i=Number(value);if(!Number.isInteger(i)||i<0||i>=s.items.length){s.pending=p;return false}s.items[i]=p.k}}else if(p.kind==='order'){let id=Number(value);if(!p.ids.includes(id)){s.pending=p;return false}p.ids=p.ids.filter(x=>x!==id);p.ordered.push(id);if(p.ids.length){s.pending=p;return true}let ordered=p.ordered.map(id=>s.draw.find(a=>a.id===id));s.draw=s.draw.filter(a=>!p.ordered.includes(a.id));s.draw.push(...ordered.reverse())}else if(p.kind==='newTarget'){let a=targets(s,p.mode).find(a=>a.id===Number(value)&&p.ids.includes(a.id));if(!a){s.pending=p;return false}if(p.mode==='develop'){let ks=['road','bad','camp','herb','detour','dagger','shield','look','meal'].filter(k=>k!==a.k);transform(s,a,pick(s,ks));say(s,'変換：'+C[a.k].n)}else if(p.mode==='recover'){s.consumed=s.consumed.filter(x=>x!==a);ownAdd(s,a.k)}else if(p.mode==='exchange'){let ks=Object.keys(C).filter(k=>k!==a.k&&C[k].t===C[a.k].t&&C[k].p>0&&!(C[k].t==='shop'&&!['trader','merchant','masterMerchant'].includes(k)));if(ks.length)transform(s,a,pick(s,ks))}else if(p.mode==='seal'||p.mode==='evade'){s.draw=s.draw.filter(x=>x!==a);s.used.push(a)}else if(p.mode==='revisit'){s.used=s.used.filter(x=>x!==a);s.draw.splice(ri(s,0,s.draw.length),0,a)}else if(p.mode==='mysteryAltar'){transform(s,a,pick(s,['road','camp','herb','preview','skipPath','dagger','shield'].filter(k=>k!==a.k)))}else force(s,a)}else if(p.kind==='rock'){if(value==='pay')gold(s,-6);else ownAdd(s,'ban')}else if(p.kind==='replace'){if(value==='cancel')return true;s.items.splice(Number(value),1);finishBuy(s,p.k)}else {let a=s.deck.find(x=>x.id===Number(value));if(!a||((p.kind==='cleanse'||p.kind==='altar')&&!p.ids.includes(a.id))){s.pending=p;return false}if(p.kind==='cleanse'||p.kind==='altar'){removeOwn(s,a);say(s,`${C[a.k].n}を除去。`);if(p.kind==='altar'){s.max+=2;say(s,'最大HP+2')}if(CFG.perks){hp(s,6);say(s,'HPを最大6回復。')}}else if(p.kind==='pave'){if(!['road','bad'].includes(a.k)){s.pending=p;return false}transform(s,a,'paved')}else if(p.kind==='!delete'){if(C[a.k].keyCard){s.pending=p;return false}removeOwn(s,a);finishBuy(s,p.k)}else if(p.kind==='!convert'){let k=pick(s,['road','bad','camp','herb','detour','dagger','shield','look','meal'].filter(k=>k!==a.k));transform(s,a,k);finishBuy(s,p.k);say(s,`変換：${C[k].n}`)}}if(!s.shop)deal(s);return true}
+function redealIfBlocked(s){if(!s.result&&!s.shown.some(a=>!block(s,a))){s.discard.push(...s.shown);s.shown=[];deal(s)}}
+const randomKinds=['gold','trapGold','coin','detour','collapse','find','herbfield','specialist','lostItem'];
+function outcome(s,a){if(a.fixed)return a.fixed;let k=a.k,o={};if(k==='gold'||k==='trapGold'){o.g=ri(s,...STAGES[s.stage].range);if(k==='trapGold')o.trap=s.rand()<.5}else if(k==='coin')o.g=ri(s,0,1)?4:-2;else if(k==='detour')o.q=ri(s,0,2);else if(k==='collapse')o.safe=s.rand()<.5;else if(k==='find')o.k=pick(s,['road','bad','detour','bypass','look','bridge','herb','injury']);else if(k==='herbfield')o.k=s.rand()<.6?'herb':'garden';else if(k==='specialist')o.k=pick(s,SPECIALISTS);else if(k==='lostItem')o.k=pick(s,Object.keys(I).filter(k=>I[k].p>0));return o}
+function appraisalText(a){let o=a.fixed;if(!o)return '';if(a.k==='trapGold')return `${o.g}G・${o.trap?'負傷1枚':'罠不発'}`;if(o.g!==undefined)return `${o.g}G`;if(o.q!==undefined)return ['HP+6','HP-3','+5G'][o.q];if(o.safe!==undefined)return o.safe?'6G獲得':'侵入禁止1枚';if(o.k)return (C[o.k]||I[o.k]).n;return ''}
+function canGlass(s,a){return !!a&&!a.inspected&&(face(s,a)||isHidden(s,a)||(!a.revealed&&C[a.k].disguise)||a.k==='junk'||randomKinds.includes(a.k))}
+function useItem(s,i,id){
+ const previous=s.shown;let ok=applyItem(s,i,id);
+ if(ok&&previous===s.shown&&!s.pending&&!s.shop&&!s.result)redealIfBlocked(s);
+ return ok
+}
+function applyItem(s,i,id){if(s.result||s.shop||s.pending)return false;let k=s.items[i];if(!k)return false;let a=s.shown.find(x=>x.id===id);if(k==='elixir'){s.items.splice(i,1);hp(s,s.max);return true}if(k==='repairGem'){if(!['weapon','armor'].some(slot=>s[slot]&&s[slot+'Uses']<C[s[slot].k].uses))return false;s.items.splice(i,1);repairGear(s,Infinity);return true}if(k==='scope'){s.items.splice(i,1);s.draw.push(...s.shown);s.shown=[];sh(s,s.draw);deal(s);return true}if(k==='glass'&&canGlass(s,a)){s.items.splice(i,1);see(s,a);say(s,'鑑定：'+C[a.k].n+' '+appraisalText(a));return true}if(k==='repairKit'&&['weapon','armor'].some(slot=>s[slot]&&s[slot+'Uses']<C[s[slot].k].uses)){s.items.splice(i,1);repairGear(s,2);redealIfBlocked(s);return true}if(k==='whistle'){let ids=s.discard.filter(x=>x.own).map(x=>x.id);if(!ids.length)return false;s.pending={kind:'whistle',ids,i};return true}if(k==='letter'&&a&&!isHidden(s,a)&&a.own&&['trader','merchant'].includes(a.k)){s.items.splice(i,1);transform(s,a,a.k==='trader'?'merchant':'masterMerchant');return true}if(k==='shovel'&&a&&!isHidden(s,a)&&stageEvent(a)&&!C[a.k].keyCard&&(!CFG.genre||kind(a)==='event'||a.inspected)){s.items.splice(i,1);transform(s,a,pick(s,POOL.filter(k=>k!==a.k)));redealIfBlocked(s);return true}if(k==='potion'){s.items.splice(i,1);hp(s,10);say(s,'回復薬：HP+10');redealIfBlocked(s);return true}if(k==='charm'){s.items.splice(i,1);s.nextWall+=5;say(s,'護符：次の戦闘の障壁+5');redealIfBlocked(s);return true}if(k==='smoke'&&a&&!isHidden(s,a)&&C[a.k].t==='enemy'&&(!C[a.k].disguise||a.inspected)&&!block(s,a)){s.items.splice(i,1);select(s,id,true);return true}if(k==='pick'&&a&&!isHidden(s,a)&&block(s,a)&&!C[a.k].keyCard){s.items.splice(i,1);let pos=s.shown.indexOf(a);s.shown.splice(pos,1);s.used.push(a);if(s.draw.length)s.shown.splice(pos,0,s.draw.pop());else if(reshuffle(s)){s.shown.splice(pos,0,s.draw.pop())}if(!s.shown.some(x=>!block(s,x))){s.discard.push(...s.shown);s.shown=[];deal(s)}else if(s.shown[pos]&&CFG.genre)checkWatches(s,[s.shown[pos]]);return true}return false}
+const TC2={EVENT_DEALS,C,I,face,kind,signals,canGlass,STAGES,CFG,SHOP,SPECIALISTS,isHidden,firstStrike,create,select,buy,closeShop,resolve,reroll,useItem,block,attack,wall,goods,price,ownAdd,stageStart,deal,battle,targets};
+</script>
+<script id="ui">
+// engine and UI are independent for Node testing
+let s=null,itemTarget=null;const $=id=>document.getElementById(id);const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const type={normal:'通常カード',enemy:'敵',weapon:'武器',armor:'防具',goal:'目的',treasure:'宝箱',shop:'ショップ',event:'イベント',block:'進行不可'};
+function restart(){s=create(Math.floor(Math.random()*2147483647));itemTarget=null;render()}
+
+function publicName(x){const g=face(s,x);return g?categoryNames[g]:C[x.k].n}
+function count(a){
+ const m={};for(let x of a){let name=publicName(x);m[name]=(m[name]||0)+1}
+ return Object.entries(m).sort(([a],[b])=>a.localeCompare(b,'ja')).map(([k,v])=>'<span class="tag">'+esc(k)+' ×'+v+'</span>').join('')||'<span class="muted">なし</span>'
+}
+const icons={
+ enemy:'M6 5l7 2 21 24-4 4L7 12zM25 37l12-12M33 34l7 7M41 5l-7 2-9 11m-6 7L12 32l4 4 6-7M10 26l12 12M7 41l7-7',
+ treasure:'M5 20v-4q0-8 9-8h20q9 0 9 8v4H5zm0 0v19h38V20M13 9v30M35 9v30M20 20v8h8v-8M24 24v1',
+ event:'M24 3l18 21-18 21L6 24zM18 19a6 6 0 1 1 9 5q-3 1-3 5M24 34v1',
+ shop:'M6 18l5-11h26l5 11q0 8-9 4-5 4-9 0-5 4-9 0-9 4-9-4zM10 24v16h28V24M20 40V29h8v11M15 21l3-14m15 14L30 7M24 7v14',
+ fog:'M7 12h20q9 0 7-6M4 20h34q7 0 5-6M9 28h26q8 0 6 6M4 36h19q9 0 7 6',
+ stop:'M6 24a18 18 0 1 0 36 0 18 18 0 1 0-36 0M12 12l24 24'
+};
+function icon(g){return '<svg class="sigil" aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[g]+'"/></svg>'}
+function detail(x){
+ const d=C[x.k];let desc=d.t==='enemy'?'HP '+(d.hp+2*x.boost)+' ／ 攻撃 '+d.atk.map(v=>v+x.boost).join('〜')+' ／ '+((d.loot+(x.extraLoot||0))*(s.bounty>0?2:1))+'G':x.k==='road'&&STAGES[s.stage].swampRoads?'沼地でHPを2失う。':d.d;
+ if(x.fixed)desc='鑑定結果　'+appraisalText(x)+(x.k==='lostItem'?' を獲得':'');
+ return desc
+}
+function handCard(x){
+ const d=C[x.k],g=face(s,x),blocked=block(s,x),target=itemTarget!==null,t=target?s.items[itemTarget]:'';
+ const valid=t==='glass'?canGlass(s,x):g!=='fog'&&(
+  t==='smoke'&&kind(x)==='enemy'&&!blocked||t==='pick'&&blocked&&!d.keyCard||
+  t==='letter'&&x.own&&['trader','merchant'].includes(x.k)||
+  t==='shovel'&&stageEvent(x)&&!d.keyCard&&(kind(x)==='event'||x.inspected));
+ const off=target?!valid:blocked;
+ let cls=blocked?'block':g||d.t;
+ const head='<button class="card '+cls+(g?' unseen':'')+'" '+(off?'disabled':'')+' onclick="choose('+x.id+')">';
+ if(g)return head+'<span class="badge">'+(blocked?'通行不可':'ステージ')+'</span>'+icon(blocked?'stop':g)+'<strong>'+categoryNames[g]+'</strong><span class="desc">'+(blocked?'選択できません':g==='fog'?'霧に包まれている':'未鑑定')+'</span></button>';
+ let badge=(blocked?'通行不可 ・ ':'')+(d.keyCard?'キーカード':x.own?'所有 ・ '+type[d.t]:x.inspected?'鑑定済み':type[d.t]);
+ return head+'<span class="badge '+(d.keyCard?'key-card':x.inspected?'good':'')+'">'+esc(badge)+'</span><strong>'+esc(d.n)+'</strong><span class="desc">'+esc(detail(x))+'</span></button>'
+}
+function btn(label,action,disabled=false,cls=''){return `<button class="${cls}" ${disabled?'disabled':''} onclick="${action}">${esc(label)}</button>`}function render(){if(!s)return;let cfg=STAGES[s.stage],a=attack(s);let html=`<section class="panel"><h2>STAGE ${cfg.number}　${cfg.n}（${s.stage+1}/${STAGES.length}）</h2><div class="row"><strong class="${s.goal?'good':'gold'}">${C[cfg.goal].n}：${s.goal?'取得済み・出口解禁':'未取得'}</strong><span class="muted">探索 ${s.turn}回${cfg.number===3?' ｜ 金庫の鍵：'+(s.vaultKey?'取得済み':'未所持'):''}${cfg.choiceMinus?' ｜ 基本2択':''}${cfg.hiddenChoices?' ｜ 選択肢1枚不明':''}${cfg.escapeNarrow?' ｜ 宝取得後：探索HP-1・残り11～25枚で1枚伏せ・10枚以下で2択':''}${cfg.hard?' ｜ 3回に1回は2択':cfg.swampRoads?' ｜ 道でHP-2':cfg.stepDamage?' ｜ 1歩でHP-1':''}</span></div><div class="status"><div class="stat">HP<strong>${s.hp} / ${s.max}</strong><div class="bar"><span style="width:${100*s.hp/s.max}%"></span></div></div><div class="stat">所持金<strong class="${s.gold<0?'danger':'gold'}">${s.gold}G</strong></div><div class="stat">攻撃力<strong>${a.join('–')}</strong><small>${s.weapon?C[s.weapon.k].n+'（残り'+s.weaponUses+'戦）':'初期武器（制限なし）'}</small></div><div class="stat">戦闘時障壁<strong>${wall(s)}</strong><small>${s.armor?C[s.armor.k].n+'（残り'+s.armorUses+'戦）':'防具なし'}${firstStrike(s)?'・先手':''}</small></div><div class="stat">所有デッキ<strong>${s.deck.length}枚</strong><small>討伐 ${s.stats.fights} / 宝 ${s.stats.treasures}</small></div></div></section>`;
+if(s.bounty>0)html+='<div class="watch">討伐報酬2倍：残り '+s.bounty+' 回</div>';
+if(s.branchTurns>0)html+='<div class="watch">分岐路：今後の探索で選択肢+1（残り '+s.branchTurns+' 回）</div>';
+if(s.watches.length)html+='<div class="watch">鑑定待ち '+s.watches.map(k=>'<span class="tag">'+C[k].n+'</span>').join('')+'</div>';
+if(s.lastPick&&!s.lastPick.own&&!C[s.lastPick.k].keyCard)html+='<div class="last" role="status">直前の探索　<b>'+esc(C[s.lastPick.k].n)+'</b>　'+esc(s.lastInfo||detail(s.lastPick))+'</div>';
+html+=`<div class="layout"><div><section class="panel"><h2>${s.result?'結果':s.pending?'選択':s.shop?C[s.shop.k].n:'探索カード'}</h2>`;
+if(s.result){html+=`<h2 class="${s.result==='clear'?'good':'danger'}">${s.result==='clear'?'冒険成功':s.result==='dead'?'ゲームオーバー':'探索停止'}</h2><p>到達 STAGE ${cfg.number} ｜ 残金 ${s.gold}G ｜ 購入 ${s.stats.bought}件 ｜ 宝箱 ${s.stats.treasures}個 ｜ 出口見送り ${s.stats.exitsSkipped}回</p>${btn('新しい冒険','restart(true)',false,'primary')}`}
+else if(s.pending){const p=s.pending;if(p.kind==='whistle')html+=`<p>捨て札から所有カードを選択</p><div class="grid">${s.discard.filter(a=>p.ids.includes(a.id)).map(a=>btn(C[a.k].n,`answer(${a.id})`)).join('')}</div>`;else if(p.kind==='introShop')html+=`<p>専門店を選択</p>${p.options.map(k=>btn(C[k].n,`answer('${k}')`)).join(' ')}`;else if(p.kind==='eventDeal'){let d=TC2.EVENT_DEALS[p.k];html+=`<p>${esc(C[p.k].d)}</p>${btn(({harvest:'無料：薬草1枚',warehouse:'無料：消耗装備1枚',doctor:'無料：HP16回復・負傷1枚',strangeHerb:'無料：最大HP＋2・負傷2枚'})[p.k],"answer('free')")}${btn(d.fee+'G：'+d.label,"answer('pay')",s.gold<d.fee)}`}else if(p.kind==='reward')html+=`<p>報酬を選択</p>${p.options.map(k=>btn(k==='heal'?'HP12回復':k.startsWith('@')?I[k.slice(1)].n+'：'+I[k.slice(1)].d:C[k].n+'：'+C[k].d,`answer('${k}')`)).join(' ')}`;else if(p.kind==='order'||p.kind==='newTarget'){let list=p.kind==='order'?s.draw:targets(s,p.mode);html+=`<p>${p.kind==='order'?'次に引く順に選択':'対象カードを選択'}</p><div class="grid">${list.filter(a=>p.ids.includes(a.id)).map(a=>btn(p.kind==='order'||p.mode==='oldMap'?C[a.inspected||a.revealed?a.k:C[a.k].disguise||a.k].n:publicName(a),`answer(${a.id})`)).join('')}</div>`}else if(p.kind==='rock')html+=`<p>岩崩れの対処を選択</p>${btn('6Gを支払う',"answer('pay')")}${btn('侵入禁止を追加',"answer('ban')")}`;else if(p.kind==='rewardItem')html+=`<p>${esc(I[p.k].n)}：入れ替えるアイテムを選択</p>${s.items.map((k,i)=>btn(I[k].n,`answer(${i})`)).join(' ')} ${btn('受け取らない',"answer('cancel')")}`;else if(p.kind==='replace')html+=`<p>捨てるアイテムを選択</p>${s.items.map((k,i)=>btn(I[k].n,`answer(${i})`)).join(' ')} ${btn('購入しない',"answer('cancel')")}`;else html+=`<p>${p.kind==='altar'?'消すカードを選択（最大HP＋2、HP6回復）':p.kind==='cleanse'?'取り除く汚染カードを選択':'対象カードを選択'}</p><div class="grid">${s.deck.filter(x=>p.ids?p.ids.includes(x.id):p.kind==='!delete'?!C[x.k].keyCard:p.kind!=='pave'||['road','bad'].includes(x.k)).map(x=>btn(C[x.k].n,`answer(${x.id})`)).join('')}</div>`}
+else if(s.shop){html+=`<p class="muted">商品は購入後すぐ山札に加わります。アイテムは手持ちへ。購入しなくても退店できます。</p><div class="grid">${s.shop.stock.map(k=>{if(k===null)return `<button class="card" disabled aria-label="空欄"></button>`;let d=goods(k),cost=price(s,k);return `<button class="card" ${s.gold<cost?'disabled':''} onclick="purchase('${k}')"><span class="badge">商品</span><strong>${esc(d.n)}</strong><span class="gold">${cost}G</span><span class="desc">${esc(k==='road'&&cfg.swampRoads?'今の沼地ではHP-2。他ステージでは安全。':d.d)}</span></button>`}).join('')}</div><div class="row" style="margin-top:10px">${btn(`リロール ${s.shop.reroll}G`,'roll()',s.gold<s.shop.reroll)}${btn('退店','leave()',false,'primary')}</div>`}
+else{html+='<div id="notice">'+(itemTarget!==null?esc(I[s.items[itemTarget]].d):'1枚を選択。未鑑定の内容は選んだときに判明します。')+'</div><div class="hand">'+s.shown.map(handCard).join('')+'</div>'}
+html+='</section><section class="panel"><h2>手持ちアイテム <small>（2枠）</small></h2><div class="row">'+(s.items.map((k,i)=>`<button ${s.result||s.shop||s.pending?'disabled':''} onclick="item(${i})" title="${esc(I[k].d)}">${esc(I[k].n)}</button>`).join('')||'<span class="muted">なし</span>')+(itemTarget!==null?btn('対象選択を解除','cancelItem()'):'')+'</div></section></div>';
+html+=`<div><section class="panel"><h2>カード内訳</h2><details open><summary>山札 ${s.draw.length}枚</summary><div class="pile">${count(s.draw)}</div></details><details><summary>捨て札 ${s.discard.length}枚</summary><div class="pile">${count(s.discard)}</div></details><details><summary>使用済み ${s.used.length}枚</summary><div class="pile">${count(s.used,true)}</div></details><details><summary>消耗 ${s.consumed.length}枚</summary><div class="pile">${count(s.consumed,true)}</div></details><details><summary>所有デッキ ${s.deck.length}枚</summary><div class="pile">${count(s.deck)}</div></details></section><section class="panel"><h2>冒険ログ</h2><div class="log">${s.log.slice(0,40).map(m=>`<div>${esc(m)}</div>`).join('')}</div></section></div></div><details class="panel manual"><summary>探索と鑑定のルール</summary>
+<p>鍵のかけらを入手し、出口へ。宝箱やイベントを探して出口を見送ることもできます。最後の宝を取ると残った敵が強化され、捨て札が山札に戻り、出口が最後尾へ移ります。</p>
+<p>所有カードとキーカードは常に公開。ステージ側は敵・宝・イベント・商店に分かれ、宝の中には罠やミミックも潜んでいます。霧の中ではジャンルも隠れます。</p>
+<p>鑑定眼鏡は今並んでいる1枚を鑑定。偵察・危険察知・宝の鑑定・情報収集は対象が次に並ぶまで待機し、該当する未鑑定カードをまとめて鑑定します。鑑定結果と待機はこのステージ限り。案内板は偵察と同じ効果です。</p>
+<p>見送ったカードは原則捨て札へ。山札がなくなると捨て札を混ぜ直します。使用済みは通常このステージでは戻りません。消耗すると所有デッキから外れます。舗装・応急修理・砥石・活力の食事は使用料が必要です。所持金不足の場合は進行不可です。</p>
+<p>戦闘は同時攻撃で相打ちは死亡。軽装備は先手で、倒すと反撃なし。障壁は戦闘ごとに復元。装備の耐久は1戦ごとに減ります。</p></details>`;$('app').innerHTML=html}
+function choose(id){if(itemTarget!==null){useItem(s,itemTarget,id);itemTarget=null}else select(s,id);render()}function item(i){if(['smoke','pick','glass','letter','shovel'].includes(s.items[i]))itemTarget=i;else useItem(s,i);render()}function cancelItem(){itemTarget=null;render()}function purchase(k){buy(s,k);render()}function answer(v){resolve(s,v);render()}function roll(){reroll(s);render()}function leave(){closeShop(s);render()}$('reset').onclick=()=>{if(!s||s.result||confirm('現在の冒険を終了して、新しく始めますか？'))restart()};restart();
+</script></body></html>
