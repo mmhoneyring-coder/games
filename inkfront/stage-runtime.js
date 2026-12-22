@@ -1290,6 +1290,7 @@
         }
       }
       if (!removedKeys.length && !densityChangedCells.length) return;
+      window.InkfrontCombatFX?.ink(point);
       engine.render();
       engine.refreshConnectivity(false);
       const update = engine.setNetworkUpdate({
@@ -1349,8 +1350,10 @@
       if (friendly.hp <= 0 && denseBefore && !friendly.lastStandUsed) {
         friendly.hp = 1;
         friendly.lastStandUsed = true;
+        window.InkfrontCombatFX?.support(friendly, 'black');
       }
  
+      window.InkfrontCombatFX?.contact(friendly, enemy, contactPoint);
       friendly.element?.setAttribute('data-friendly-hp', String(Math.max(0, friendly.hp)));
       updateEnemyHp(enemy);
       bump(friendly.element);
@@ -1359,8 +1362,8 @@
       recoilFriendly(friendly);
       recoilEnemy(enemy, friendly);
  
-      if (friendly.hp <= 0) removeFriendly(friendly);
-      if (enemy.hp <= 0) removeEnemy(enemy);
+      if (friendly.hp <= 0) { window.InkfrontCombatFX?.death(friendly); removeFriendly(friendly); }
+      if (enemy.hp <= 0) { window.InkfrontCombatFX?.death(enemy); removeEnemy(enemy); }
     }
  
     function processContacts() {
@@ -1386,6 +1389,7 @@
           if (points.length) {
             const point = points[reinforcementIndex % points.length];
             spawnWildlife({ ...point, id: `wild-reinforcement-${++reinforcementIndex}` });
+            window.InkfrontCombatFX?.reinforcement(point);
             nextReinforcementMs += STAGE.enemyReinforcementIntervalMs;
           }
         }

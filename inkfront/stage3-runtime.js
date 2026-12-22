@@ -487,6 +487,7 @@
         }
       }
       if (!removedKeys.length && !densityChangedCells.length) return;
+      window.InkfrontCombatFX?.ink(point);
       engine.render();
       engine.refreshConnectivity(false);
       const update = engine.setNetworkUpdate({
@@ -552,20 +553,23 @@
         if (support === 'red' && (friendly.redStandUsed ?? 0) < 2) {
           friendly.hp = 1;
           friendly.redStandUsed = (friendly.redStandUsed ?? 0) + 1;
+          window.InkfrontCombatFX?.support(friendly, 'red');
         } else if (support === 'black' && !friendly.lastStandUsed) {
           friendly.hp = 1;
           friendly.lastStandUsed = true;
+          window.InkfrontCombatFX?.support(friendly, 'black');
         }
       }
  
+      window.InkfrontCombatFX?.contact(friendly, enemy, contactPoint);
       friendly.element?.setAttribute('data-friendly-hp', String(Math.max(0, friendly.hp)));
       updateEnemyHp(enemy);
       damageInkAt(contactPoint);
       recoilFriendly(friendly);
       recoilEnemy(enemy, friendly);
  
-      if (friendly.hp <= 0) removeFriendly(friendly);
-      if (enemy.hp <= 0) removeEnemy(enemy);
+      if (friendly.hp <= 0) { window.InkfrontCombatFX?.death(friendly); removeFriendly(friendly); }
+      if (enemy.hp <= 0) { window.InkfrontCombatFX?.death(enemy); removeEnemy(enemy); }
     }
  
     function processContacts() {
@@ -589,6 +593,7 @@
       const fallback = { x: STAGE.enemyBase.x, y: STAGE.enemyBase.y + 150, role: 'outer' };
       const spec = outer.length ? outer[reinforceToggle++ % outer.length] : fallback;
       spawnEnemy({ ...spec, id: `reinforcement-${reinforceToggle}-${Math.round(activeElapsedMs)}` });
+      window.InkfrontCombatFX?.reinforcement(spec);
       nextReinforcementMs += Number(STAGE.enemyReinforcementIntervalMs) || 45000;
     }
  
