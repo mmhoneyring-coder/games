@@ -3234,9 +3234,9 @@ header .pill{background:#405578;color:#fff;border-color:#7488a6}header .money{co
 <section id="result" class="screen"><div class="resultbox" id="resultContent"></div></section>
 </main></div></div>
 <div id="candidateOverlay" class="overlay"><div class="modal"><div class="modal-head" style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h2 style="margin:0">このターンの候補</h2><button class="secondary" id="closeCandidates">閉じる</button></div><div id="candidateContent"></div></div></div>
-<div id="turnOverlay" class="overlay"><div id="turnModal" class="modal turn-modal"><div id="turnKicker" class="turn-kicker"></div><h2 id="turnTitle" class="turn-title"></h2><div id="turnBody" class="turn-body"></div><div class="tap-hint" id="turnNext">TAPで次へ</div></div></div>
+<div id="turnOverlay" class="overlay"><div id="turnModal" class="modal turn-modal"><div id="turnKicker" class="turn-kicker"></div><h2 id="turnTitle" class="turn-title"></h2><div id="turnBody" class="turn-body"></div><div class="tap-hint" id="turnNext"></div></div></div>
 <dialog id="openingHelp" style="max-width:min(340px,90vw);border:2px solid #8c714e;border-radius:8px;background:#f8efd9;color:#49362d;padding:20px"><h2>遊び方</h2><p>友達候補から仲間を選び、クエストに同行してもらいましょう。所持金と友好値を確認しながら、卒業を目指します。</p><p>準備画面の進行状況は自動保存されます。</p><button id="closeOpeningHelp" class="secondary">閉じる</button></dialog><div id="prologueOverlay" class="overlay flow-overlay"><div class="modal flow-modal prologue-modal"><div id="proScene"></div><div id="proText" class="prologue-text"></div><div class="pro-controls"><button class="secondary" id="proSkip">スキップ</button><button id="proNext">次へ</button></div></div></div>
-<div id="diceOverlay" class="overlay flow-overlay"><div class="modal flow-modal dice-modal"><div class="dice-area"><h2 id="diceTitle"></h2><div id="diceInfo"></div><div id="diceGrid" class="dice-grid"></div><div id="rollDice" class="tap-hint">TAPでダイスを振る</div><div id="questResult"></div></div></div></div>
+<div id="diceOverlay" class="overlay flow-overlay"><div class="modal flow-modal dice-modal"><div class="dice-area"><h2 id="diceTitle"></h2><div id="diceInfo"></div><div id="diceGrid" class="dice-grid"></div><div id="rollDice" class="tap-hint">ダイスを振る</div><div id="questResult"></div></div></div></div>
 <div id="questSettlementOverlay" class="overlay flow-overlay"><div class="modal flow-modal quest-settlement-modal"><div id="questSettlementContent"></div></div></div>
 
 
@@ -5403,7 +5403,7 @@ header .pill{background:#405578;color:#fff;border-color:#7488a6}header .money{co
     let d = friendshipBreakdown(p);
     if (p.friendship >= 0 && p.friendship < 100 && d.zero) {
       p.friendship = 100;
-      log(`${p.name}とは、お金じゃない友達になった。`)
+      log(`${p.name}との友好が100になった。`)
     }
   }
   function applyBrightMilestones(p) {
@@ -6314,7 +6314,7 @@ header .pill{background:#405578;color:#fff;border-color:#7488a6}header .money{co
       body.innerHTML=lines.map((x,i)=>/^(噂|レア噂|さらに)/.test(x)?`<div class="school-event-row ">${rumorIcon}<div class="school-dialogue">${x}</div></div>`:`<div class="school-effects"><div class="school-effect ${/[-−]\d/.test(x)?'negative':/\+\d/.test(x)?'positive':''}">${x}</div></div>`).join('');
     } else
     body.innerHTML =(step.lines ||[]).map(x => `<div class="${x.startsWith('友好 ')?'turn-impact':x.includes('「')?'turn-character-line':''}">${x}</div>`).join('');
-    document.getElementById('turnNext').textContent = TURN_FLOW_INDEX === TURN_FLOW.length - 1 ? 'TAPで準備へ': 'TAPで次へ';
+    document.getElementById('turnNext').style.display = 'none';
     setOverlay('turnOverlay', true)
   }
   function nextTurnStage() {
@@ -6594,9 +6594,7 @@ header .pill{background:#405578;color:#fff;border-color:#7488a6}header .money{co
     renderMain()
   }
   function rewardPerson(p, detail='', index=0) {return `<div class="reward-person" style="--join-index:${Math.min(index,5)}">${avatar(p)}<div><strong>${p.name}</strong><div class="meta">${detail||p.attr}</div></div></div>`}
-  function joinReward(planned, fees) {
-    const el=document.createElement('div');el.id='joinRewardOverlay';el.className='overlay';el.innerHTML=`<div class="modal" style="width:min(420px,100%)"><div class="modal-head"><h2 style="margin:0;font-size:18px">友達加入</h2></div><div class="reward-change"><strong>${planned.length}人が友達になった！</strong></div><div class="reward-join-list">${planned.map((p,i)=>rewardPerson(p,`友好 ${p.friendship}　<span class="reward-fee">加入費 ${fees[i]}円</span>`,i)).join('')}</div><button class="primary reward-next">クエストへ</button></div>`;document.body.append(el);setOverlay(el.id,true);el.querySelector('button').onclick=()=>{setOverlay(el.id,false);el.remove();startDice()};
-  }
+
   let growthFeedback=null;
   // ===== Growth and gifts =====
   function openGrowth(p) {
@@ -6752,7 +6750,7 @@ header .pill{background:#405578;color:#fff;border-color:#7488a6}header .money{co
       queueFriendshipMilestone(p, beforeJoin, 'join');
       if (first)
       firstEver.push(p);
-      log(`${p.name}が友達になった。`)
+
     }
     finalizePlanningFaceEffects(faceBefore, faceAfter);
     for (const p of planned)
@@ -6819,7 +6817,7 @@ header .pill{background:#405578;color:#fff;border-color:#7488a6}header .money{co
     }
     if (G.introPrep)
     G.introPrep = false;
-    if(planned.length) joinReward(planned,joinFees);else startDice()
+    startDice()
   }
   // ===== Dice UI, actual resolution, settlement and ending =====
   function diceEffectChip(tag) {
@@ -6876,16 +6874,16 @@ header .pill{background:#405578;color:#fff;border-color:#7488a6}header .money{co
     return out
   }
   function diceStageInfo(q, party, qi = null, resolved = null, after = false) {
-    let focus = qi === null ? q.skills.map((s, i) => `${SK[s]} ${q.needs[i]}成功`).join('・'): `${SK[q.skills[qi]]} ${q.needs[qi]}成功`,
+    let focus = qi === null ? q.skills.map((s, i) => `${SK[s]}：必要${q.needs[i]}`).join('・'): `${SK[q.skills[qi]]}：必要${q.needs[qi]}`,
     context = `${qi===null?'':`${qi+1}/${q.skills.length} `}同行：${party.map(p=>p.name).join('、')||'なし'}`,
-    tags = diceEffectTags(q, party, resolved, qi, after);
-    return `<div class="dice-focus">${focus}</div><div class="dice-context">${context}</div>${tags.length?`<div class="dice-effects">${tags.map(diceEffectChip).join('')}</div>`:''}`
+    tags = diceEffectTags(q, party, resolved, qi, after).filter(t => !['harikiri','support'].includes(t.id) && (!after || t.state === 'active'));
+    return `<div class="dice-focus">${focus}</div>${tags.length?`<div class="dice-effects">${tags.map(diceEffectChip).join('')}</div>`:''}`
   }
   function dieHtml(x, pending = false) {
     let tags = [...(x.effectTags ||[]), x.retry ? '再挑戦': '', x.combo ? '連携': '', x.extra ? '追加': ''].filter(Boolean),
     seen = [];
     tags = tags.filter(t => ! seen.includes(t) &&(seen.push(t), true));
-    return `<div class="die dice-reveal ${pending?'dice-pending ':''}${x.ok?'ok':'ng'} ${tags.length?'has-effect':''}">${x.p?avatar(x.p):'<div class="avatar" style="display:grid;place-items:center;background:#e8edf3!important;color:#293d60;font-weight:800">主</div>'}<div class="n">${x.d}</div><div class="die-name">${x.name}</div><div class="die-skill">技能 ${x.skill}</div><div class="die-outcome ${x.ok?'ok':'ng'}">${x.ok?'ダイス成功':'ダイス失敗'}</div>${tags.length?`<div class="die-tags">${tags.map(t=>`<span class="die-tag">${t}</span>`).join('')}</div>`:''}</div>`
+    return `<div class="die dice-reveal ${pending?'dice-pending ':''}${x.ok?'ok':'ng'} ${tags.length?'has-effect':''}">${x.p?avatar(x.p):'<div class="avatar" style="display:grid;place-items:center;background:#e8edf3!important;color:#293d60;font-weight:800">主</div>'}<div class="n">${x.d}</div><div class="die-name">${x.name}</div><div class="die-skill">技能 ${x.skill}</div><div class="die-outcome ${x.ok?'ok':'ng'}">${x.ok?'成功':'失敗'}</div>${tags.length?`<div class="die-tags">${tags.map(t=>`<span class="die-tag">${t}</span>`).join('')}</div>`:''}</div>`
   }
   function uiCoin() {
     try {
@@ -6923,7 +6921,7 @@ header .pill{background:#405578;color:#fff;border-color:#7488a6}header .money{co
     document.getElementById('diceGrid').innerHTML = '';
     document.getElementById('questResult').innerHTML = '';
     let btn = document.getElementById('rollDice');
-    btn.textContent = sequential ? `TAPで${SK[q.skills[firstQi]]}のダイスを振る`: 'TAPでダイスを振る';
+    btn.textContent = 'ダイスを振る';
     btn.style.display = 'inline-block';
     DICE_TAP_ACTION = roll;
     topStats();
@@ -7166,7 +7164,7 @@ header .pill{background:#405578;color:#fff;border-color:#7488a6}header .money{co
     stateClass = changed ? 'effect': finalPass ? 'base': 'fail',
     countText = indices.map(i => `${SK[q.skills[i]]} ${base[i]}→${resolved.counts[i]} / 必要${q.needs[i]}`).join(' '),
     effectHtml = `<div class="judge-impact-effects">${judgeEffects.map(e=>{let n=e.person?.name??e.personName??'';return `<div class="judge-impact-effect"><strong>${n?`${n}・`:''}${e.sourceName}</strong>：${e.detail}</div>`}).join('')}</div>`;
-    return `<div class="judge-impact"><div class="judge-impact-head"><span class="judge-impact-title">実際に発揮した判定効果</span><span class="judge-impact-state ${stateClass}">${state}</span></div><div class="judge-impact-counts">${countText}</div>${effectHtml}</div>`
+    return `<div class="judge-impact"><div class="judge-impact-counts">${countText}</div>${effectHtml}</div>`
   }
   const diceUiWait = ms => new Promise(r => setTimeout(r, ms));
   function diceRevealTiming(maxGroup) {
@@ -7209,7 +7207,7 @@ header .pill{background:#405578;color:#fff;border-color:#7488a6}header .money{co
     if (plan.resultDelay)
     await diceUiWait(plan.resultDelay);
     document.getElementById('diceInfo').innerHTML = diceStageInfo(q, resolved.party, qi, resolved, true);
-    document.getElementById('questResult').innerHTML = `${impact}<div class="dice-part-result ${pass?'pass':'fail'}"><strong class="judge-state">${pass?'成功':'失敗'}</strong><span class="judge-count">${resolved.counts[qi]} / ${q.needs[qi]} 成功</span></div>`;
+    document.getElementById('questResult').innerHTML = `${impact}<div class="dice-part-result ${pass?'pass':'fail'}"><strong class="judge-state">${pass?'成功':'失敗'}</strong><span class="judge-count">${resolved.counts[qi]} / ${q.needs[qi]}</span></div>`;
     return plan
   }
   async function roll() {
@@ -7231,11 +7229,11 @@ header .pill{background:#405578;color:#fff;border-color:#7488a6}header .money{co
     if (stage.current < stage.order.length - 1) {
       stage.current ++;
       let nextQi = stage.order[stage.current];
-      btn.textContent = `TAPで次のダイスを振る（${SK[q.skills[nextQi]]}）`;
+      btn.textContent = `${SK[q.skills[nextQi]]}の判定`;
       DICE_TAP_ACTION = roll;
       btn.style.display = 'inline-block'
     } else {
-      btn.textContent = 'TAPでクエスト結果を見る';
+      btn.style.display = 'none';
       DICE_TAP_ACTION = () => {
         DICE_TAP_ACTION = null;
         btn.style.display = 'none';
@@ -7396,17 +7394,16 @@ header .pill{background:#405578;color:#fff;border-color:#7488a6}header .money{co
     document.getElementById('diceInfo').innerHTML = '';
     document.getElementById('diceTitle').textContent = 'クエスト結果';
     const emblem = ok ? `<svg class="quest-emblem" viewBox="0 0 100 100" aria-hidden="true"><g stroke="#e5c477" stroke-width="3" fill="none"><path d="M33 18H67V40Q67 58 50 61Q33 58 33 40Z" fill="#c6a05b"/><path d="M33 23H19V34Q19 46 34 47M67 23H81V34Q81 46 66 47M50 61V75M32 78H68"/><path d="M25 76Q5 58 13 32M75 76Q95 58 87 32"/></g><path fill="#fff1c5" d="M50 27l4 9 10 1-8 7 2 10-8-5-8 5 2-10-8-7 10-1z"/></svg>` : `<svg class="quest-emblem" viewBox="0 0 100 100" aria-hidden="true"><path d="M22 22L50 12 78 22V48Q78 70 50 88Q22 70 22 48Z" fill="#687485" stroke="#b5becb" stroke-width="2"/><path d="M54 14L42 38 58 48 43 67 50 87" fill="none" stroke="#343b4b" stroke-width="5"/></svg>`;
-    const outcomeHtml = label => `<section class="quest-outcome ${ok?'success':'failure'} ${q.kind==='midterm'||q.kind==='graduation'?'exam':''}"><div class="result-kicker">${ok?'QUEST COMPLETE':'QUEST FAILED'}</div>${emblem}<div class="ending">${label}</div><div class="quest-name">${questDisplayName(q)}</div><div class="result-counts">${countHtml}</div>${party.length?`<div class="quest-party">${party.map(avatar).join('')}</div>`:''}</section>`;
+    const outcomeHtml = label => `<section class="quest-outcome ${ok?'success':'failure'} ${q.kind==='midterm'||q.kind==='graduation'?'exam':''}">${emblem}<div class="ending">${label}</div><div class="quest-name">${questDisplayName(q)}</div><div class="result-counts">${countHtml}</div>${party.length?`<div class="quest-party">${party.map(avatar).join('')}</div>`:''}</section>`;
     if (q.kind === 'graduation') {
       G.graduated = ok;
-      document.getElementById('questResult').innerHTML = `<div class="result-summary">${outcomeHtml(ok?'卒業試験 成功':'卒業試験 失敗')}<div class="quest-next">TAPで結果を見る</div></div>`;
+      document.getElementById('questResult').innerHTML = `<div class="result-summary">${outcomeHtml(ok?'卒業試験 成功':'卒業試験 失敗')}</div>`;
       DICE_TAP_ACTION =() => closeDiceTo(finish);
       return
     }
-    let nextHint = q.kind === 'tutorial' ? '次へ': 'TAPで次のターンへ',
-    effectChips = resultEffectChipsHtml(questEffects),
-    settlementHtml = `<div class="result-summary settlement-only"><section class="quest-settlement"><div class="quest-settlement-title">今回の獲得・変化</div>${effectChips}<div class="result-block"><h3>${ok?'獲得':'最低保証'}</h3><div class="result-money">￥${earn}</div><div class="result-items">${giftHtml}</div></div><div class="result-block"><h3>友好変化</h3><div class="result-friendship">${friendHtml}</div></div>${growthHtml}</section><details class="result-effects"><summary>効果の内訳を見る</summary><div class="result-effects-body">${renderEffectRows(questEffects.map(e=>({personName:e.person?.name??e.personName??null,...e})))}</div></details><div class="quest-next">${nextHint}</div></div>`;
-    document.getElementById('questResult').innerHTML = `<div class="result-summary">${outcomeHtml(q.kind==='midterm'?(ok?'中間試験 成功':'中間試験 失敗'):(ok?'クエスト成功':'クエスト失敗'))}<div class="quest-next">TAPで報酬・変化を見る</div></div>`;
+    let effectChips = resultEffectChipsHtml(questEffects),
+    settlementHtml = `<div class="result-summary settlement-only"><section class="quest-settlement">${effectChips}<div class="result-block"><h3>${ok?'獲得':'最低保証'}</h3><div class="result-money">￥${earn}</div><div class="result-items">${giftHtml}</div></div>${friendChanges.length?`<div class="result-block"><h3>友好変化</h3><div class="result-friendship">${friendHtml}</div></div>`:''}${growthHtml}</section>${questEffects.length?`<details class="result-effects"><summary>効果の内訳</summary><div class="result-effects-body">${renderEffectRows(questEffects.map(e=>({personName:e.person?.name??e.personName??null,...e})))}</div></details>`:''}</div>`;
+    document.getElementById('questResult').innerHTML = `<div class="result-summary">${outcomeHtml(q.kind==='midterm'?(ok?'中間試験 成功':'中間試験 失敗'):(ok?'クエスト成功':'クエスト失敗'))}</div>`;
     DICE_TAP_ACTION =() => openQuestSettlement(settlementHtml, beginTurn);
     topStats()
   }
