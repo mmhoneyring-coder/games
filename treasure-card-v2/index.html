@@ -87,6 +87,13 @@ header h1{font-weight:950;letter-spacing:.025em;color:#ffdb78;text-shadow:0 2px 
 .shopview .shopunavailable{font-size:11px;font-weight:700;text-align:right}
 .shopview>.grid .shopproduct .desc,.shopview>.grid .shopproduct .gearcompare{text-align:left;width:100%}
 .shopview>.grid .shopproduct.block strong,.shopview>.grid .shopproduct.block .desc,.shopview>.grid .shopproduct.block .gearcompare{color:inherit}
+</style><style>/* verified layout repair */
+.shopview>.grid{grid-auto-rows:max-content!important;align-items:stretch;align-content:start;}
+.shopview>.grid>.card{aspect-ratio:auto!important;height:auto!important;max-height:none!important;min-height:0!important;flex-shrink:0;overflow:hidden!important;}
+.shopview>.grid>.shopproduct{display:flex;flex-direction:column;justify-content:flex-start;align-self:stretch;}
+.shopview>.grid>.shopproduct>*{flex:none!important;}
+.status .stat small{font-size:11px!important;line-height:1.25}
+@media(max-width:760px){#app>.layout>div>section:first-child:has(.hand){justify-content:flex-start;overflow:hidden}.hand.mobileCarousel{flex:1 1 0;min-height:0;align-items:center;--cw:min(58vw,248px);padding-top:2px;padding-bottom:2px}.hand.mobileCarousel .card{aspect-ratio:auto!important;height:calc(100% - 8px);max-height:350px;min-height:0!important;justify-content:flex-start;gap:4px;padding:8px;overflow:auto!important}.hand.mobileCarousel .cardart{height:30%;min-height:24px}.hand.mobileCarousel .card .desc{overflow:visible;flex-shrink:0}.hand.mobileCarousel .card strong,.hand.mobileCarousel .card .badge,.hand.mobileCarousel .gearcompare{flex-shrink:0}}
 </style></head><body><main><header><div><h1>トレジャーカード <span class="gold">v2</span></h1><small>未知の遺跡</small></div><button id="reset">新しく始める</button></header><div id="app"></div></main>
 <script id="engine">
 'use strict';
