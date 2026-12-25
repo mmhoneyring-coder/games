@@ -3245,6 +3245,95 @@ header .pill{background:#4b4568;color:#fff;border-color:#827491}header .money{co
 .quest-grid .badge,.quest-card .badge{background:#eee2c8;color:#51452f;border:1px solid #d7c39a;font-weight:700}.quest-grid .candidate-reward,.quest-card .quest-reward{color:#76551e;font-weight:800}
 .quest-chance-meter{background:#ded4c4!important;border-radius:5px;overflow:hidden}.quest-chance-meter i{background:#74618f!important}.quest-chance strong{color:#34304f;font-weight:800}
 #main .panel,.candidate-section{border-radius:9px}.friend-controls button,.quest-grid button,.friend-candidate button,.departure-actions button,.departure-select{border-radius:6px}.friend-controls button.selected,.candidate button.selected{background:#50466f;color:#fff;border-color:#39314f;box-shadow:inset 0 -2px 0 #29233e33}
+/* Compact header and combo reference */
+#head{flex-direction:column;align-items:stretch;gap:6px;padding:8px 12px}
+#head .title{white-space:nowrap;font-size:clamp(12px,3.7vw,18px);letter-spacing:0}
+#topStats{justify-content:flex-start;gap:4px;flex-wrap:wrap}
+#topStats .pill{white-space:nowrap;font-size:12px;padding:4px 7px}
+#topStats .gift-pill{color:#34304f;background:#fffaf0;border-color:#b99a58;font-weight:800}
+#topStats .income-pill{color:#f5e3b4}
+.book-row .combo-effect{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.combo-effect span{background:#eee5d4;border-radius:5px;padding:4px 7px;font-weight:700;font-size:.9em}
+.book-row .combo-note{font-size:.82em;color:#685e50;margin-top:5px}
+
+/* Final UI readability pass */
+.cand-grid.quest-grid>.candidate:only-child,.cand-grid.friend-cand-grid>.candidate:only-child{grid-column:1/-1}
+.candidate.friend-candidate .skill{white-space:nowrap;font-size:12px!important;padding:4px 1px!important}
+.candidate.friend-candidate .person-abilities .info-chip{overflow-wrap:anywhere}
+
+.candidate.friend-candidate .person-abilities .info-chip{font-size:13px!important;line-height:1.3;padding:5px 7px!important;white-space:normal}
+.candidate.friend-candidate .skill{font-size:12px!important}.candidate.friend-candidate .candidate-name-text{font-size:18px!important}
+.candidate.friend-candidate .join-fee{font-size:16px!important}.candidate.friend-candidate .candidate-subline{gap:5px;flex-wrap:wrap}
+.friend .person-abilities .info-chip{font-size:11px!important;min-height:28px!important}.friend .skill{font-size:11px!important}
+.dice-effect-chip,.judge-impact-state,.combo-potential-label{font-size:12px!important;line-height:1.3}
+#rollDice{min-height:48px;display:grid;place-items:center;font-size:15px;cursor:pointer;padding:10px}
+#rollDice[style*="display: none"]{display:none!important}
+.hero-portrait svg{width:100%;height:100%;display:block}
+.growth-choice{font-weight:800;color:#34304f;margin:10px 0 5px}button[data-grow-skill]{min-height:48px;font-size:15px!important}
+#prologueOverlay .prologue-modal{min-height:min(420px,calc(100dvh - 24px));justify-content:flex-start;gap:8px}
+#prologueOverlay .pro-controls{margin-top:auto}#prologueOverlay .prologue-text{min-height:56px}
+#diceOverlay[data-quest-kind="graduation"] .dice-modal{border:2px solid #b99a58;background:#f8efd9}
+#diceOverlay[data-quest-kind="graduation"] .quest-outcome.success{background:linear-gradient(145deg,#34304f,#514365);color:#fff4db;border:2px solid #b99a58}
+#diceOverlay[data-quest-kind="graduation"] .quest-outcome.success .ending,#diceOverlay[data-quest-kind="graduation"] .quest-outcome.success .quest-name{color:#fff4db}
+.graduation-banner{padding:20px 12px;margin:0 0 14px;text-align:center;border:2px solid #b99a58;border-radius:10px;background:#34304f;color:#fff4db;animation:resultRise .45s both}
+.graduation-banner.not-passed{background:#514c51;border-color:#9d9290}.graduation-banner .ending{color:inherit;font-size:clamp(23px,6vw,34px);margin:8px 0 14px}
+.graduation-friends{display:flex;justify-content:center;flex-wrap:wrap;gap:4px}.graduation-friends .avatar{width:42px!important;height:42px!important}
+@media(prefers-reduced-motion:reduce){#prologueOverlay [data-scene="6"] .pro-center,.graduation-banner{animation:none!important}}
+
+.friend,.candidate,.quest-card{border-radius:6px!important;box-shadow:none!important;background-image:none!important}.friend.party,.candidate.selected-card{border-left:3px solid #77708f!important;background-color:#e8e5ef!important}.friend .avatar,.candidate .avatar{box-shadow:none!important;border:0!important;border-radius:4px!important}.person-skills .skill{background:transparent!important;border:0!important;white-space:nowrap!important;padding:3px 0!important}.person-abilities .info-chip{background:transparent!important;border:0!important;box-shadow:none!important;text-decoration:none!important;white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;padding:3px 1px!important;font-size:12px!important;min-width:0!important;line-height:1.3!important}.person-abilities .info-chip.long-ability{font-size:10px!important}.person-abilities .info-chip.extra-long{font-size:9px!important}.person-abilities{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px!important;align-items:center;min-height:28px}.friend-controls button,.join-fee,.badge,.candidate-reward span{white-space:nowrap!important}.friend-controls button{font-size:11px!important}.quest-title,.quest-grid h3{word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}.friend-activity-slot{line-break:strict;overflow-wrap:anywhere}.friend,.friend-candidate{align-self:stretch}.friend-name-text,.candidate-name-text{word-break:keep-all}.quest-card,.candidate{background-image:none!important}.friend .person-top,.candidate .person-top{min-width:0}.quest-outcome.success{background:#38364d!important;color:#fff4db!important;border:1px solid #b99a58!important}.quest-outcome.success .ending,.quest-outcome.success .quest-name{color:#fff4db!important}
+
+.info-chip[data-info-kind]{background:#f0edf5!important;border:1px solid #a49bb5!important;border-radius:4px!important;color:#39314e!important;box-shadow:none!important;text-decoration:none!important;cursor:pointer;box-sizing:border-box}
+.info-chip:not([data-info-kind]){background:transparent!important;border:0!important;box-shadow:none!important;text-decoration:none!important;cursor:default}
+.person-abilities .info-chip[data-info-kind]{padding:3px 2px!important;min-height:26px!important;display:flex;align-items:center;justify-content:center}
+.info-chip[data-info-kind].tip-active,.info-chip[data-info-kind]:focus-visible{background:#ddd5ed!important;outline:1px solid #615477;outline-offset:1px}
+
+/* Flat academy preview */
+#head{background:#34304f!important;box-shadow:none!important;border-bottom:2px solid #b99a58!important}
+#topStats{gap:3px 10px!important;align-items:center}
+#topStats .pill{background:none!important;border:0!important;border-radius:0!important;padding:2px 0!important;color:#fff4db!important;box-shadow:none!important}
+#topStats .money{font-size:17px!important;color:#ffe2a0!important}#topStats .gift-pill{color:#fff4db!important}
+#main .panel,.candidate-section{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+#main .panel h2,.candidate-section h2,.candidate-section h3.section-title{background:none!important;color:#34304f!important;border:0!important;border-bottom:1px solid #b9aa91!important;border-radius:0!important;padding:5px 0!important;box-shadow:none!important}
+#main .departure-panel{background:#f7efdf!important;border-bottom:1px solid #b9aa91!important}
+#main .friend,.friend-candidate{border-top:1px solid #c7b697!important;background-color:#fffaf0!important}
+#main .friend.party,.friend-candidate.selected-card{background-color:#e8e5ef!important}
+.friend-portrait .avatar,.candidate-portrait .avatar{outline:0!important}
+.friend .person-skills,.friend-candidate .person-skills{border-bottom:0!important}
+button.primary,.candidate button:not(.info-chip),#commitTurn,#rollDice{background-image:none!important;box-shadow:none!important}
+button.primary,#commitTurn,#rollDice{background-color:#50466f!important;color:#fffaf0!important;border:1px solid #50466f!important}
+button.secondary,.friend-controls button{background-image:none!important;box-shadow:none!important;border-radius:4px!important}
+.friend-controls button:not(.selected){background:#f8f1e5!important;border:1px solid #c7b697!important;color:#40364f!important}
+.friend-controls button.selected,.candidate button.selected{background:#50466f!important;color:#fff!important}
+.quest-grid .candidate,.departure-panel .quest-card{border-top:1px solid #c5aa70!important;box-shadow:none!important}
+.quest-grid .candidate h3,.quest-title{font-size:19px!important;line-height:1.3!important}
+.quest-grid .candidate-reward,.quest-card .quest-reward{font-size:16px!important;color:#80591d!important}
+.candidate-section>h3,.modal-head h2{background:none!important;color:#34304f!important;border:0!important;box-shadow:none!important}
+.candidate button:not(.info-chip):not(.selected){background:#50466f!important;color:#fffaf0!important;border-color:#50466f!important}
+.modal-head{background:none!important;color:#34304f!important;border-bottom:1px solid #b9aa91!important;box-shadow:none!important}
+.info-chip[data-info-kind]{background:#f0edf5!important;border:1px solid #a49bb5!important;border-radius:4px!important}
+
+/* Ability chip breathing room */
+.person-abilities .info-chip[data-info-kind]{font-size:11px!important;padding:4px 5px!important;min-height:28px!important;line-height:1.3!important}
+.person-abilities .info-chip[data-info-kind].long-ability{font-size:9.5px!important}
+.person-abilities .info-chip[data-info-kind].extra-long{font-size:9px!important}
+
+.friend-candidate .person-abilities .info-chip[data-info-label="盛り上げ役"]{font-size:9.5px!important;padding-inline:6px!important}
+
+/* Academy UI: secondary screens */
+.modal,.flow-modal,.turn-modal{border-radius:6px!important;box-shadow:0 4px 16px #34304f26!important}
+.turn-body,.memory-card,.memory-person,.book-row,.result-block,.dice-focus,.dice-context{box-shadow:none!important;border-radius:4px!important}
+.turn-body,.dice-context{border:0!important;background:transparent!important}
+#turnModal.school-event .turn-kicker,#turnModal.school-event .turn-title{background:transparent!important;color:#34304f!important}
+#turnModal.school-event .turn-title{border-bottom:1px solid #b9aa91!important}
+#growthOverlay button,#giftOverlay button,#memoryOverlay button,#questSettlementOverlay button,#turnOverlay button,#result button,#prologueOverlay button{background-image:none!important;box-shadow:none!important;border-radius:4px!important}
+#growthOverlay button.primary,#giftOverlay button.primary,#questSettlementOverlay button.primary,#turnOverlay button.primary,#result button.primary,#prologueOverlay button.primary{background:#50466f!important;color:#fffaf0!important;border-color:#50466f!important}
+#result .panel{box-shadow:none!important;border-radius:4px!important;border:0!important;border-top:1px solid #b9aa91!important;background:transparent!important}
+#result .panel h2{background:transparent!important;color:#34304f!important;border:0!important}
+.quest-outcome,.graduation-banner{border-radius:6px!important;box-shadow:none!important}
+#diceOverlay[data-quest-kind="graduation"] .quest-outcome.success{background:#34304f!important}
+.speech-bubble,.school-dialogue,.quest-title,.candidate h3{line-break:strict;word-break:normal;overflow-wrap:break-word}
+.hero-portrait:empty{display:none!important}
+button:disabled{opacity:.5!important;cursor:default!important}
 </style>
 </head>
 <body><div id="app"><div class="game">
@@ -3890,7 +3979,7 @@ header .pill{background:#4b4568;color:#fff;border-color:#827491}header .money{co
     let d = INFO_DESCRIPTIONS[kind] ?.[label];
     if (! d)
     return `<span class="info-chip">${label}</span>`;
-    let cls = kind === 'qAbility' ? 'qability': kind;
+    let cls = (kind === 'qAbility' ? 'qability': kind) + (['passive','qAbility'].includes(kind) ? (label.length>=8?' long-ability extra-long':label.length>=6?' long-ability':''):'');
     return `<span class="info-chip ${cls}" data-info-kind="${kind}" data-info-label="${label}" tabindex="0" role="button" aria-label="${label}の説明">${label}</span>`
   }
   let INFO_POPOVER_TARGET = null,
@@ -4986,15 +5075,15 @@ header .pill{background:#4b4568;color:#fff;border-color:#827491}header .money{co
   const COMBO_STORAGE_KEY = 'friend_fee_combo_discovery_v1';
   const MEMORY_STORAGE_KEY = 'friend_fee_memories_v1';
   const COMBO_DEFS = [ {
-    id: 'specialtyMix', name: '得意技能混合', cond: '同行者の得意技能が2種類以上', effect: '2種類で要求技能ごと20%、3種類で40%の追加ダイス判定。'
+    id: 'specialtyMix', name: '得意技能混合', cond: '得意技能が2種類以上', chips:['2種類：20%','3種類：40%','追加ダイス'], note:'要求技能ごとに判定', effect: '2種類で要求技能ごと20%、3種類で40%の追加ダイス判定。'
   }, {
-    id: 'sameAttribute', name: '同属性コンボ', cond: '同行編成に同じ属性が2人以上', effect: '属性グループごと・要求技能ごとに判定し、発動時はそのグループの失敗ダイス1個を成功へ変更。2人15%、3人20%、以降+10pt/人。'
+    id: 'sameAttribute', name: '同属性コンボ', cond: '同属性が2人以上', chips:['失敗ダイス1個 → 成功','2人：15%','3人：20%','以降：1人 +10pt'], note:'属性グループ・要求技能ごとに判定。対象は同じ属性のダイス。', effect: '属性グループごと・要求技能ごとに判定し、発動時はそのグループの失敗ダイス1個を成功へ変更。2人15%、3人20%、以降+10pt/人。'
   }, {
-    id: 'justiceCool', name: '正義感×クール', cond: '同行編成に正義感とクールが各1人以上', effect: '次の良い噂の友好上昇+1を1ストック。良い噂まで保持し、複数成立は累積。'
+    id: 'justiceCool', name: '正義感×クール', cond: '各1人以上が同行', chips:['次の良い噂：友好 +1'], note:'良い噂まで保持・累積可', effect: '次の良い噂の友好上昇+1を1ストック。良い噂まで保持し、複数成立は累積。'
   }, {
-    id: 'richEffort', name: '金持ち×努力家', cond: '同行編成に金持ちと努力家が各1人以上', effect: 'クエスト成功時、余剰成功1につき+16金。'
+    id: 'richEffort', name: '金持ち×努力家', cond: '各1人以上が同行', chips:['クエスト成功時','余剰成功1：+￥16'], effect: 'クエスト成功時、余剰成功1につき+16金。'
   }, {
-    id: 'brightQuiet', name: '明るい×物静か', cond: '同行編成に明るいと物静かが各1人以上', effect: 'クエスト成功時、同行者全員の友好+1。'
+    id: 'brightQuiet', name: '明るい×物静か', cond: '各1人以上が同行', chips:['クエスト成功時','同行者全員：友好 +1'], effect: 'クエスト成功時、同行者全員の友好+1。'
   }];
   function loadComboKnowledge() {
     try {
@@ -5171,7 +5260,7 @@ header .pill{background:#4b4568;color:#fff;border-color:#827491}header .money{co
   }
   function renderComboBook() {
     let el = document.getElementById('memoryContent');
-    el.innerHTML = COMBO_DEFS.map(c => COMBO_KNOWLEDGE.has(c.id) ? `<div class="book-row"><strong>${c.name}</strong><div class="meta">条件：${c.cond}</div><div>${c.effect}</div></div>`: `<div class="book-row locked"><strong>？？？</strong><div>未発見のコンボ</div></div>`).join('')
+    el.innerHTML = COMBO_DEFS.map(c => COMBO_KNOWLEDGE.has(c.id) ? `<div class="book-row"><strong>${c.name}</strong><div class="meta">${c.cond}</div><div class="combo-effect">${c.chips.map(x=>`<span>${x}</span>`).join('')}</div>${c.note?`<div class="combo-note">${c.note}</div>`:''}</div>`: `<div class="book-row locked"><strong>？？？</strong><div>未発見のコンボ</div></div>`).join('')
   }
   function showMemoryTab(tab) {
     document.getElementById('tabRuns').classList.toggle('active', tab === 'runs');
@@ -5264,10 +5353,14 @@ header .pill{background:#4b4568;color:#fff;border-color:#827491}header .money{co
     let rows = passiveSummaryRows();
     el.innerHTML = rows.length ? rows.map(r => `<div class="effect-row"><strong>${r.name}：${r.summary}</strong><div class="meta">${r.names}</div></div>`).join(''): '<div class="effect-empty">現在の友達効果はありません。</div>'
   }
+  function regularIncome() {
+    const side=passiveOwners('小遣い稼ぎ').length;
+    return CFG.economy.incomeBase + CFG.economy.incomePerStat * sum3(G.hero.stats) + (side ? CFG.economy.sideFirst + CFG.economy.sideLater * (side-1) : 0);
+  }
   function topStats() {
     if (! G)
     return;
-    document.getElementById('topStats').innerHTML = `<span class="pill">${G.introPrep?'導入':Math.min(G.turn,20)+'/20'}</span><span class="pill money">￥${G.money}</span><span class="pill">戦${G.hero.stats[0]} 知${G.hero.stats[1]} 探${G.hero.stats[2]}</span><span class="pill gift-pill ${G.gifts.length?'has-items':''}" title="${giftInventoryText()}">🎁 ${G.gifts.length}</span>`
+    document.getElementById('topStats').innerHTML = `<span class="pill">${G.introPrep?'導入':Math.min(G.turn,20)+'/20'}</span><span class="pill money">￥${G.money}</span><span class="pill income-pill" title="現在の編成での定期収入">収入 +￥${regularIncome()}</span><span class="pill">戦${G.hero.stats[0]} 知${G.hero.stats[1]} 探${G.hero.stats[2]}</span><span class="pill gift-pill ${G.gifts.length?'has-items':''}" title="${giftInventoryText()}">🎁 ×${G.gifts.length}</span>`
   }
   // ===== Random gameplay builds for fixed characters =====
   function sum3(a) {
@@ -6293,11 +6386,8 @@ header .pill{background:#4b4568;color:#fff;border-color:#827491}header .money{co
         kind: 'conversation', kicker: progress, title: `${c.name}との会話`, personId: c.id, speech: friendTalkLine(c), lines:[`友好 +${gain}`]
       })
     }
-    let income = CFG.economy.incomeBase + CFG.economy.incomePerStat * sum3(G.hero.stats),
-    sidePeople = passiveOwners('小遣い稼ぎ'),
-    side = sidePeople.length,
-    sideBonus = side ? CFG.economy.sideFirst + CFG.economy.sideLater *(side - 1): 0;
-    income += sideBonus;
+    let income = regularIncome(),
+    sidePeople = passiveOwners('小遣い稼ぎ');
     sidePeople.forEach((p, i) => recordEffect( {
       person: p, sourceType: 'passive', sourceName: '小遣い稼ぎ', category: 'money', amount: i === 0 ? CFG.economy.sideFirst: CFG.economy.sideLater, unit: '円', detail: '今ターンの定期収入'
     }));
@@ -6338,6 +6428,8 @@ header .pill{background:#4b4568;color:#fff;border-color:#827491}header .money{co
       const lines=step.lines||[];
       const rumorIcon=`<svg class="rumor-icon" viewBox="0 0 80 80" role="img" aria-label="噂" width="56" height="56"><rect x="1" y="1" width="78" height="78" rx="8" fill="#e8edf3" stroke="#a8b9ce"/><path d="M16 79 V68 Q16 55 40 55 Q64 55 64 68 V79" fill="#64748b" stroke="#293d60" stroke-width="2"/><circle cx="40" cy="33" r="24" fill="#faf8f2" stroke="#293d60" stroke-width="2.5"/><text x="40" y="41" font-size="23" font-weight="bold" text-anchor="middle" fill="#293d60">噂</text></svg>`;
       body.innerHTML=lines.map((x,i)=>/^(噂|レア噂|さらに)/.test(x)?`<div class="school-event-row ">${rumorIcon}<div class="school-dialogue">${x}</div></div>`:`<div class="school-effects"><div class="school-effect ${/[-−]\d/.test(x)?'negative':/\+\d/.test(x)?'positive':''}">${x}</div></div>`).join('');
+    } else if(step.kind==='income') {
+      body.innerHTML=(step.lines||[]).map(x=>`<div>${x.replace(/^(?:定期)?収入\s*/,'')}</div>`).join('');
     } else
     body.innerHTML =(step.lines ||[]).map(x => `<div class="${x.startsWith('友好 ')?'turn-impact':x.includes('「')?'turn-character-line':''}">${x}</div>`).join('');
     document.getElementById('turnNext').style.display = 'none';
@@ -6415,7 +6507,7 @@ header .pill{background:#4b4568;color:#fff;border-color:#827491}header .money{co
       return
     }
     let chance = estimateQuestSuccess(q);
-    el.innerHTML = `<div class="quest-card"><div class="quest-title">${questDisplayName(q)}</div><div class="req">${q.skills.map((s,i)=>`<span class="badge">${SK[s]}：${q.needs[i]}成功</span>`).join('')}</div><div class="quest-reward">報酬 ￥${questRewardTotal(q)}${q.gifts?.length?` 🎁 ${q.gifts.length}`:''}</div><div class="quest-chance">${questChanceHtml(q,chance)}</div></div>`
+    el.innerHTML = `<div class="quest-card"><div class="quest-title">${questDisplayName(q)}</div><div class="req">${q.skills.map((s,i)=>`<span class="badge">${SK[s]}：${q.needs[i]}成功</span>`).join('')}</div>${q.kind==='graduation'?'':`<div class="quest-reward">報酬 ￥${questRewardTotal(q)}${q.gifts?.length?` 🎁 ${q.gifts.length}`:''}</div>`}<div class="quest-chance">${questChanceHtml(q,chance)}</div></div>`
   }
   function growthRights(p) {
     return CFG.friendship.growthThresholds.map((th, i) =>( {
@@ -6573,14 +6665,14 @@ header .pill{background:#4b4568;color:#fff;border-color:#827491}header .money{co
     return `<span>成功見込み</span><span class="quest-chance-meter"><i style="width:${pct}%"></i></span><strong>約${pct}%</strong>`;
   }
   function questCandidateHtml(q, i) {
-    return `<div class="candidate ${G.selectedQuest===q?'selected-card':''}"><h3>${questDisplayName(q)}</h3><div class="candidate-req">${q.skills.map((s,k)=>`<span class="badge">${SK[s]} ${q.needs[k]}成功</span>`).join('')}</div><div class="candidate-reward"><span>報酬 ¥${questRewardTotal(q)}</span>${q.gifts?.length?`<span>🎁 ${q.gifts.length}</span>`:''}</div><div class="quest-chance">${questChanceHtml(q)}</div><button class="secondary ${G.selectedQuest===q?'selected':''}" data-q="${i}">${G.selectedQuest===q?'選択中':'選択'}</button></div>`
+    return `<div class="candidate ${G.selectedQuest===q?'selected-card':''}"><h3>${questDisplayName(q)}</h3><div class="candidate-req">${q.skills.map((s,k)=>`<span class="badge">${SK[s]} ${q.needs[k]}成功</span>`).join('')}</div>${q.kind==='graduation'?'':`<div class="candidate-reward"><span>報酬 ¥${questRewardTotal(q)}</span>${q.gifts?.length?`<span>🎁 ${q.gifts.length}</span>`:''}</div>`}<div class="quest-chance">${questChanceHtml(q)}</div><button class="secondary ${G.selectedQuest===q?'selected':''}" data-q="${i}">${G.selectedQuest===q?'選択中':'選択'}</button></div>`
   }
   function friendCandidateHtml(p, party) {
     let f = offerFriendship(p),
     can = f >= 0,
     fee = friendFee(p, 'join'),
     comboHints = comboPotentialChanges(p, party);
-    return `<div class="candidate friend-candidate ${p.plannedJoin?'selected-card':''} ${comboHints.length?'combo-potential':''}"><div class="candidate-person"><div class="person-top"><div class="candidate-portrait">${avatar(p)}</div><div class="person-info"><div class="candidate-head"><div class="candidate-name-text">${p.name}</div>${infoChip('attr',p.attr)}</div><div class="candidate-subline"><span class="candidate-friendship">♥ ${f}</span>${harikiriLabel(p)}${comboHints.length?'<span class="combo-potential-label">連携↑</span>':''}</div><div class="friend-offer"><span class="join-fee">加入 ¥${fee}</span></div></div></div><div class="skillrow person-skills">${p.stats.map((v,i)=>`<span class="skill">${SK[i]}${v}${p.pref===i?'★':''}</span>`).join('')}</div><div class="ability-chips person-abilities">${infoChip('passive',p.passive)}${infoChip('qAbility',p.qAbility)}</div></div><button class="secondary ${p.plannedJoin?'selected':''}" data-f="${p.id}" ${can?'':'disabled'}>${can?(p.plannedJoin?'取消':'加入'):'友好不足'}</button></div>`
+    return `<div class="candidate friend-candidate ${p.plannedJoin?'selected-card':''} ${comboHints.length?'combo-potential':''}"><div class="candidate-person"><div class="person-top"><div class="candidate-portrait">${avatar(p)}</div><div class="person-info"><div class="candidate-head"><div class="candidate-name-text">${p.name}</div>${infoChip('attr',p.attr)}</div><div class="candidate-subline"><span class="candidate-friendship">♥ ${f}</span>${comboHints.length?'<span class="combo-potential-label">連携↑</span>':''}</div><div class="friend-offer"><span class="join-fee">加入 ¥${fee}</span></div></div></div><div class="skillrow person-skills">${p.stats.map((v,i)=>`<span class="skill">${SK[i]}${v}${p.pref===i?'★':''}</span>`).join('')}</div><div class="ability-chips person-abilities">${infoChip('passive',p.passive)}${infoChip('qAbility',p.qAbility)}</div></div><button class="secondary ${p.plannedJoin?'selected':''}" data-f="${p.id}" ${can?'':'disabled'}>${can?(p.plannedJoin?'取消':'加入'):'友好不足'}</button></div>`
   }
   function bindCandidateActions(el, qs) {
     el.querySelectorAll('[data-q]').forEach(b => b.onclick =() => {
@@ -6641,7 +6733,7 @@ header .pill{background:#4b4568;color:#fff;border-color:#827491}header .money{co
       return
     }
     let r = rights[0];
-    el.innerHTML = `${rewardPerson(p)}${growthFeedback||''}<p><strong>友好${r.th}の成長：</strong>上げたい技能を1つ選んでください。</p>${rights.length>1?`<div class="notice">この成長を決めたあと、残り${rights.length-1}回もそれぞれ好きな技能を選べます。</div>`:''}<div class="cand-grid" style="margin-top:10px">${p.stats.map((v,i)=>`<button class="secondary" data-grow-skill="${i}" ${v>=6?'disabled':''}>${SK[i]} ${v} → ${Math.min(6,v+1)}</button>`).join('')}</div>`;
+    el.innerHTML = `${rewardPerson(p)}${growthFeedback||''}<p class="growth-choice">友好${r.th}達成・技能を選択</p>${rights.length>1?`<div class="notice">残り ${rights.length-1} 回</div>`:''}<div class="cand-grid" style="margin-top:10px">${p.stats.map((v,i)=>`<button class="secondary" data-grow-skill="${i}" ${v>=6?'disabled':''}>${SK[i]} ${v} → ${Math.min(6,v+1)}</button>`).join('')}</div>`;
     el.querySelectorAll('[data-grow-skill]').forEach(b => b.onclick =() => {
       let s = + b.dataset.growSkill,
       r = growthRights(p)[0];
@@ -6677,7 +6769,7 @@ header .pill{background:#4b4568;color:#fff;border-color:#827491}header .money{co
     }
     let counts = giftCounts(),
     entries = Object.entries(counts).sort(([a],[b]) =>(b === p.attr) -(a === p.attr) || ATTRS.indexOf(a) - ATTRS.indexOf(b));
-    el.innerHTML = `${rewardPerson(p,`友好 ${p.friendship}　好み：${p.attr}`)}${reaction?`<div class="reward-change">友好<strong>${reaction.before} → ${reaction.after}</strong><small>+${reaction.after-reaction.before}</small></div>`:''}${reaction?`<div class="gift-reaction">${speechBubbleHtml(p,reaction.text)}${reaction.milestone?speechBubbleHtml(p,reaction.milestone,'milestone'):''}</div>`:''}<p class="muted">好み：<strong>${p.attr}向け</strong></p>${entries.length?`<div class="cand-grid">${entries.map(([g,n])=>{let fav=g===p.attr;return `<button class="secondary ${fav?'gift-favorite':''}" data-gift="${g}">${g}向けプレゼント ×${n}<br><span class="meta">友好 +${giftGain(p,g)}</span></button>`}).join('')}</div>`:'<div class="muted">プレゼントはもうありません。</div>'}`;
+    el.innerHTML = `${rewardPerson(p,`友好 ${p.friendship}　好み：${p.attr}`)}${reaction?`<div class="reward-change">友好<strong>${reaction.before} → ${reaction.after}</strong><small>+${reaction.after-reaction.before}</small></div>`:''}${reaction?`<div class="gift-reaction">${speechBubbleHtml(p,reaction.text)}${reaction.milestone?speechBubbleHtml(p,reaction.milestone,'milestone'):''}</div>`:''}${entries.length?`<div class="cand-grid">${entries.map(([g,n])=>{let fav=g===p.attr;return `<button class="secondary ${fav?'gift-favorite':''}" data-gift="${g}">${g}向けプレゼント ×${n}<br><span class="meta">友好 +${giftGain(p,g)}</span></button>`}).join('')}</div>`:'<div class="muted">プレゼントはもうありません。</div>'}`;
     el.querySelectorAll('[data-gift]').forEach(b => b.onclick =() => {
       let g = b.dataset.gift,
       i = G.gifts.indexOf(g);
@@ -6909,7 +7001,7 @@ header .pill{background:#4b4568;color:#fff;border-color:#827491}header .money{co
     let tags = [...(x.effectTags ||[]), x.retry ? '再挑戦': '', x.combo ? '連携': '', x.extra ? '追加': ''].filter(Boolean),
     seen = [];
     tags = tags.filter(t => ! seen.includes(t) &&(seen.push(t), true));
-    return `<div class="die dice-reveal ${pending?'dice-pending ':''}${x.ok?'ok':'ng'} ${tags.length?'has-effect':''}">${x.p?avatar(x.p):'<div class="avatar" style="display:grid;place-items:center;background:#e8edf3!important;color:#293d60;font-weight:800">主</div>'}<div class="n">${x.d}</div><div class="die-name">${x.name}</div><div class="die-skill">技能 ${x.skill}</div><div class="die-outcome ${x.ok?'ok':'ng'}">${x.ok?'成功':'失敗'}</div>${tags.length?`<div class="die-tags">${tags.map(t=>`<span class="die-tag">${t}</span>`).join('')}</div>`:''}</div>`
+    return `<div class="die dice-reveal ${pending?'dice-pending ':''}${x.ok?'ok':'ng'} ${tags.length?'has-effect':''}">${x.p?avatar(x.p):'<div class="hero-portrait" aria-hidden="true"></div>'}<div class="n">${x.d}</div><div class="die-name">${x.name}</div><div class="die-skill">技能 ${x.skill}</div><div class="die-outcome ${x.ok?'ok':'ng'}">${x.ok?'成功':'失敗'}</div>${tags.length?`<div class="die-tags">${tags.map(t=>`<span class="die-tag">${t}</span>`).join('')}</div>`:''}</div>`
   }
   function uiCoin() {
     try {
@@ -7437,7 +7529,7 @@ header .pill{background:#4b4568;color:#fff;border-color:#827491}header .money{co
     try{localStorage.removeItem(RUN_KEY)}catch{}
     show('result');
     let m = memoryMetrics();
-    document.getElementById('resultContent').innerHTML = `<div class="ending">${G.graduated?'卒業できた':'卒業できなかった'}</div><div class="result-grid"><div class="panel"><h2>友達評価</h2><strong>${m.friendCount}</strong><div>現在の友達</div><p>60以上 ${m.n60}人<br>80以上 ${m.n80}人<br>100 ${m.n100}人</p></div><div class="panel"><h2>学校評価</h2><strong>${m.schoolAvg.toFixed(1)}</strong><div>非友達の平均友好</div><p>友好マイナス ${m.negative}人</p></div></div><div class="actions"><button class="secondary" id="saveMemory">この結果を思い出に保存</button><button class="secondary" id="resultMemories">思い出を見る</button><button class="primary" onclick="location.reload()">もう一度</button></div>`;
+    document.getElementById('resultContent').innerHTML = `<div class="graduation-banner ${G.graduated?'passed':'not-passed'}"><span>冒険者学校</span><div class="ending">${G.graduated?'卒業できた':'卒業できなかった'}</div><div class="graduation-friends">${G.people.filter(p=>p.isFriend).slice(0,12).map(avatar).join('')}</div></div><div class="result-grid"><div class="panel"><h2>友達評価</h2><strong>${m.friendCount}</strong><div>現在の友達</div><p>60以上 ${m.n60}人<br>80以上 ${m.n80}人<br>100 ${m.n100}人</p></div><div class="panel"><h2>学校評価</h2><strong>${m.schoolAvg.toFixed(1)}</strong><div>非友達の平均友好</div><p>友好マイナス ${m.negative}人</p></div></div><div class="actions"><button class="secondary" id="saveMemory">この結果を思い出に保存</button><button class="secondary" id="resultMemories">思い出を見る</button><button class="primary" onclick="location.reload()">もう一度</button></div>`;
     document.getElementById('saveMemory').onclick = saveCurrentMemory;
     document.getElementById('resultMemories').onclick = openMemories
   }
