@@ -165,6 +165,9 @@
     .hand .card{grid-template-rows:40px minmax(0,1fr);padding:4px;gap:2px}.hand .card>div:first-child{height:40px}.hand .unitMini{width:36px;height:36px}.hand .card .title{font-size:15px;margin-bottom:2px}.hand .card .desc{font-size:13px;line-height:1.2}
     .modalBox p,.modalBox .small{font-size:15px}.modalBox .mCard b{font-size:16px}#modalBody{max-height:120px}
   }
+#selectionInfo,#actionContext{white-space:pre-line;font-size:15px;line-height:1.32;font-variant-numeric:tabular-nums;overflow:auto}
+#actionContext{align-items:safe center;padding:3px 5px;min-width:0;font-size:clamp(14px,3.85vw,16px)}
+#selectionInfo::first-line{font-weight:800}
 </style>
 </head>
 <body>
@@ -1140,18 +1143,32 @@ function renderHand(){const h=document.getElementById('hand');h.innerHTML='';if(
 }
 function miniShape(c){const pts=rotatedCoords(c),set=new Map(pts.map(p=>[key(p.x,p.y),p.i])),fxMap=new Map((c.effects||[]).map(f=>[f.index,f.effect]));let s='<div class="mini">';for(let y=0;y<4;y++)for(let x=0;x<4;x++){const i=set.get(key(x,y));if(i===undefined)s+='<i></i>';else{const fx=fxMap.get(i);let cls=fx?' class="fx-'+fx.type+'"':'';s+=`<span${cls}></span>`;}}return s+'</div>';}
 function cardTitle(c){return c.kind==='land'?`${c.shape}型`:UNIT_TYPES[c.type].name}
-function cardDesc(c){if(c.kind==='unit'){const t=UNIT_TYPES[c.type];let ex=`攻${t.atk}｜HP${t.hp}｜移${t.move}｜射${t.range}`;if(t.fixed)ex+='｜移動3固定';if(t.frog)ex+='｜跳躍';return ex;}const fxs=(c.effects||[]).map(f=>effectLong(f.effect));return fxs.length?fxs.join('・'):'効果なし';}
+function cardDesc(c){if(c.kind==='unit'){const t=UNIT_TYPES[c.type];let ex=`HP${t.hp}｜攻${t.atk}｜移${t.move}｜射${t.range}`;if(t.fixed)ex+='｜移動3固定';if(t.frog)ex+='｜跳躍';return ex;}const fxs=(c.effects||[]).map(f=>effectLong(f.effect));return fxs.length?fxs.join('・'):'効果なし';}
 function effectLabel(e){return e.type==='score'?`★${e.value}`:e.type==='atkBoost'?'攻':e.type==='moveBoost'?'移':e.type==='rangeBoost'?'射':e.type==='defBoost'?'防':e.type==='draw'?'引':e.type==='hpUp'?'HP':e.type==='swap'?'換':''}
 function effectLong(e){return e.type==='score'?`占領${e.value}点`:e.type==='atkBoost'?`攻撃+${e.value}`:e.type==='moveBoost'?`移動+${e.value}`:e.type==='rangeBoost'?`射程+${e.value}`:e.type==='defBoost'?`防御+${e.value}`:e.type==='draw'?`${e.value}枚ドロー`:e.type==='hpUp'?`HP+${e.value}`:e.type==='swap'?'位置交換':''}
-function unitInfoText(u){
-  const t=UNIT_TYPES[u.type],buffs=[];
-  if(boostValue(u,'atkBoost'))buffs.push(`ATK+${boostValue(u,'atkBoost')}`);
-  if(boostValue(u,'moveBoost'))buffs.push(`MOV+${boostValue(u,'moveBoost')}`);
-  if(boostValue(u,'rangeBoost'))buffs.push(`RNG+${boostValue(u,'rangeBoost')}`);
-  if(boostValue(u,'defBoost'))buffs.push(`DEF+${boostValue(u,'defBoost')}`);
-  return `${u.owner===state.humanPlayer?'自軍':'敵'} ${t.name} HP${u.hp}/${u.maxHp}｜攻${t.atk}｜移${t.move}｜射${t.range}${buffs.length?`｜${buffs.join('/')}`:''}`;
+function unitDetails(type,u=null){
+  const t=UNIT_TYPES[type];
+  const lines=[(u?(u.owner===state.humanPlayer?'自軍 ':'敵 '):'')+t.name+'　HP '+(u?u.hp+'/'+u.maxHp:t.hp),
+    '攻撃'+t.atk+'　移動'+t.move+'　射程'+t.range];
+  if(t.fixed)lines.push('必ず3マス移動');
+  if(t.frog)lines.push('空白1マスを跳べる');
+  if(u){
+    const buffs=[];
+    for(const [key,label] of [['atkBoost','攻'],['moveBoost','移'],['rangeBoost','射'],['defBoost','防']]){
+      const n=boostValue(u,key);
+      if(n)buffs.push(label+'+'+n);
+    }
+    if(buffs.length)lines.push('強化 '+buffs.join(' '));
+    if(u.owner===state.active&&u.actedTurn===state.turn)lines[0]+=' 行動済';
+  }
+  return lines.join('\n');
 }
-function renderSelection(){const el=document.getElementById('selectionInfo');if(state.selectedCard){el.innerHTML=`<span class="tag">カード</span><b>${cardTitle(state.selectedCard)}</b><br>${cardDesc(state.selectedCard)}${state.selectedCard.kind==='land'?`<br>回転: ${state.selectedCard.rot*90}°`:''}`;return;}if(state.selectedUnit){const u=state.selectedUnit.u,t=UNIT_TYPES[u.type],buffs=[];if(boostValue(u,'atkBoost'))buffs.push(`攻撃強化+${boostValue(u,'atkBoost')}`);if(boostValue(u,'moveBoost'))buffs.push(`移動強化+${boostValue(u,'moveBoost')}`);if(boostValue(u,'rangeBoost'))buffs.push(`射程強化+${boostValue(u,'rangeBoost')}`);if(boostValue(u,'defBoost'))buffs.push(`防御強化+${boostValue(u,'defBoost')}`);el.innerHTML=`<span class="tag">${u.owner===state.humanPlayer?'自軍':'敵'}</span><b>${t.name}</b>${u.owner===state.active&&u.actedTurn===state.turn?' <span class="tag">行動済</span>':''}<br>HP ${u.hp}/${u.maxHp} / 攻撃 ${t.atk} / 移動 ${t.move} / 射程 ${t.range}${buffs.length?`<br>${buffs.join(' / ')}`:''}`;return;}el.textContent='なし';}
+function unitInfoText(u){return unitDetails(u.type,u)}
+function renderSelection(){
+ const el=document.getElementById('selectionInfo'),c=state.selectedCard;
+ if(c){el.textContent=c.kind==='unit'?unitDetails(c.type):cardTitle(c)+'　'+c.rot*90+'°\n'+cardDesc(c);return}
+ el.textContent=state.selectedUnit?unitInfoText(state.selectedUnit.u):'なし';
+}
 function updateButtons(){
   const blocked=isAITurn(),playing=state.phase==='play'&&!blocked;
   const moveBtn=document.getElementById('moveBtn'),attackBtn=document.getElementById('attackBtn'),exchangeBtn=document.getElementById('exchangeBtn'),finishMoveBtn=document.getElementById('finishMoveBtn'),passBtn=document.getElementById('passBtn'),rotateBtn=document.getElementById('rotateBtn'),cancelBtn=document.getElementById('cancelBtn'),confirmLandBtn=document.getElementById('confirmLandBtn');
@@ -1188,7 +1205,7 @@ function updateButtons(){
     }else if(state.selectedUnit){
       const u=state.selectedUnit.u;
       kind='unit';
-      ctx=unitInfoText(u)+(u.owner===state.active&&u.actedTurn===state.turn?'｜行動済':'');
+      ctx=unitInfoText(u);
       if(u.owner===state.humanPlayer){
         layout='own';
         if(u.owner===state.active&&u.actedTurn!==state.turn){
@@ -1205,7 +1222,7 @@ function updateButtons(){
       }
     }else if(state.selectedCard){
       layout='card';
-      ctx=`${cardTitle(state.selectedCard)}｜${cardDesc(state.selectedCard)}`;
+      ctx=state.selectedCard.kind==='unit'?unitDetails(state.selectedCard.type):`${cardTitle(state.selectedCard)}｜${cardDesc(state.selectedCard)}`;
       showBtn(exchangeBtn);showBtn(cancelBtn);
       if(state.selectedCard.kind==='land'){
         kind='land';
