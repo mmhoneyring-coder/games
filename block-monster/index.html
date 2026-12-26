@@ -168,6 +168,12 @@
 #selectionInfo,#actionContext{white-space:pre-line;font-size:15px;line-height:1.32;font-variant-numeric:tabular-nums;overflow:auto}
 #actionContext{align-items:safe center;padding:3px 5px;min-width:0;font-size:clamp(14px,3.85vw,16px)}
 #selectionInfo::first-line{font-weight:800}
+  .eventFloat{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:12;pointer-events:none;font-size:clamp(14px,calc(var(--cell)*.58),23px);font-weight:900;color:#fff;text-shadow:0 1px 3px #000,0 0 4px #000;animation:eventPop .65s ease-out both}
+  .eventFloat.scoreEvent{color:#ffe282;align-items:flex-start}.eventFloat.hitEvent{color:#ffb2a0;background:#a3292955;border-radius:4px}.eventFloat.sourceEvent{box-shadow:inset 0 0 0 3px #fff0a0}.eventFloat.killEvent{font-size:12px;flex-direction:column;line-height:1.1}
+  .statEvent{animation:statPop .65s ease-out}.claimStatus.on{color:#fff0a0;border-color:#e4bf54;background:#655020;font-size:11px}.resultReason{font-size:24px;font-weight:900;color:#ffe282;margin-bottom:8px}
+  @keyframes eventPop{0%{opacity:1;transform:scale(.9)}20%{opacity:1;transform:scale(1.06)}75%{opacity:1}100%{opacity:0;transform:translateY(-4px)}}
+  @keyframes statPop{0%,65%{color:#ffe282;text-shadow:0 0 6px #e3ad44}100%{color:inherit}}
+  @media(prefers-reduced-motion:reduce){.eventFloat,.statEvent{animation:none}}
 </style>
 </head>
 <body>
@@ -525,7 +531,9 @@ function showBattleDecision({sel,targetKey=null,baseIndex=null,plan}){
     if(useDef&&target)log(`${unitSubject(target)}: 手札${defN}枚で防御+${defN}`);
     attacker.actedTurn=state.turn;
     const finalDmg=UNIT_TYPES[attacker.type].atk+(useAtk?atkN:0);
+    addVisualEvent(key(sel.x,sel.y),'','sourceEvent');
     if(targetType==='base'){
+      addVisualEvent(key(BASES[baseIndex].x,BASES[baseIndex].y),'−'+finalDmg,'hitEvent');
       state.players[baseIndex].baseHp-=finalDmg;
       log(`${unitSubject(attacker)} → ${sideLabel(baseIndex)}の拠点: ${finalDmg}ダメージ`);
       afterAction(`PLAYER ${state.active+1}: 拠点を攻撃`);return;
@@ -534,6 +542,8 @@ function showBattleDecision({sel,targetKey=null,baseIndex=null,plan}){
     if(!liveTarget){afterAction(`PLAYER ${state.active+1}: 攻撃`);return;}
     const actual=Math.max(0,finalDmg-(useDef?defN:0));
     liveTarget.hp-=actual;
+    addVisualEvent(targetKey,actual?'−'+actual:'防御','hitEvent'+(liveTarget.hp<=0?' killEvent':''));
+    if(liveTarget.hp<=0){const e=visualEvents.get(targetKey+':hitEvent killEvent');e.label+=' 撃破';}
     log(`${unitSubject(attacker)} → ${unitSubject(liveTarget)}: ${actual}ダメージ${useDef?`（${unitSubject(liveTarget)} 防御-${defN}）`:''}`);
     if(liveTarget.hp<=0){
       if(liveTarget.sourceCard)state.players[liveTarget.owner].discard.push(liveTarget.sourceCard);
@@ -645,7 +655,7 @@ function occupiedScore(p){
 function controlledScore(p){return occupiedScore(p)+(state.players[p].permanentScore||0);}
 function declareWin(w,reason){
   state.winner=w;state.phase='gameover';render();const m=document.getElementById('modal');setModalCompact(false);m.classList.add('result-compact');m.classList.remove('hidden');document.getElementById('modalTitle').textContent=`PLAYER ${w+1} 勝利`;
-  document.getElementById('modalBody').innerHTML=`<p>${reason}<br>占領 ${controlledScore(w)}点 / 相手拠点HP ${state.players[1-w].baseHp}</p>`;document.getElementById('modalCards').innerHTML='';const b=document.getElementById('modalBtn');b.style.display='inline-block';b.textContent='最初から';b.onclick=()=>location.reload();return true;
+  document.getElementById('modalBody').innerHTML=`<div class="resultReason">${reason==='拠点を破壊'?'拠点撃破':'占領勝利'}</div><p>${reason}<br>占領 ${controlledScore(w)}点 / 相手拠点HP ${Math.max(0,state.players[1-w].baseHp)}</p>`;document.getElementById('modalCards').innerHTML='';const b=document.getElementById('modalBtn');b.style.display='inline-block';b.textContent='最初から';b.onclick=()=>location.reload();return true;
 }
 function checkBaseWin(){
   if(state.players[0].baseHp<=0)return declareWin(1,'拠点を破壊');
@@ -673,6 +683,7 @@ function resolveOccupationAtTurnEnd(p,afterClaimAnnounce){
     const pts=controlledScore(p);
     if(pts>=WIN_SCORE){
       state.claimOwner=p;
+      updateStats();
       log(`PLAYER ${p+1}: 占領${pts}点。PLAYER ${2-p}は次の1ターンで阻止可能`);
       showClaimAnnouncement(p,pts,afterClaimAnnounce);
       return true;
@@ -1078,7 +1089,15 @@ function scheduleBotAction(){if(!isAITurn()||state.aiThinking)return;state.aiThi
 function scheduleBotTurnEnd(){if(!isAITurn()||state.aiThinking)return;state.aiThinking=true;setTimeout(()=>{state.aiThinking=false;if(isAITurn()&&state.winner===null)finishTurn();},BOT_TURN_END_DELAY);}
 function botTakeAction(){if(!isAITurn()||state.winner!==null)return;if(state.actionsLeft<=0){scheduleBotTurnEnd();return;}const a=botChooseAction(state.active);if(!a){scheduleBotTurnEnd();return;}if(a.type==='land'){const card=state.players[state.active].hand[a.i];if(!card){scheduleBotAction();return;}card.rot=a.rot;placeLand(a.i,a.ax,a.ay);return;}if(a.type==='deploy'){deployUnit(a.i,a.x,a.y);return;}if(a.type==='exchange'){const pl=state.players[state.active],card=pl.hand[a.i];if(!card){scheduleBotAction();return;}pl.discard.push(pl.hand.splice(a.i,1)[0]);draw(state.active,1);afterAction(`PLAYER ${state.active+1}: 手札を1枚捨てて1枚ドロー`);return;}if(a.type==='move'){const u=state.units.get(a.src);if(!u){scheduleBotAction();return;}const [sx,sy]=a.src.split(',').map(Number),[dx,dy]=a.dst.split(',').map(Number),n=a.useBoost?boostValue(u,'moveBoost'):0,ids=n?botPaymentIds(state.active,n):[];if(n&&!ids){scheduleBotAction();return;}state.selectedUnit={x:sx,y:sy,u};state.moveBoostPlan={useBoost:!!a.useBoost,cardIds:ids||[]};state.moveOptions=findMoveOptions(state.selectedUnit,!!a.useBoost);moveStep(dx,dy);return;}if(a.type==='attack'){const u=state.units.get(a.src);if(!u){scheduleBotAction();return;}const [sx,sy]=a.src.split(',').map(Number),cost=(a.useAtk?boostValue(u,'atkBoost'):0)+(a.useRange?boostValue(u,'rangeBoost'):0),ids=cost?botPaymentIds(state.active,cost):[];if(cost&&!ids){scheduleBotAction();return;}state.selectedUnit={x:sx,y:sy,u};state.attackBoostPlan={useAtk:!!a.useAtk,useRange:!!a.useRange,cardIds:ids||[]};doAttack(a.target.x,a.target.y);}}
 
-function render(){renderBoard();renderHand();updateStats();renderSelection();updateButtons();}
+const visualEvents=new Map();let previousScoreCells=null,previousTotals=null;
+function addVisualEvent(k,label,kind){visualEvents.set(k+':'+kind,{k,label,kind,until:performance.now()+650});}
+function scoreVisuals(){
+  const current=new Map();for(const [k,t] of state.terrain){const u=state.units.get(k);if(t?.effect?.type==='score'&&u)current.set(k,{owner:u.owner,value:t.effect.value});}
+  if(previousScoreCells&&state.phase!=='mulligan')for(const k of new Set([...previousScoreCells.keys(),...current.keys()])){const a=previousScoreCells.get(k),b=current.get(k);if(a?.owner===b?.owner&&a?.value===b?.value)continue;addVisualEvent(k,b?'+'+b.value:'−'+a.value,'scoreEvent');}
+  previousScoreCells=current;
+}
+function paintVisualEvents(){const now=performance.now();for(const [id,e] of visualEvents){if(e.until<=now){visualEvents.delete(id);continue;}const [x,y]=e.k.split(',');const cell=document.querySelector(`.cell[data-x="${x}"][data-y="${y}"]`);if(!cell)continue;const span=document.createElement('span');span.className='eventFloat '+e.kind;span.textContent=e.label;span.style.animationDelay=`-${650-(e.until-now)}ms`;cell.appendChild(span);setTimeout(()=>span.remove(),e.until-now);}}
+function render(){scoreVisuals();renderBoard();paintVisualEvents();renderHand();updateStats();renderSelection();updateButtons();}
 function renderBoard(){const board=document.getElementById('board');board.innerHTML='';const deploy=state.selectedCard?.kind==='unit'?validDeployCells(state.active):new Set();let landPreview=null;if(state.selectedCard?.kind==='land'&&state.hover){landPreview=validLandPlacement(state.selectedCard,state.hover.x,state.hover.y)}const previewMap=new Map();if(landPreview)for(const p of landPreview.pts)previewMap.set(key(p.x,p.y),{ok:landPreview.ok,i:p.i});
   const previewFxMap=landPreview?new Map((state.selectedCard.effects||[]).map(f=>[f.index,f.effect])):new Map();
   const moveNext=state.mode==='move'?nextMoveCells():new Set();const atk=state.mode==='attack'?attackTargets():new Set();
@@ -1254,6 +1273,9 @@ function updateButtons(){
 }
 function hint(t){document.getElementById('hint').textContent=t}
 function updateStats(){
+  const totals=state.players.map((pl,p)=>[pl.baseHp,controlledScore(p)]);
+  if(previousTotals)for(let p=0;p<2;p++)for(let i=0;i<2;i++)if(totals[p][i]!==previousTotals[p][i]){const el=document.getElementById('p'+(p+1)+(i?'score':'hp'));el.classList.remove('statEvent');void el.offsetWidth;el.classList.add('statEvent');}
+  previousTotals=totals;
   for(let p=0;p<2;p++){
     document.getElementById('p'+(p+1)+'hp').textContent=state.players[p].baseHp;
     const ps=state.players[p].permanentScore||0;
