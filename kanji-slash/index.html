@@ -51,7 +51,23 @@ if(e==='↙'&&s.length===1&&a>155)margin=43
 if(Math.abs((a-dirs[e]+540)%360-180)>margin)return false
 return match(s,i+1,j+1)||match(s,i,j+1)}
 if(!angles.length)return false
-if(z==='a'&&angles.every(v=>v>93&&v<180)&&['月1','川1','リ2','サ3','チ3','ナ2','ル1','ア2','テ3','ノ1','ク1','右1','左2'].includes(id))return true
+if(id && /^[ァ-ヺ]/.test(id) && 'abh'.includes(z)){
+ const [sx,sy]=ps[0], [ex,ey]=ps.at(-1)
+ const angle=Math.atan2(ey-sy,ex-sx)*180/Math.PI
+ if(Math.hypot(ex-sx,ey-sy)<.78*len)return false
+ if(z==='a'){
+  // チの一画目は横に近い左払い
+  const tip=ps[Math.floor((ps.length-1)*.65)]
+  const dx=tip[0]-ex,dy=ey-tip[1]
+  const curved=angle>90 && dx>.075*len && dy>0 && dx>.35*dy && angles.length>1
+  return (angle>=99.99||curved) && angle<=(id==='チ1'?177:162) &&
+    (angles.every(a=>a>=65&&a<=180)||follows(ps,id,z))
+ }
+ // 短い点は従来の許容方向を維持
+ if(z==='b' && angle>=99.99)return false
+ if(z==='h' && id!=='ソ1' && angle>=69)return false
+}
+if(z==='a'&&angles.every(v=>v>93&&v<180)&&['月1','川1','右1','左2'].includes(id))return true
 // はねを省略しても元の筆画・演出を使用する
 if(z==='d'&&match('↓'))return true
 if(z==='e'&&(match('→↓')||(['カ1','力1','男6'].includes(id)&&match('→↙'))))return true
