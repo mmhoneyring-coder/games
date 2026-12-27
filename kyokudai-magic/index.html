@@ -219,10 +219,10 @@ html{background:#0a2526}
         <div class="help-item"><strong>勝利</strong><br>自分の手番開始時に、極大魔法に必要なマナ（共有＋全員の保有分）が残っていれば発動できます。</div>
         <div class="help-item"><strong>手札<small>効果表示</small></strong>：初期6枚、上限6枚。毎手番開始時に6枚まで補充。最初に1回、好きな枚数を引き直せます。</div>
         <div class="help-item"><strong>カード枚数</strong>：火・水・風は各6枚、虹・雪・星は各7枚。合計39枚です。</div>
-<div class="help-item"><strong>確保</strong><br>1手番で手札を好きな枚数公開し、共有から各札に1属性ずつ載せます。基礎2個か複合1個まで。同属性なら上限＋1。追加はできません。公開札も6枚に含み、魔法の札には使えません。</div>        <div class="help-item"><strong>使用</strong>：同じ属性の札を1～3枚選ぶと、その枚数のLvで魔法を使えます（1枚＝Lv1、2枚＝Lv2、3枚＝Lv3）。必要なマナがない場合は使用できません。</div>
+<div class="help-item"><strong>確保</strong><br>1手番で手札を好きな枚数公開し、共有から各札と同じ属性のマナを載せます。基礎2個か複合1個まで。追加はできません。公開札も6枚に含み、魔法の札には使えません。</div>        <div class="help-item"><strong>使用</strong>：同じ属性の札を1～3枚選ぶと、その枚数のLvで魔法を使えます（1枚＝Lv1、2枚＝Lv2、3枚＝Lv3）。必要なマナがない場合は使用できません。</div>
         <div class="help-item"><strong>カード効果の表示</strong>：手札上部と引き直し画面の「自動／Lv1／Lv2／Lv3」で各カードの消費・生成マナを確認できます。「自動」は通常時は選択枚数に合わせ、引き直し中はLv1を表示します。表示を切り替えても、使用Lvや引き直すカードの選択には影響しません。</div>
         <div class="help-item"><strong>捨て札</strong>：「捨て札 ○枚」を押すと、今の捨て札にある属性別の枚数を確認できます。山札が尽きたときは、捨て札を山札に戻してシャッフルするため、表示は0枚に戻ります。</div>
-<div class="help-item"><strong>交換</strong><br>1～6枚を山札と交換。自分の公開札は残りのマナを共有に戻して捨てます。非公開札は相手の公開札とも交換でき、相手のマナはそのままです。交換1回につき共有にランダムな基礎マナ＋1。</div>        <div class="help-item"><strong>スキップ</strong>：何もせず手番を終了します。マナと手札は変わりません。</div>
+<div class="help-item"><strong>交換</strong><br>1～6枚を山札と交換。自分の公開札は残りのマナを共有に戻して捨てます。非公開札は相手の公開札とも交換でき、相手のマナはそのままです。交換によるマナ生成はありません。</div>        <div class="help-item"><strong>スキップ</strong>：何もせず手番を終了します。マナと手札は変わりません。</div>
 <div class="help-item"><strong>消費</strong><br>共有と自分の保有分を使えます。任意1枠は複合1個か基礎2個（混在可）。保有分は少量の札から消費し、空になった札を捨てます。生成分は共有へ。</div>      </div>
     </div>
     <div class="modal-actions"><button class="btn primary" id="helpCloseBtn">閉じる</button></div>
@@ -276,27 +276,27 @@ function seal(cost){
 const COMPOSITE_PARTS={虹:['火','水'],雪:['水','風'],星:['風','火']};
 
 const EXTREMES={
- E01:{type:'基本1種・火',cost:{火:28}},
- E02:{type:'基本1種・水',cost:{水:28}},
- E03:{type:'基本1種・風',cost:{風:28}},
- E04:{type:'複合1種・虹',cost:{虹:10}},
- E05:{type:'複合1種・雪',cost:{雪:10}},
- E06:{type:'複合1種・星',cost:{星:10}},
- E07:{type:'基本＋複合・火＋雪',cost:{火:14,雪:6}},
- E08:{type:'基本＋複合・水＋星',cost:{水:14,星:6}},
- E09:{type:'基本＋複合・風＋虹',cost:{風:14,虹:6}},
- E13:{type:'複合2種・虹＋雪',cost:{虹:5,雪:5}},
- E14:{type:'複合2種・雪＋星',cost:{雪:5,星:5}},
- E15:{type:'複合2種・星＋虹',cost:{星:5,虹:5}},
+ E01:{type:'基本1種・火',cost:{火:17}},
+ E02:{type:'基本1種・水',cost:{水:17}},
+ E03:{type:'基本1種・風',cost:{風:17}},
+ E04:{type:'複合1種・虹',cost:{虹:9}},
+ E05:{type:'複合1種・雪',cost:{雪:9}},
+ E06:{type:'複合1種・星',cost:{星:9}},
+ E07:{type:'基本＋複合・火＋雪',cost:{火:13,雪:6}},
+ E08:{type:'基本＋複合・水＋星',cost:{水:13,星:6}},
+ E09:{type:'基本＋複合・風＋虹',cost:{風:13,虹:6}},
+ E13:{type:'複合2種・虹＋雪',cost:{虹:6,雪:6}},
+ E14:{type:'複合2種・雪＋星',cost:{雪:6,星:6}},
+ E15:{type:'複合2種・星＋虹',cost:{星:6,虹:6}},
 };
 
 const SPELL_LEVELS={
- 火:{1:{cost:{風:1},gain:{火:2}},2:{cost:{風:3},gain:{火:5,水:1}},3:{cost:{風:4},flex:1,gain:{火:10,虹:1}}},
- 水:{1:{cost:{火:1},gain:{水:2}},2:{cost:{火:3},gain:{水:5,風:1}},3:{cost:{火:4},flex:1,gain:{水:10,雪:1}}},
- 風:{1:{cost:{水:1},gain:{風:2}},2:{cost:{水:3},gain:{風:5,火:1}},3:{cost:{水:4},flex:1,gain:{風:10,星:1}}},
- 虹:{1:{cost:{火:1,水:1},gain:{虹:1}},2:{cost:{火:2,水:2},flex:1,gain:{虹:3}},3:{cost:{火:4,水:4},flex:2,gain:{虹:6}}},
- 雪:{1:{cost:{水:1,風:1},gain:{雪:1}},2:{cost:{水:2,風:2},flex:1,gain:{雪:3}},3:{cost:{水:4,風:4},flex:2,gain:{雪:6}}},
- 星:{1:{cost:{風:1,火:1},gain:{星:1}},2:{cost:{風:2,火:2},flex:1,gain:{星:3}},3:{cost:{風:4,火:4},flex:2,gain:{星:6}}}
+ 火:{1:{cost:{},gain:{火:1}},2:{cost:{風:1},gain:{火:3,水:1}},3:{cost:{風:2},flex:1,gain:{火:7,虹:1}}},
+ 水:{1:{cost:{},gain:{水:1}},2:{cost:{火:1},gain:{水:3,風:1}},3:{cost:{火:2},flex:1,gain:{水:7,雪:1}}},
+ 風:{1:{cost:{},gain:{風:1}},2:{cost:{水:1},gain:{風:3,火:1}},3:{cost:{水:2},flex:1,gain:{風:7,星:1}}},
+ 虹:{1:{cost:{火:1,水:1},gain:{虹:1}},2:{cost:{火:1,水:1},flex:1,gain:{虹:2}},3:{cost:{火:2,水:2},flex:2,gain:{虹:4}}},
+ 雪:{1:{cost:{水:1,風:1},gain:{雪:1}},2:{cost:{水:1,風:1},flex:1,gain:{雪:2}},3:{cost:{水:2,風:2},flex:2,gain:{雪:4}}},
+ 星:{1:{cost:{風:1,火:1},gain:{星:1}},2:{cost:{風:1,火:1},flex:1,gain:{星:2}},3:{cost:{風:2,火:2},flex:2,gain:{星:4}}}
 };
 
 const CARDS={};
@@ -519,7 +519,7 @@ function mana(p){
  for(const q of p?[p]:S.players)for(const {a,n} of Object.values(q.held))v[a]+=n;
  return v;
 }
-const capacity=(id,a)=>(BASICS.includes(a)?2:1)+Number(CARDS[id].attr===a);
+const capacity=(id,a)=>CARDS[id].attr===a?(BASICS.includes(a)?2:1):0;
 const units=COMPOSITES.map(a=>[a]).concat(BASICS.flatMap((a,i)=>BASICS.slice(i).map(b=>[a,b])));
 function payments(p,sp){
  const av=mana(p),choices=new Map();
@@ -566,8 +566,7 @@ function trade(p,ids,map={}){
  }
  gain(back);
  for(const id of discard)p.hand.push(drawCard());
- const a=randomBasicMana();
- record(p,ids.length+'枚交換 '+ICONS[a]+'＋1',[
+ record(p,ids.length+'枚交換',[
  ...pairs.map(({id,to,q})=>q.name+'と '+label(id)+' → '+label(to)),
  discard.length?'捨て札 '+discard.map(label).join(' '):'',weightedMana(back)?'共有に戻す '+expr(back):''
  ].filter(Boolean).join(' / '));return true;
@@ -653,7 +652,7 @@ function humanReserve(){
   const choices=ATTRS.flatMap(a=>Array.from({length:Math.min(S.pool[a],capacity(id,a))},(_,j)=>'<option value="'+a+(j+1)+'">'+a+' × '+(j+1)+'</option>'));
   return '<label>'+label(id)+'魔法<select id="pick'+i+'"><option value="">マナを選択</option>'+choices.join('')+'</select></label>';
  });
- promptMove('公開してマナを確保','同属性なら上限＋1。後から追加はできません。'+rows.join(''),()=>{
+ promptMove('公開してマナを確保','札と同じ属性のみ確保できます。後から追加はできません。'+rows.join(''),()=>{
   const left={...S.pool};let valid=true;
   ids.forEach((id,i)=>{
    const [a,num]=$('pick'+i).value;if(!a){valid=false;return;}
@@ -694,7 +693,7 @@ function humanDraw(){
  promptMove('交換先を選択','相手の公開札と入れ替えても、マナは相手に残ります。'+rows.join(''),()=>{
   ids.forEach((id,i)=>map[id]=$('pick'+i)?.value);
   const picks=Object.values(map).filter(Boolean),ok=new Set(picks).size===picks.length;
-  $('feedback').textContent=ok?'交換後、共有にランダムな基礎マナ＋1':'同じ公開札は2回選べません';return ok;
+  $('feedback').textContent=ok?'交換しました':'同じ公開札は2回選べません';return ok;
  },()=>trade(p,ids,map));
 }
 $('holdBtn').onclick=humanReserve;
