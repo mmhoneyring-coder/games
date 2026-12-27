@@ -92,14 +92,12 @@ function play(l,end,z){
  src.connect(g).connect(master);src.start(t+delay)}
  if(l<0){hit(2,.41,.91);return}
  const pitch=[1,1.045,.98,1.06][(k+3)%4]
- if(z==='b'||z==='c'){
+ if(z==='b'||z==='c'||z==='d'){
   hit(7,.76,pitch*(z==='c'?1.09:1));hit(3,.19,1.38)
  }else if(z==='a'||z==='h'){
   hit(3,.62,pitch*1.16);hit(0,.37,pitch*1.2)
  }else if(z==='i'){
   hit(3,.52,1.34);hit(6,.52,1.38,.035)
- }else if(z==='d'){
-  hit(6,.52,1.22);hit(6,.59,1.5,.064)
  }else{
   hit(2,.71,1.41*pitch);hit(2,.8,1.21*pitch,.067);hit(0,.27,1.38,.065)
   if(z==='p'||z==='o')hit(2,.6,1.54,.13)
