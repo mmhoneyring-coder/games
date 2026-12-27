@@ -5,229 +5,136 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>極大魔法</title>
 <style>
-:root{
-  --bg:#342a2f;--panel:#50403f;--panel2:#5c4946;--line:#8a7064;--text:#fff3dc;--muted:#d7c2ac;
-  --accent:#e5bd72;--danger:#cf7d70;--ok:#98ad7e;--shadow:0 12px 30px rgba(44,28,30,.20);
-  --fire:#df8067;--water:#8eafc1;--wind:#9caf86;--rainbow:#c7a1b2;--snow:#d1ded8;--star:#dfbb72;
-}
+:root{--fire:#ff987c;--water:#86bdff;--wind:#88d69a;--rainbow:#e6a1df;--snow:#9ce5eb;--star:#ffcb61;--gold:#eed297;--line:#c1bc9052;--ok:#afeac2;--danger:#ff9986;--serif:"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(circle at 50% -20%,#765b69 0,#4b3a42 38%,#30262b 100%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans JP",sans-serif;min-height:100vh}
-button{font:inherit}
-.app{max-width:980px;margin:0 auto;padding:8px 10px 18px}
-.topbar{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:8px}
-.title{font-weight:900;font-size:22px;letter-spacing:.04em}
-.btn{border:1px solid var(--line);background:#69544c;color:var(--text);padding:8px 12px;border-radius:10px;cursor:pointer;font-weight:800}
-.btn:hover{filter:brightness(1.12)}
-.btn.primary{background:#8f7044;border-color:#bf965d;color:#fff4d9}
-.btn.draw{background:#62524c;border-color:#8a7568}
-.btn.discard-confirm{background:#85584f;border-color:#b17668;color:#fff1e6}
-.btn:disabled{opacity:.36;cursor:not-allowed;filter:none}
-.maincol{display:flex;flex-direction:column;gap:9px}
-.panel{background:linear-gradient(180deg,rgba(88,70,70,.97),rgba(72,56,57,.97));border:1px solid #80675e;border-radius:13px;box-shadow:var(--shadow)}
-.panel-head{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-bottom:1px solid #80675e}
-.panel-title{font-size:12px;color:#f0ddc5;font-weight:850;letter-spacing:.04em}
-.panel-body{padding:8px 9px}
-.mana-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
-.mana{border:1px solid #887066;border-radius:11px;padding:7px 9px;background:#4a3939;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:7px}
-.mana::before{content:"";position:absolute;inset:0;opacity:.16;background:var(--c)}
-.mana-name{font-size:19px;color:#f8ead4;position:relative;line-height:1}.mana-num{font-size:21px;font-weight:900;line-height:1;position:relative}
-/* Discard pile is available on tap without expanding the board. */
-.discard-open{font-size:11px;font-weight:800;color:var(--text);background:#564343;border:1px solid #80675e;border-radius:7px;min-height:27px;padding:4px 9px;cursor:pointer;white-space:nowrap}
-.discard-open:hover{background:#66504b}
-.discard-open:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.discard-detail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.discard-detail-item{padding:12px 8px;text-align:center;border:1px solid #856b61;border-radius:10px;background:#4b3a3c;font-weight:800}
-.discard-detail-item .discard-icon{font-size:22px}
-.discard-detail-item .discard-number{font-size:20px;font-variant-numeric:tabular-nums;margin-left:6px}
-@media(max-width:460px){.discard-open{font-size:10px;padding:3px 7px;min-height:25px}.discard-detail{gap:6px}.discard-detail-item{padding:10px 3px}}
-.players{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
-.player{border:1px solid #856b61;border-radius:11px;padding:7px 9px;background:#4a3939;min-height:52px}
-.player{cursor:pointer}.player:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.player.active{border-color:var(--accent);box-shadow:0 0 0 1px rgba(221,182,111,.28) inset}
-.player-name{font-weight:850;font-size:13px}.player-meta{font-size:11px;color:var(--muted);margin-top:2px}.last-action{font-size:11px;margin-top:3px;color:#f2e0c9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.focus-panel{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
-.target-status{display:flex;gap:6px;flex-wrap:wrap}.need{border:1px solid #876e63;background:#493738;border-radius:9px;padding:5px 8px;font-size:12px}.need.met{border-color:#8ca078;background:#46533f}.need strong{font-size:15px}.target-panel.extreme-ready{border-color:#ddb66f;box-shadow:0 0 0 1px rgba(221,182,111,.38) inset,0 0 18px rgba(221,182,111,.26);cursor:pointer;animation:extremePulse 1.2s ease-in-out infinite alternate}.target-panel.extreme-ready .panel-head{border-bottom-color:#9b7d4d}.target-panel.extreme-ready:active{transform:translateY(1px)}@keyframes extremePulse{from{box-shadow:0 0 0 1px rgba(221,182,111,.28) inset,0 0 10px rgba(221,182,111,.16)}to{box-shadow:0 0 0 1px rgba(221,182,111,.48) inset,0 0 22px rgba(221,182,111,.34)}}.mana-tags{display:inline-flex;gap:5px;flex-wrap:wrap;align-items:center}.mana-tag{display:inline-flex;align-items:center;min-height:24px;padding:3px 7px;border-radius:999px;background:#5c4844;border:1px solid #8a7064;color:#f8ead4;font-size:12px;font-weight:850;line-height:1.15;white-space:nowrap}
-.turnbox{padding:7px 10px;display:flex;align-items:center;justify-content:space-between}.turn-main{font-weight:900}.turn-sub{font-size:11px;color:var(--muted)}
-.hand{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:7px}.card{border:1px solid #8a7064;background:#4b3a3c;border-radius:11px;padding:0;min-height:104px;cursor:pointer;position:relative;overflow:hidden;transition:.12s transform,.12s border-color,.12s background}.card:hover{transform:translateY(-1px)}.card.selected{border-color:var(--accent);box-shadow:0 0 0 2px rgba(221,182,111,.40) inset}.card.playable{border-color:#849b76}.card.unplayable{opacity:.64}.card .grade{position:absolute;right:8px;top:7px;font-size:11px;color:var(--muted)}.card-name{font-size:16px;font-weight:900;padding:8px 9px;background:#5b4747;border-bottom:1px solid #8a7064}.card.return .card-name{padding-left:48px}.card-part{padding:7px 9px;min-height:35px}.card-cost{background:rgba(139,85,76,.52);border-bottom:1px solid rgba(138,112,100,.90)}.card-gain{background:rgba(105,126,82,.52)}.card-part-label{font-size:10px;font-weight:850;color:#f2ddc4;margin-bottom:3px;letter-spacing:.04em}.expr{font-size:13px;font-weight:800;line-height:1.5}
-.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.reason{font-size:11px;color:#e9b9aa;margin-top:2px}
-.small-note{font-size:10px;color:var(--muted)}
-.overlay{position:fixed;inset:0;background:rgba(38,27,31,.70);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}.overlay.hidden{display:none}.modal{width:min(880px,100%);max-height:92vh;overflow:auto;background:#5a4647;border:1px solid #92766b;border-radius:16px;box-shadow:0 25px 70px rgba(15,8,7,.55)}.modal-head{padding:13px 15px;border-bottom:1px solid #80675e}.modal-title{font-weight:900;font-size:18px}.modal-desc{font-size:11px;color:var(--muted);margin-top:2px}.modal-body{padding:13px 15px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;padding:0 15px 15px}.mulligan-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.mulligan-cards .card{min-height:100px}.mulligan-cards .card.return{border-color:var(--danger);background:#684342}.badge-return{display:none;position:absolute;left:8px;top:8px;font-size:10px;background:#b67568;color:#fff5e9;padding:2px 6px;border-radius:999px}.card.return .badge-return{display:block}
-.result{font-size:34px;font-weight:900;text-align:center;margin:12px 0}.result-sub{text-align:center;color:var(--muted);font-size:13px;margin-bottom:16px}
-.reserve-box{display:none;border:1px solid #876e64;border-radius:9px;background:#493738;padding:6px 7px}.reserve-box.show{display:block}.reserve-title{font-size:11px;color:var(--muted);margin-bottom:4px}.reserve-list{display:flex;gap:5px;flex-wrap:wrap}.reserve-chip{border:1px solid #92766b;border-radius:8px;padding:4px 6px;font-size:11px}.btn.reserve{padding:5px 8px;font-size:11px;background:#725b49;border-color:#9a7c62}.reserve-choice-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.reserve-choice{padding:18px 10px;font-size:24px;border-radius:12px}
-/* Hand-card level is a display-only preview. Spell level is still set by selected card count. */
-.hand-head-tools{display:flex;align-items:center;gap:9px;min-width:0}
-.mulligan-head-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.mulligan-head-row .hand-level-preview{flex-shrink:0}
-.hand-level-preview{display:flex;align-items:center;gap:3px}
-.hand-preview-btn{font-size:11px;font-weight:800;line-height:1.15;color:var(--muted);border:1px solid #8a7064;background:#514040;border-radius:6px;min-width:35px;min-height:26px;padding:4px 5px;cursor:pointer;white-space:nowrap}
-.hand-preview-btn.active{border-color:#e5bd72;background:#806346;color:#fff3dc;box-shadow:inset 0 0 0 1px rgba(229,189,114,.20)}
-.hand-preview-btn:focus-visible{outline:2px solid #ffe5a2;outline-offset:1px}
-.hand-preview-btn:disabled{opacity:.50;cursor:default}
-.hand .card.preview-only.unplayable{opacity:1}
-@media(max-width:700px){.hand-head-tools{gap:5px}.hand-level-preview{gap:2px}.hand-preview-btn{min-width:32px;min-height:23px;font-size:10px;padding:3px 4px}}
-@media(max-width:360px){.hand-preview-btn{min-width:29px;font-size:9px;padding:3px 3px}}
-.mulligan-return{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:19;box-shadow:0 10px 28px rgba(0,0,0,.38);white-space:nowrap}.mulligan-return.hidden{display:none}
-.help-list{display:grid;gap:10px;font-size:13px;line-height:1.55}.help-item{border:1px solid var(--line);background:rgba(255,237,215,.04);border-radius:10px;padding:9px 10px}.help-item strong{color:var(--accent)}
-.history-list{display:grid;gap:7px}.history-entry{padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#4a3939;font-size:13px}.history-round{font-size:11px;color:var(--muted);margin-bottom:3px}#log{display:none}
-@media(max-width:700px){.mana-grid{grid-template-columns:repeat(3,1fr)}.players{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.player{padding:6px;min-width:0}.player-name,.player-meta,.last-action{font-size:10px}.hand{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:460px){.app{padding:5px 7px 14px}.maincol{gap:7px}.panel{border-radius:11px}.panel-head{padding:6px 8px}.panel-body{padding:7px}.hand{gap:6px}.card{min-height:98px;padding:0}.card-name{font-size:15px;padding:7px 8px}.card-part{padding:6px 8px}.mana-num{font-size:21px}}
-
-/* Choice indication: distinguish spells, selected levels, and card exchanges. */
-.hand .card.hand-selected{border-color:#ffe4a2;background:#665043;box-shadow:inset 0 0 0 2px rgba(255,212,117,.65);opacity:1}
-
-/* Compact portrait UI: keep all six hand cards and actions in view. */
-@media(max-width:700px){
- .app{padding:3px 6px max(5px,env(safe-area-inset-bottom))}
- .topbar{min-height:31px;margin-bottom:4px}
- .topbar .btn{padding:5px 10px;font-size:14px}
- .maincol{gap:4px}
- .panel{border-radius:9px}
- .panel-head{padding:3px 7px;min-height:21px}
- .panel-title{font-size:11px}
- .panel-body{padding:4px 6px}
- .players{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
- .player{padding:4px 5px;min-height:43px;border-radius:7px}
- .player-name{font-size:10px;line-height:1.1}
- .player-meta,.last-action{font-size:9px;line-height:1.15;margin-top:2px}
- .focus-panel{gap:3px}
- .target-status{gap:4px}
- .need{padding:3px 5px;font-size:11px;border-radius:6px}
- .need strong{font-size:12px}
- .mana-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
- .mana{height:42px;min-width:0;padding:2px;flex-direction:column;gap:0;border-radius:7px}
- .mana-name{font-size:14px;line-height:1.15}
- .mana-num{font-size:16px;line-height:1.1}
- .hand{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
- .hand .card{min-height:100px;border-radius:7px}
- .hand .card-name{font-size:12px;line-height:1.15;padding:4px 5px}
- .hand .card-name span{font-size:10px!important}
- .hand .card-part{padding:3px 4px;min-height:0}
- .hand .card-part-label{font-size:9px;line-height:1.1;margin-bottom:2px}
- .hand .mana-tags{gap:2px;flex-wrap:wrap}
- .hand .mana-tag{min-height:17px;padding:1px 3px;border-radius:5px;font-size:10px;line-height:1.15}
- .hand .expr{font-size:11px;line-height:1.15}
- .actions{display:flex;flex-wrap:nowrap;gap:4px;margin-top:5px}
- .actions .btn{min-height:34px;padding:5px 4px;font-size:11px;white-space:nowrap;border-radius:7px}
- #castBtn,#drawBtn,#passBtn,#cancelBtn{flex:1;min-width:0}
- .reason{font-size:10px;min-height:0;margin-top:3px;line-height:1.2}
+body{margin:0;background:radial-gradient(ellipse at top,#1a4540,#0a2526 85%) fixed;color:#fcf4dc;font:14px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums;min-height:100dvh}
+button,select{font:inherit;color:inherit;cursor:pointer}
+button{border:1px solid var(--line);background:#ffffff08;border-radius:3px;min-height:32px}
+button:disabled{opacity:.47;cursor:default}
+button:enabled:active,.card:active{transform:translateY(1px)}
+svg{width:1.35em;height:1.35em;vertical-align:middle}
+.hidden,#log{display:none!important}
+.app{width:min(100%,952px);margin:auto;padding:12px}
+.topbar,.panel-head,.mulligan-head-row,.mana-tags,.actions,.modal-actions,footer,.target-status,.card-name,.card-part,.need,#targetPanel{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.topbar{padding:0 0 10px;border-bottom:1px solid var(--line)}
+.turn-main,.panel-title,.card-name,.modal-title,h3,.result,.player-name{font:bold 17px/1.4 var(--serif)}
+.turn-main{color:var(--gold)}
+.topbar button{width:36px;font-size:19px}
+.players,.mana-grid,.hand,.mulligan-cards,.discard-detail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.maincol>section:first-child .panel-head{display:none}
+.players{gap:0;padding:12px 0}
+.player{padding:0 10px;cursor:pointer;min-width:0}
+.player+.player{border-left:1px solid var(--line)}
+.player-name{font-size:15px}
+.player-name:after{content:"›";float:right;color:var(--gold)}
+.player-meta,.last-action{font-size:13px;color:#c2d7cd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.last-action{color:#fff1d5}
+.player.active .player-name,.active,.modal-title,h3{color:var(--gold)}
+.target-panel{display:flex;align-items:center;justify-content:space-between;background:#06181970;border-block:1px solid #c7a66b;padding:12px;color:var(--gold)}
+small{font:12px system-ui;color:#c6d5ca;margin-left:8px}
+.need{position:relative;font-size:16px;padding:4px 8px 8px;gap:4px}
+.need:after{content:"";position:absolute;inset:auto 0 0;height:3px;background:linear-gradient(to right,var(--gold) var(--progress),#ffffff25 var(--progress))}
+.need strong,.mana-num{font:bold 24px Georgia,serif;color:white}
+.met strong{color:var(--ok)}
+.extreme-ready{background:#64511d;cursor:pointer}
+.panel:not(.target-panel) .panel-head{margin:12px 0 6px}
+.mana-grid,.hand,.discard-detail{grid-template-columns:repeat(6,minmax(0,1fr))}
+.mana,.discard-detail-item{text-align:center;background:#0002;padding:6px 0;border-bottom:2px solid var(--c)}
+.mana-name{color:var(--c);font-size:15px}
+.mana small{margin:0;color:var(--gold);font-size:14px}
+.hand-level-preview{display:flex}
+.hand-preview-btn{min-width:40px;font-size:13px;border-radius:0}
+button.active,.primary,.actions button:enabled:is(#drawBtn,#holdBtn):hover{background:var(--gold);color:#142d2c;font-weight:bold}
+.card{--fire:#af3726;--water:#245da0;--wind:#277346;--rainbow:#903f83;--snow:#177783;--star:#94600a;position:relative;background:linear-gradient(115deg,#fff9e8,#eae0c9);color:#222f30;padding:10px;box-shadow:0 3px 4px #0004,inset 0 0 0 3px #faf1da,inset 0 0 0 4px #b6a88b;border-radius:5px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-evenly;min-height:165px;user-select:none}
+.card-name{color:var(--ink);border-bottom:1px solid #9f967c80;padding-bottom:5px;justify-content:flex-start;gap:2px}
+.card-name span{font:14px Georgia;margin-left:auto}
+.card-part{font-size:12px;gap:1px;color:#655947}
+.card-cost .card-part-label{max-width:48px}
+.mana-tags{font:bold 19px Georgia;color:#1d2829;gap:3px}
+.mana-tag{white-space:nowrap}
+.mana-tag svg{width:1.05em;height:1.05em;vertical-align:-.2em}
+.card.unplayable:not(.selected,.locked){filter:saturate(.68) brightness(.87)}
+.card.selected,.card.return{outline:3px solid #ffcd58;transform:translateY(-3px);background:#fff1b8}
+.card.selected:after,.return .badge-return{content:"✓";position:absolute;top:-7px;right:-4px;background:#ffcd58;color:#312509;padding:1px 6px;font:bold 13px system-ui}
+.badge-return{display:none}.return .badge-return{display:block}
+.locked{background:#c7dfd4}.vault{text-align:center;font-size:12px}.vault b{display:block;font-size:16px}
+.actions{margin-top:12px}
+.actions button{flex:1;min-height:44px;font-weight:bold;padding:0}
+.reason,.modal-desc,.small-note,.result-sub{margin-top:8px;text-align:center;color:#d4e3d5}
+.overlay,dialog::backdrop{background:#031717cc}
+.overlay{position:fixed;inset:0;display:grid;place-items:center;padding:12px;overflow:auto}
+.modal,dialog{background:#143734;border:1px solid #b49c69;color:#faf2dd;width:min(100%,650px);padding:20px;max-height:94dvh;display:flex;flex-direction:column;box-shadow:0 18px 56px #0006}
+dialog{width:min(94%,490px);overflow:auto;display:block}dialog:not([open]){display:none}
+.modal-body{overflow:auto;padding:12px 5px}
+.modal-title,.result{font-size:24px;text-align:center}
+.modal-actions,footer{justify-content:center}
+.modal-actions button,footer button,.mulligan-return{padding:8px 26px}
+.mulligan-return{position:fixed;bottom:20px;left:50%;transform:translateX(-50%)}
+.help-item,.history-entry,dialog label{display:block;padding:10px 0;border-bottom:1px solid var(--line);line-height:1.75}
+.history-round,.help-item strong,#feedback{color:var(--gold)}
+select{max-width:100%;padding:7px;background:#082826;margin:3px}
+#targetOverlay{background:radial-gradient(ellipse at center,#214944,#081f21)}
+#targetOverlay .modal{background:none;box-shadow:none;border:0;width:min(100%,740px);padding:0;max-height:none}
+#targetOverlay .modal-title{letter-spacing:.22em;font-size:36px}
+#targetChoices{margin-top:20px;gap:14px;padding:4px}
+#targetChoices .card{aspect-ratio: .69;align-items:center;justify-content:center;gap:24px}
+.seal{position:relative;width:84%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.seal svg:first-child{position:absolute;width:100%;height:100%}
+.seal svg:not(:first-child){width:27%;height:40%}
+#targetChoices .mana-tags{font-size:24px;gap:12px}
+@media(hover:hover){.card:hover,button:enabled:hover,.player:hover{outline:2px solid var(--gold)}}
+@media(max-width:810px){
+.app{padding:8px}.hand{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{min-height:clamp(108px,17dvh,146px);padding:8px}
+.card-name{font-size:14px}.card-name span{font-size:12px}
+.card-part{font-size:11px}.mana-tags{font-size:16px;gap:2px}
+.card-cost .card-part-label{max-width:36px}
+.players{padding:8px 0}.player{padding:0 5px}.player-name{font-size:13px}.player-meta,.last-action{font-size:12px}
+.target-panel{padding:6px}.panel-title{font-size:15px}
+.target-panel small{display:block;margin:0;font-size:10px}
+.need{font-size:13px;padding:3px 2px 5px;gap:2px}
+.need strong,.mana-num{font-size:21px}
+.mana-grid{gap:4px}.mana{padding:3px 0}.mana-name{font-size:13px}.mana small{font-size:11px}
+.panel:not(.target-panel) .panel-head{margin:6px 0}
+.actions button{font-size:13px}.actions{gap:4px;margin-top:9px}
+.modal{padding:12px 5px}.modal-head{padding:0 5px}
+#targetChoices{grid-template-columns:1fr;width:min(100%,380px);margin:14px auto 0}
+#targetChoices .card{aspect-ratio:auto;flex-direction:row;justify-content:flex-start;padding:12px 8%;gap:10%}
+.seal{width:clamp(64px,13dvh,112px)}
+#targetChoices .mana-tags{font-size:22px}
 }
-@media(max-width:360px){
- .hand .card-name{font-size:11px;padding:3px 4px}
- .hand .card-part{padding:2px 3px}
- .hand .mana-tag{font-size:9px;padding:1px 2px}
- .actions .btn{font-size:10px}
+@media(max-width:390px){
+.hand,.mulligan-cards{gap:5px}.card{padding:7px}.mana-tags{font-size:15px}.card-name{font-size:13px}.actions button{font-size:12px}
+.modal-title{font-size:19px}.hand-preview-btn{min-width:32px}.overlay{padding:5px}
 }
-@media(max-width:360px) and (max-height:620px){
- .topbar .btn{padding:3px 7px;font-size:12px}
- .panel-head{min-height:18px;padding:2px 6px}
- .player{min-height:36px;padding:3px 4px}
- .mana{height:36px}
- .hand .card{min-height:92px}
- .actions .btn{min-height:30px}
+@media(max-width:355px){.card-name svg{display:none}.mana-tags{font-size:13px}.card-part{font-size:10px}.need span{font-size:11px}.actions button{font-size:11px}}
+html{background:#0a2526}
+.hand{min-height:165px}
+#targetChoices .mana-tag svg{display:none}
+#targetChoices .mana-tag:before{content:attr(title);font: bold .82em var(--serif);margin-right:5px}
+#targetChoices .mana-tags{gap:10px}
+.card-name{white-space:nowrap}
+.hand .card.unplayable:not(.selected,.locked){filter:saturate(.78) brightness(.92)}
+@media(max-width:810px){
+.hand{min-height:calc(2 * clamp(108px,17dvh,146px) + 8px)}
+.card-cost .card-part-label{max-width:32px}
+.card-part-label{white-space:nowrap}
 }
-
-/* Phone play field: use available viewport height for readable six-card rows. */
-@media (max-width:700px) {
-  .app {height:100vh;height:100dvh;min-height:0;display:flex;flex-direction:column;padding:5px 7px max(8px,env(safe-area-inset-bottom));}
-  .topbar {flex:0 0 auto;min-height:39px;margin-bottom:6px;}
-  .turn-main {font-size:16px;}
-  .topbar .btn {min-width:35px;min-height:35px;padding:5px 9px;font-size:16px;}
-  .maincol {flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;}
-  .panel-head {min-height:27px;padding:4px 8px;}
-  .panel-title {font-size:12px;}
-  .panel-body {padding:6px 7px;}
-  .players {gap:5px;}
-  .player {min-height:65px;padding:6px 7px;}
-  .player-name {font-size:12px;line-height:1.22;}
-  .player-meta,.last-action {font-size:10.5px;line-height:1.28;margin-top:3px;}
-  .last-action {white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;}
-  .need {padding:5px 8px;font-size:13px;}
-  .need strong {font-size:14px;}
-  .mana {height:55px;padding:4px 2px;}
-  .mana-name {font-size:19px;}
-  .mana-num {font-size:20px;}
-  .maincol > section:last-child {flex:1;min-height:0;display:flex;flex-direction:column;}
-  .maincol > section:last-child > .panel-head {flex:0 0 auto;}
-  .maincol > section:last-child > .panel-body {flex:1;min-height:0;display:flex;flex-direction:column;padding:7px;}
-  .hand {flex:1;min-height:0;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:6px;}
-  .hand .card {min-height:0;display:flex;flex-direction:column;}
-  .hand .card-name {font-size:14px;line-height:1.18;padding:6px 6px;min-height:28px;}
-  .hand .card-name span {font-size:12px!important;}
-  .hand .card-part {padding:6px 5px;flex:1 1 auto;min-height:0;}
-  .hand .card-part-label {font-size:11px;line-height:1.15;margin-bottom:4px;}
-  .hand .mana-tags {gap:3px;}
-  .hand .mana-tag {font-size:12px;line-height:1.2;min-height:21px;padding:2px 4px;}
-  .hand .expr {font-size:12px;line-height:1.2;}
-  .hand-preview-btn {min-height:28px;min-width:36px;font-size:11px;padding:4px 5px;}
-  .actions {flex:0 0 auto;margin-top:7px;gap:5px;}
-  .actions .btn {min-height:41px;font-size:13px;padding:7px 4px;}
-  .reason {flex:0 0 auto;font-size:11px;margin-top:3px;}
+@media(max-width:810px) and (min-height:745px){
+.players{padding:13px 0}.player-meta,.last-action{font-size:13px}
+.panel:not(.target-panel) .panel-head{margin:11px 0 8px}
+.target-panel{padding:10px 5px}.mana{padding:6px 0}
+.actions{margin-top:14px}.actions button{min-height:48px}
+.card-part{font-size:12px}.card-name{font-size:15px}
 }
-/* Smaller devices retain the same single-screen layout, with modestly tighter spacing. */
-@media (max-width:700px) and (max-height:690px) {
-  .app {padding-top:3px;padding-bottom:max(4px,env(safe-area-inset-bottom));}
-  .topbar {min-height:34px;margin-bottom:4px;}
-  .maincol {gap:4px;}
-  .panel-head {min-height:23px;padding:3px 7px;}
-  .panel-body {padding:4px 6px;}
-  .player {min-height:54px;padding:4px 5px;}
-  .player-name {font-size:11px;}
-  .player-meta,.last-action {font-size:10px;margin-top:2px;}
-  .mana {height:46px;}
-  .mana-name {font-size:16px;}
-  .mana-num {font-size:17px;}
-  .need {padding:3px 6px;font-size:12px;}
-  .maincol > section:last-child > .panel-body {padding:5px 6px;}
-  .hand {gap:4px;}
-  .hand .card-name {padding:4px 5px;min-height:24px;font-size:13px;}
-  .hand .card-name span {font-size:11px!important;}
-  .hand .card-part {padding:4px 4px;}
-  .hand .card-part-label {font-size:10px;margin-bottom:2px;}
-  .hand .mana-tag {font-size:11px;min-height:19px;padding:2px 3px;}
-  .actions {margin-top:5px;gap:4px;}
-  .actions .btn {min-height:36px;font-size:12px;padding:5px 3px;}
+@media(max-height:640px) and (max-width:810px){
+.topbar{padding-bottom:3px}.players{padding:4px 0}.mana{padding:1px 0}
+.card{min-height:94px}.hand{min-height:193px}.actions button{min-height:38px}.reason{margin-top:4px;font-size:12px}
 }
-@media (max-width:700px) and (max-height:760px) {
-  .hand .card-name {padding:4px 5px;min-height:24px;font-size:13px;}
-  .hand .card-name span {font-size:11px!important;}
-  .hand .card-part {padding:4px 4px;}
-  .hand .card-part-label {font-size:10px;margin-bottom:2px;}
-  .hand .mana-tag {font-size:11px;min-height:19px;padding:2px 3px;}
-}
-@media (max-width:700px) and (max-height:610px) {
-  .topbar {min-height:31px;margin-bottom:3px;}
-  .maincol {gap:3px;}
-  .panel-head {min-height:20px;padding:2px 6px;}
-  .panel-body {padding:3px 5px;}
-  .player {min-height:44px;padding:3px 4px;}
-  .player-name {font-size:10px;}
-  .player-meta,.last-action {font-size:9px;line-height:1.1;margin-top:1px;}
-  .need {font-size:10px;padding:2px 4px;}
-  .need strong {font-size:11px;}
-  .target-status {gap:2px;}
-  .mana {height:38px;}
-  .mana-name {font-size:13px;}
-  .mana-num {font-size:14px;}
-  .hand .card-name {min-height:21px;padding:3px 4px;font-size:11px;}
-  .hand .card-name span {font-size:10px!important;}
-  .hand .card-part {padding:2px 3px;}
-  .hand .card-part-label {font-size:9px;margin-bottom:1px;}
-  .hand .mana-tag {font-size:10px;min-height:16px;padding:1px 2px;}
-  .actions .btn {min-height:32px;padding:4px 2px;font-size:11px;}
-}
-@media (max-width:360px) {
-  .hand .card-name {font-size:12px;}
-  .hand .card-name span {font-size:10px!important;}
-  .hand .mana-tag {font-size:10px;min-height:17px;padding:1px 2px;}
-  .hand .card-part-label {font-size:9px;margin-bottom:1px;}
-}
-@media (max-width:360px) and (min-height:611px) and (max-height:700px) {
-  .player {min-height:48px;}
-  .mana {height:41px;}
-  .panel-head {min-height:21px;}
-}
+@media(max-width:355px){#targetChoices .card{padding-inline:5%}.card-name{font-size:12px}.need svg{display:none}}
 </style>
 </head>
-<body>
+<body><dialog id="move"></dialog>
 <div class="app">
   <div class="topbar">
     <div class="turn-main" id="turnMain"></div>
@@ -239,22 +146,22 @@ button{font:inherit}
 
   <div class="maincol">
     <section class="panel">
-      <div class="panel-head"><div class="panel-title">相手</div></div>
+      <div class="panel-head"><div class="panel-title">対戦相手</div></div>
       <div class="panel-body"><div class="players" id="botPlayers"></div></div>
     </section>
 
     <section class="panel target-panel" id="targetSection">
-      <div class="panel-head"><div class="panel-title">極大魔法</div></div>
+      <div class="panel-head"><div class="panel-title">極大魔法<small>全員の保有分を含む</small></div></div>
       <div class="panel-body focus-panel"><div id="targetPanel"></div></div>
     </section>
 
     <section class="panel">
-      <div class="panel-head"><div class="panel-title">共有マナ</div><button class="discard-open" id="discardBtn" type="button" aria-haspopup="dialog" aria-label="捨て札の内訳を表示">捨て札 0枚</button></div>
+      <div class="panel-head"><div class="panel-title">共有マナ<small>＋ 自分の保有分</small></div><button class="discard-open" id="discardBtn" type="button" aria-haspopup="dialog" aria-label="捨て札の内訳を表示">捨て札 0枚</button></div>
       <div class="panel-body"><div class="mana-grid" id="manaGrid"></div></div>
     </section>
 
     <section class="panel">
-      <div class="panel-head"><div class="panel-title">手札</div><div class="hand-head-tools">
+      <div class="panel-head"><div class="panel-title">手札<small>効果表示</small></div><div class="hand-head-tools">
         <div class="hand-level-preview" role="group" aria-label="カードの消費・生成マナの表示レベル">
           <button class="hand-preview-btn active" data-preview-level="auto" type="button" aria-pressed="true" title="選択した枚数に合わせて表示">自動</button>
           <button class="hand-preview-btn" data-preview-level="1" type="button" aria-pressed="false" title="カードのLv1の消費・生成を表示">Lv1</button>
@@ -266,9 +173,9 @@ button{font:inherit}
         <div class="hand" id="hand"></div>
         <div class="actions">
           <button class="btn primary" id="castBtn" disabled>使用</button>
-          <button class="btn draw" id="drawBtn" disabled>交換</button>
+<button class="btn" id="holdBtn" disabled>確保</button>          <button class="btn draw" id="drawBtn" disabled>交換</button>
           <button class="btn" id="passBtn" disabled>スキップ</button>
-          <button class="btn" id="cancelBtn" disabled>キャンセル</button>
+          <button class="btn" id="cancelBtn" disabled>解除</button>
         </div>
         <div class="reason" id="reason"></div>
       </div>
@@ -280,7 +187,7 @@ button{font:inherit}
 
 <div class="overlay" id="targetOverlay">
   <div class="modal">
-    <div class="modal-head"><div class="modal-title">極大魔法</div><div class="modal-desc">1つ選ぶ</div></div>
+    <div class="modal-head"><div class="modal-title">極大魔法</div><div class="modal-desc">発動を目指す極大魔法を選んでください</div></div>
     <div class="modal-body"><div class="mulligan-cards" id="targetChoices"></div></div>
   </div>
 </div>
@@ -306,20 +213,17 @@ button{font:inherit}
 
 <div class="overlay hidden" id="helpOverlay">
   <div class="modal" style="max-width:560px">
-    <div class="modal-head"><div class="modal-title">遊び方</div><div class="modal-desc">共有マナを育てて、自分の極大魔法を完成させる</div></div>
+    <div class="modal-head"><div class="modal-title">遊び方</div><div class="modal-desc">毎手番、使用・確保・交換・スキップから1つ選びます。</div></div>
     <div class="modal-body">
       <div class="help-list">
-        <div class="help-item"><strong>勝利</strong><br>自分の手番開始時に、極大魔法に必要な共有マナが残っていれば発動できます。</div>
-        <div class="help-item"><strong>手札</strong>：初期6枚、上限6枚。毎手番開始時に6枚まで補充。最初に1回、好きな枚数を引き直せます。</div>
+        <div class="help-item"><strong>勝利</strong><br>自分の手番開始時に、極大魔法に必要なマナ（共有＋全員の保有分）が残っていれば発動できます。</div>
+        <div class="help-item"><strong>手札<small>効果表示</small></strong>：初期6枚、上限6枚。毎手番開始時に6枚まで補充。最初に1回、好きな枚数を引き直せます。</div>
         <div class="help-item"><strong>カード枚数</strong>：火・水・風は各6枚、虹・雪・星は各7枚。合計39枚です。</div>
-        <div class="help-item"><strong>選び方</strong>：最初に手札から1～6枚を選び、「使用」か「交換」を押します。同じ札をもう一度押すと選択を解除できます。「キャンセル」ですべて解除します。</div>
-        <div class="help-item"><strong>使用</strong>：同じ属性の札を1～3枚選ぶと、その枚数のLvで魔法を使えます（1枚＝Lv1、2枚＝Lv2、3枚＝Lv3）。必要なマナがない場合は使用できません。</div>
+<div class="help-item"><strong>確保</strong><br>1手番で手札を好きな枚数公開し、共有から各札に1属性ずつ載せます。基礎2個か複合1個まで。同属性なら上限＋1。追加はできません。公開札も6枚に含み、魔法の札には使えません。</div>        <div class="help-item"><strong>使用</strong>：同じ属性の札を1～3枚選ぶと、その枚数のLvで魔法を使えます（1枚＝Lv1、2枚＝Lv2、3枚＝Lv3）。必要なマナがない場合は使用できません。</div>
         <div class="help-item"><strong>カード効果の表示</strong>：手札上部と引き直し画面の「自動／Lv1／Lv2／Lv3」で各カードの消費・生成マナを確認できます。「自動」は通常時は選択枚数に合わせ、引き直し中はLv1を表示します。表示を切り替えても、使用Lvや引き直すカードの選択には影響しません。</div>
         <div class="help-item"><strong>捨て札</strong>：「捨て札 ○枚」を押すと、今の捨て札にある属性別の枚数を確認できます。山札が尽きたときは、捨て札を山札に戻してシャッフルするため、表示は0枚に戻ります。</div>
-        <div class="help-item"><strong>交換</strong>：好きな属性の札を1～6枚選んで「交換」。選んだ枚数を捨て同数を引き、火・水・風のランダムな1マナを共有マナに加えます。</div>
-        <div class="help-item"><strong>スキップ</strong>：何もせず手番を終了します。マナと手札は変わりません。</div>
-        <div class="help-item"><strong>魔法</strong><br>選んだLvの「消費」のマナを共有マナから使い、「生成」のマナを発生させます。</div>
-      </div>
+<div class="help-item"><strong>交換</strong><br>1～6枚を山札と交換。自分の公開札は残りのマナを共有に戻して捨てます。非公開札は相手の公開札とも交換でき、相手のマナはそのままです。交換1回につき共有にランダムな基礎マナ＋1。</div>        <div class="help-item"><strong>スキップ</strong>：何もせず手番を終了します。マナと手札は変わりません。</div>
+<div class="help-item"><strong>消費</strong><br>共有と自分の保有分を使えます。任意1枠は複合1個か基礎2個（混在可）。保有分は少量の札から消費し、空になった札を捨てます。生成分は共有へ。</div>      </div>
     </div>
     <div class="modal-actions"><button class="btn primary" id="helpCloseBtn">閉じる</button></div>
   </div>
@@ -344,7 +248,7 @@ button{font:inherit}
 <div class="overlay hidden" id="resultOverlay">
   <div class="modal" style="max-width:520px">
     <div class="modal-body"><div class="result" id="resultTitle"></div><div class="result-sub" id="resultSub"></div></div>
-    <div class="modal-actions" style="justify-content:center"><button class="btn primary" id="againBtn">↻</button></div>
+    <div class="modal-actions" style="justify-content:center"><button class="btn primary" id="againBtn">もう一度</button></div>
   </div>
 </div>
 
@@ -356,33 +260,43 @@ const ATTRS=['火','水','風','虹','雪','星'];
 const BASICS=['火','水','風'];
 const COMPOSITES=['虹','雪','星'];
 const COLORS={火:'var(--fire)',水:'var(--water)',風:'var(--wind)',虹:'var(--rainbow)',雪:'var(--snow)',星:'var(--star)'};
-const ICONS={火:'🔥',水:'💧',風:'🍃',虹:'🌈',雪:'❄️',星:'⭐'};
+const ICONS=Object.fromEntries(ATTRS.map(a=>[a,a]));
+const paths={
+火:'M16 2C19 14 6 12 7 21Q3 19 5 13C-3 35 36 36 25 10L22 17Q23 8 16 2ZM16 17Q24 27 16 29Q9 27 16 17Z',
+水:'M16 2C13 10 5 15 6 21C8 33 25 32 26 21C27 15 19 9 16 2ZM10 18Q10 25 18 26Q8 28 10 18Z',
+風:'M2 15Q10 13 21 13C31 13 27 1 22 8Q23 1 29 6Q34 16 21 16ZM2 19H20C32 19 23 33 19 25Q27 28 23 22ZM3 10Q16 10 13 4Q22 12 3 10Z',
+虹:'M2 24A14 14 0 0 1 30 24H27A11 11 0 0 0 5 24ZM7 24A9 9 0 0 1 25 24H22A6 6 0 0 0 10 24ZM12 24A4 4 0 0 1 20 24Z',
+雪:'M15 1H17V7L21 4V7L17 10V22L21 25V28L17 25V31H15V25L11 28V25L15 22V10L11 7V4L15 7Z',
+星:'M16 0L19 12L31 16L19 19L16 32L13 19L1 16L13 12ZM16 10L14 16L16 22L18 16ZM4 3L11 8L9 10ZM28 3L23 10L21 8ZM4 29L9 22L11 24ZM28 29L21 24L23 22Z'};
+function mark(a){return '<svg aria-label="'+a+'" viewBox="0 0 32 32" style="color:'+COLORS[a]+'" fill="currentColor" fill-rule="evenodd">'+(a==='雪'?[0,60,120]:[0]).map(r=>'<path transform="rotate('+r+' 16 16)" d="'+paths[a]+'"/>').join('')+'</svg>'}
+function seal(cost){
+ const aa=ATTRS.filter(a=>cost[a]);
+ return '<div class="seal" style="--ink:'+COLORS[aa[0]]+'"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width=".7"><circle cx="50" cy="50" r="47"/><circle cx="50" cy="50" r="43" stroke-dasharray="1 3.5"/><path d="M50 3L97 50L50 97L3 50Z M17 17H83V83H17Z"/><circle cx="50" cy="50" r="32"/></svg>'+aa.map(mark).join('')+'</div>';
+}
 const COMPOSITE_PARTS={虹:['火','水'],雪:['水','風'],星:['風','火']};
 
 const EXTREMES={
- E01:{type:'基本1種・火',cost:{火:25}},
- E02:{type:'基本1種・水',cost:{水:25}},
- E03:{type:'基本1種・風',cost:{風:25}},
- E04:{type:'複合1種・虹',cost:{虹:9}},
- E05:{type:'複合1種・雪',cost:{雪:9}},
- E06:{type:'複合1種・星',cost:{星:9}},
- E07:{type:'基本＋複合・火＋雪',cost:{火:11,雪:8}},
- E08:{type:'基本＋複合・水＋星',cost:{水:11,星:8}},
- E09:{type:'基本＋複合・風＋虹',cost:{風:11,虹:8}},
- E13:{type:'複合2種・虹＋雪',cost:{虹:5,雪:6}},
- E14:{type:'複合2種・雪＋星',cost:{雪:5,星:6}},
- E15:{type:'複合2種・星＋虹',cost:{星:5,虹:6}},
- E19:{type:'全属性型',cost:{火:5,水:5,風:5,虹:3,雪:3,星:3}},
- E20:{type:'複合3種同数型',cost:{虹:4,雪:4,星:4}}
+ E01:{type:'基本1種・火',cost:{火:28}},
+ E02:{type:'基本1種・水',cost:{水:28}},
+ E03:{type:'基本1種・風',cost:{風:28}},
+ E04:{type:'複合1種・虹',cost:{虹:10}},
+ E05:{type:'複合1種・雪',cost:{雪:10}},
+ E06:{type:'複合1種・星',cost:{星:10}},
+ E07:{type:'基本＋複合・火＋雪',cost:{火:14,雪:6}},
+ E08:{type:'基本＋複合・水＋星',cost:{水:14,星:6}},
+ E09:{type:'基本＋複合・風＋虹',cost:{風:14,虹:6}},
+ E13:{type:'複合2種・虹＋雪',cost:{虹:5,雪:5}},
+ E14:{type:'複合2種・雪＋星',cost:{雪:5,星:5}},
+ E15:{type:'複合2種・星＋虹',cost:{星:5,虹:5}},
 };
 
 const SPELL_LEVELS={
- 火:{1:{cost:{風:1},gain:{火:2}},2:{cost:{風:3},gain:{火:5,水:1}},3:{cost:{風:5,星:1},gain:{火:11,虹:1}}},
- 水:{1:{cost:{火:1},gain:{水:2}},2:{cost:{火:3},gain:{水:5,風:1}},3:{cost:{火:5,虹:1},gain:{水:11,雪:1}}},
- 風:{1:{cost:{水:1},gain:{風:2}},2:{cost:{水:3},gain:{風:5,火:1}},3:{cost:{水:5,雪:1},gain:{風:11,星:1}}},
- 虹:{1:{cost:{火:1,水:1},gain:{虹:1}},2:{cost:{火:2,水:2,星:1},gain:{虹:3}},3:{cost:{火:4,水:4,星:2},gain:{虹:6}}},
- 雪:{1:{cost:{水:1,風:1},gain:{雪:1}},2:{cost:{水:2,風:2,虹:1},gain:{雪:3}},3:{cost:{水:4,風:4,虹:2},gain:{雪:6}}},
- 星:{1:{cost:{風:1,火:1},gain:{星:1}},2:{cost:{風:2,火:2,雪:1},gain:{星:3}},3:{cost:{風:4,火:4,雪:2},gain:{星:6}}}
+ 火:{1:{cost:{風:1},gain:{火:2}},2:{cost:{風:3},gain:{火:5,水:1}},3:{cost:{風:4},flex:1,gain:{火:10,虹:1}}},
+ 水:{1:{cost:{火:1},gain:{水:2}},2:{cost:{火:3},gain:{水:5,風:1}},3:{cost:{火:4},flex:1,gain:{水:10,雪:1}}},
+ 風:{1:{cost:{水:1},gain:{風:2}},2:{cost:{水:3},gain:{風:5,火:1}},3:{cost:{水:4},flex:1,gain:{風:10,星:1}}},
+ 虹:{1:{cost:{火:1,水:1},gain:{虹:1}},2:{cost:{火:2,水:2},flex:1,gain:{虹:3}},3:{cost:{火:4,水:4},flex:2,gain:{虹:6}}},
+ 雪:{1:{cost:{水:1,風:1},gain:{雪:1}},2:{cost:{水:2,風:2},flex:1,gain:{雪:3}},3:{cost:{水:4,風:4},flex:2,gain:{雪:6}}},
+ 星:{1:{cost:{風:1,火:1},gain:{星:1}},2:{cost:{風:2,火:2},flex:1,gain:{星:3}},3:{cost:{風:4,火:4},flex:2,gain:{星:6}}}
 };
 
 const CARDS={};
@@ -410,19 +324,13 @@ function buildDeck(){return shuffle(Object.keys(CARDS).slice());}
 function canPay(pool,cost){return ATTRS.every(a=>(pool[a]||0)>=(cost[a]||0));}
 function pay(cost){for(const a of ATTRS)S.pool[a]-=cost[a]||0;}
 function gain(g){for(const a of ATTRS)S.pool[a]+=g[a]||0;}
-function spellSpec(attr,level){const raw=SPELL_LEVELS[attr][level];return {cost:clean(raw.cost),gain:clean(raw.gain)};}
-function maxLevel(p,attr){return Math.min(3,p.hand.filter(id=>CARDS[id].attr===attr).length);}
+function spellSpec(attr,level){const raw=SPELL_LEVELS[attr][level];return {flex:raw.flex||0,cost:clean(raw.cost),gain:clean(raw.gain)};}
+function maxLevel(p,attr){return Math.min(3,free(p).filter(id=>CARDS[id].attr===attr).length);}
 function expr(d){return ATTRS.filter(a=>d[a]).map(a=>`${ICONS[a]}${d[a]}`).join(' ')||'—';}
-function exprTags(d){const xs=ATTRS.filter(a=>d[a]);return xs.length?`<span class="mana-tags">${xs.map(a=>`<span class="mana-tag" title="${a}">${ICONS[a]} ${d[a]}</span>`).join('')}</span>`:'—';}
+function exprTags(d){const xs=ATTRS.filter(a=>d[a]);return xs.length?`<span class="mana-tags">${xs.map(a=>`<span class="mana-tag" title="${a}">${mark(a)}${d[a]}</span>`).join('')}</span>`:'—';}
 function targetProgress(pool,target){let have=0,total=0;for(const a of ATTRS){const n=target[a]||0;total+=n;have+=Math.min(pool[a]||0,n);}return total?have/total:1;}
 function targetDeficit(pool,target){let s=0;for(const a of ATTRS)s+=Math.max(0,(target[a]||0)-(pool[a]||0));return s;}
 function weightedMana(d){return d.火+d.水+d.風+2*(d.虹+d.雪+d.星);}
-function simulateSpell(pool,attr,level){const p={...pool},sp=spellSpec(attr,level);for(const a of ATTRS){p[a]-=sp.cost[a]||0;p[a]+=sp.gain[a]||0;}return p;}
-function bestDisplayLevel(p,attr){
- const max=maxLevel(p,attr);
- for(let lv=max;lv>=1;lv--)if(canPay(S.pool,spellSpec(attr,lv).cost))return lv;
- return max;
-}
 function randomBasicMana(){
  const a=BASICS[rand(BASICS.length)];
  S.pool[a]++;
@@ -469,89 +377,6 @@ function cardValue(p,attr,have,pool=S.pool){
  cardValueCache.set(key,v);
  return v;
 }
-function handValue(p,counts,pool){
- let score=0;
- for(const a of ATTRS)for(let k=1;k<=counts[a];k++)score+=cardValue(p,a,k,pool);
- return score;
-}
-function followupValue(p,pool,counts){
- const before=stateValue(p,pool);let best=0;
- for(const a of ATTRS)for(let lv=1;lv<=Math.min(3,counts[a]);lv++){
-  const sp=spellSpec(a,lv);if(!canPay(pool,sp.cost))continue;
-  const after=simulateSpell(pool,a,lv);let val=stateValue(p,after)-before;
-  if(canPay(after,EXTREMES[p.targetId].cost))val+=500;
-  best=Math.max(best,val);
- }
- return best;
-}
-// Lv2/3をまとめて使う場合と、同枚数を低Lvに分割する場合を比較。
-// 後の手番の価値は割り引き、僅差の選択のみを補正する。
-function splitCastAdvantage(p,attr,level,pool,after){
- if(level===1)return 0;
- const sequences=level===2?[[1,1]]:[[1,1,1],[1,2],[2,1]];
- const before=stateValue(p,pool);
- let bestSplit=-Infinity;
- for(const sequence of sequences){
-  const current={...pool};let previous=before,value=0,possible=true;
-  for(let t=0;t<sequence.length;t++){
-   const sp=spellSpec(attr,sequence[t]);
-   if(!canPay(current,sp.cost)){possible=false;break;}
-   for(const a of ATTRS){current[a]-=sp.cost[a];current[a]+=sp.gain[a];}
-   const now=stateValue(p,current);
-   value+=Math.pow(.68,t)*(now-previous);
-   previous=now;
-  }
-  if(possible)bestSplit=Math.max(bestSplit,value);
- }
- if(!Number.isFinite(bestSplit))return 0;
- const immediate=stateValue(p,after)-before;
- return Math.max(-.75,Math.min(.75,(immediate-bestSplit)*.025));
-}
-function bestBotSpell(p){
- const counts=countsOf(p.hand),baseline=stateValue(p,S.pool),oldHand=handValue(p,counts,S.pool),target=EXTREMES[p.targetId].cost;
- let best=null;
- for(const a of ATTRS)for(let lv=1;lv<=Math.min(3,counts[a]);lv++){
-  const sp=spellSpec(a,lv);if(!canPay(S.pool,sp.cost))continue;
-  const after=simulateSpell(S.pool,a,lv);let score;
-  if(canPay(after,target))score=1000000+lv;
-  else{
-   const remaining={...counts};remaining[a]-=lv;
-   const immediate=stateValue(p,after)-baseline;
-   const follow=followupValue(p,after,remaining);
-   const lost=oldHand-handValue(p,remaining,after);
-   // 使用したカードは次手番に補充されるため、温存損失を過大評価しない。
-   score=immediate+Math.max(0,follow)*.42-Math.max(0,lost)*.11+.35;
-   score+=(weightedMana(sp.gain)-weightedMana(sp.cost))*.3;
-   score+=splitCastAdvantage(p,a,lv,S.pool,after);
-  }
-  if(!best||score>best.score||(score===best.score&&lv>best.level))best={attr:a,level:lv,score};
- }
- return best;
-}
-function botExchangeIndices(p){
- const counts=countsOf(p.hand);let baseline=handValue(p,counts,S.pool);
- const best=bestBotSpell(p),protect={};
- if(best&&best.score>2)protect[best.attr]=best.level;
- const choices=[];
- for(let n=0;n<Math.min(6,p.hand.length);n++){
-  let candidate=null;
-  for(let i=0;i<p.hand.length;i++){
-   const a=CARDS[p.hand[i]].attr;
-   if(choices.includes(i)||counts[a]<=(protect[a]||0))continue;
-   const next={...counts};next[a]--;
-   const value=handValue(p,next,S.pool),loss=baseline-value;
-   if(!candidate||loss<candidate.loss)candidate={i,loss,next,value};
-  }
-  if(!candidate||candidate.loss>(ATTRS.some(a=>S.pool[a])?8:14))break;
-  choices.push(candidate.i);Object.assign(counts,candidate.next);baseline=candidate.value;
- }
- if(!choices.length&&p.hand.length&&(ATTRS.reduce((sum,a)=>sum+S.pool[a],0)<2||!best||best.score<=0)){
-  const c=countsOf(p.hand);
-  const idx=p.hand.map((id,i)=>({i,val:cardValue(p,CARDS[id].attr,c[CARDS[id].attr])})).sort((a,b)=>a.val-b.val)[0].i;
-  choices.push(idx);
- }
- return choices.sort((a,b)=>a-b);
-}
 function botMulligan(p){
  const counts=countsOf(p.hand);
  const pairs=p.hand.map((id,i)=>({i,val:cardValue(p,CARDS[id].attr,counts[CARDS[id].attr])})).sort((a,b)=>a.val-b.val);
@@ -573,13 +398,14 @@ function log(text,cls=''){
 }
 
 function newGame(){
+ stateValueCache.clear();handSelected.clear();
  S={
   pool:clean({}),deck:buildDeck(),discard:[],players:[],turnSeat:0,turnNo:1,
   phase:'mulligan',winner:null,targetOffers:[],extremeReady:false
  };
  for(let i=0;i<4;i++)S.players.push({
   seat:i,name:i===0?'あなた':`見習い魔女${String.fromCharCode(65+i-1)}`,
-  targetId:null,hand:[],last:'',lastDiscard:'',history:[],uses:clean({})
+  targetId:null,held:{},hand:[],last:'',lastDiscard:'',history:[],uses:clean({})
  });
  const ids=shuffle(Object.keys(EXTREMES).slice());
  S.targetOffers=[ids.slice(0,3),ids.slice(3,6),ids.slice(6,9),ids.slice(9,12)];
@@ -602,9 +428,9 @@ function renderTargetChoices(){
  box.innerHTML='';
  for(const id of S.targetOffers[0]){
   const e=EXTREMES[id],el=document.createElement('div');
-  el.className='card';
+  el.className='card';el.tabIndex=0;el.setAttribute('role','button');el.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();el.click()}};
   el.style.minHeight='88px';
-  el.innerHTML=`<div class="expr" style="font-size:17px;margin:18px 10px">${exprTags(clean(e.cost))}</div>`;
+  el.innerHTML=seal(e.cost)+`<div class="expr" >${exprTags(clean(e.cost))}</div>`;
   el.onclick=()=>chooseTarget(id);
   box.appendChild(el);
  }
@@ -674,7 +500,7 @@ function startTurn(){
  const p=currentPlayer();
  log(`R${roundNo()} / ${p.name} の手番`,'turn');
  // 極大魔法の判定は補充前。補充は通常行動には含まれない。
- const ready=canPay(S.pool,clean(EXTREMES[p.targetId].cost));
+ const ready=canPay(mana(),clean(EXTREMES[p.targetId].cost));
  if(p.seat===0){S.phase='human';if(ready)S.extremeReady=true;}
  else S.phase='bot';
  if(!ready){
@@ -682,56 +508,124 @@ function startTurn(){
  }
  render();
  if(p.seat!==0){
-  if(ready){setTimeout(()=>win(p,'手番開始時に極大魔法'),220);return;}
-  setTimeout(()=>botAct(p),520);
+  if(ready){later(()=>win(p,'手番開始時に極大魔法'),220);return;}
+  later(()=>botAct(p),520);
  }
 }
-function castCardIndices(p,attr,lv,preferredIndex=null){
- const indices=[];
- if(preferredIndex!==null&&preferredIndex>=0&&preferredIndex<p.hand.length&&CARDS[p.hand[preferredIndex]].attr===attr)indices.push(preferredIndex);
- for(let i=0;i<p.hand.length&&indices.length<lv;i++)if(i!==preferredIndex&&CARDS[p.hand[i]].attr===attr)indices.push(i);
- return indices;
+const free=p=>p.hand.filter(id=>!p.held[id]);
+const label=id=>CARDS[id].attr;
+function mana(p){
+ const v={...S.pool};
+ for(const q of p?[p]:S.players)for(const {a,n} of Object.values(q.held))v[a]+=n;
+ return v;
 }
-function consumeSpell(p,attr,lv,preferredIndex=null,exactIndices=null){
- const indices=exactIndices===null?castCardIndices(p,attr,lv,preferredIndex):exactIndices;
- if(indices.length!==lv||new Set(indices).size!==lv)return false;
- if(indices.some(i=>i<0||i>=p.hand.length||CARDS[p.hand[i]].attr!==attr))return false;
- const selected=indices.map(i=>p.hand[i]);
- for(const i of indices.slice().sort((a,b)=>b-a))p.hand.splice(i,1);
- S.discard.push(...selected);
- const sp=spellSpec(attr,lv);pay(sp.cost);gain(sp.gain);p.uses[attr]++;
- return true;
+const capacity=(id,a)=>(BASICS.includes(a)?2:1)+Number(CARDS[id].attr===a);
+const units=COMPOSITES.map(a=>[a]).concat(BASICS.flatMap((a,i)=>BASICS.slice(i).map(b=>[a,b])));
+function payments(p,sp){
+ const av=mana(p),choices=new Map();
+ function visit(cost,left,start){
+  if(!canPay(av,cost))return;
+  if(!left){choices.set(expr(cost),cost);return;}
+  for(let i=start;i<units.length;i++){
+   const next={...cost};for(const a of units[i])next[a]++;
+   visit(next,left-1,i);
+  }
+ }
+ visit(sp.cost,sp.flex,0);
+ return [...choices.values()];
+}
+function record(p,title,detail){
+ p.last=title;p.history.push({round:roundNo(),text:title+'　'+detail});log(p.name+' '+title+' '+detail,p.seat?'bot':'human');
+}
+function reserve(p,plan){
+ const rem={...S.pool};
+ for(const [id,{a,n}] of Object.entries(plan)){
+  if(!free(p).includes(id)||!ATTRS.includes(a)||!Number.isInteger(n)||n<1||n>capacity(id,a)||(rem[a]-=n)<0)return false;
+ }
+ if(!Object.keys(plan).length)return false;
+ S.pool=rem;Object.assign(p.held,plan);
+ record(p,Object.keys(plan).length+'枚公開',Object.entries(plan).map(([id,x])=>label(id)+'に'+ICONS[x.a]+x.n).join(' / '));return true;
+}
+function trade(p,ids,map={}){
+ if(!ids.length||new Set(ids).size!==ids.length||ids.some(id=>!p.hand.includes(id)))return false;
+ const used=new Set(),pairs=[],discard=[],back=clean({});
+ for(const id of ids){
+  const to=map[id],q=to&&S.players.find(o=>o!==p&&o.held[to]);
+  if(to){
+   if(!q||used.has(to)||p.held[id])return false;
+   used.add(to);pairs.push({id,to,q});
+  }else discard.push(id);
+ }
+ for(const {id,to,q} of pairs){
+  p.hand[p.hand.indexOf(id)]=to;q.hand[q.hand.indexOf(to)]=id;
+  q.held[id]=q.held[to];delete q.held[to];
+ }
+ for(const id of discard){
+  const x=p.held[id];if(x){back[x.a]+=x.n;delete p.held[id];}
+  p.hand.splice(p.hand.indexOf(id),1);S.discard.push(id);
+ }
+ gain(back);
+ for(const id of discard)p.hand.push(drawCard());
+ const a=randomBasicMana();
+ record(p,ids.length+'枚交換 '+ICONS[a]+'＋1',[
+ ...pairs.map(({id,to,q})=>q.name+'と '+label(id)+' → '+label(to)),
+ discard.length?'捨て札 '+discard.map(label).join(' '):'',weightedMana(back)?'共有に戻す '+expr(back):''
+ ].filter(Boolean).join(' / '));return true;
+}
+function cast(p,ids,cost,sharedFirst=false){
+ const a=CARDS[ids[0]].attr,l=ids.length,sp=spellSpec(a,l);
+ if(new Set(ids).size!==l||ids.some(id=>p.held[id]||!p.hand.includes(id)||CARDS[id].attr!==a)||!payments(p,sp).some(v=>expr(v)===expr(cost)))return false;
+ const rest={...cost};
+ if(sharedFirst)for(const k of ATTRS){const n=Math.min(rest[k],S.pool[k]);rest[k]-=n;S.pool[k]-=n;}
+ for(const [id,x] of Object.entries(p.held).sort((a,b)=>a[1].n-b[1].n)){
+  const n=Math.min(rest[x.a],x.n);rest[x.a]-=n;x.n-=n;
+  if(!x.n){delete p.held[id];p.hand.splice(p.hand.indexOf(id),1);S.discard.push(id);}
+ }
+ pay(rest);gain(sp.gain);
+ p.hand=p.hand.filter(id=>!ids.includes(id));S.discard.push(...ids);p.uses[a]++;
+ record(p,a+'魔法 Lv'+l,expr(cost)+' → '+expr(sp.gain));return true;
+}
+function decide(p){
+ const hand=free(p),counts=countsOf(hand),t=mana(),target=EXTREMES[p.targetId].cost;
+ let best=1,move=null;
+ for(const a of ATTRS)for(let lv=1;lv<=Math.min(3,counts[a]);lv++){
+  const sp=spellSpec(a,lv);
+  for(const cost of payments(p,sp)){
+   const after={...t};for(const k of ATTRS)after[k]+=sp.gain[k]-cost[k];
+   const score=stateValue(p,after)-stateValue(p,t)+.3*(weightedMana(sp.gain)-weightedMana(cost))-.25*lv+(canPay(after,target)?10000:0);
+   if(score>best){best=score;move=()=>cast(p,hand.filter(id=>CARDS[id].attr===a).slice(0,lv),cost);}
+  }
+ }
+ const val=id=>cardValue(p,CARDS[id].attr,counts[CARDS[id].attr]);
+ hand.sort((a,b)=>val(a)-val(b));
+ const rem={...S.pool},plan={};let score=0;
+ for(const id of hand){
+  let top=0,pick;
+  for(const a of Object.keys(target)){
+   const n=Math.min(rem[a],capacity(id,a)),v=n*(BASICS.includes(a)?2.5:5)-.65*val(id);
+   if(v>top){top=v;pick={a,n};}
+  }
+  if(pick){plan[id]=pick;rem[pick.a]-=pick.n;score+=top;}
+ }
+ if(score>best)return reserve(p,plan);
+ if(move)return move();
+ const ids=hand.slice(0,2),map={},opts=S.players.filter(q=>q!==p).flatMap(q=>Object.keys(q.held));
+ for(const id of ids){
+  let top=2;
+  for(const to of opts){
+   const a=CARDS[to].attr,v=cardValue(p,a,counts[a]+1)-val(id);
+   if(a!==CARDS[id].attr&&v>top){top=v;map[id]=to;}
+  }
+  if(map[id])opts.splice(opts.indexOf(map[id]),1);
+ }
+ if(hand.length<=2)ids.push(Object.keys(p.held)[0]);
+ return trade(p,ids,map);
 }
 function botAct(p){
- if(S.phase!=='bot')return;
- const choice=bestBotSpell(p);
- if(choice&&choice.score>1){
-  consumeSpell(p,choice.attr,choice.level);
-  p.last=`${choice.attr}魔法 Lv${choice.level}`;
-  p.history.push({round:roundNo(),text:`${choice.attr}魔法 Lv${choice.level}を使用`});
-  log(`${p.name}：${choice.attr}魔法 Lv${choice.level}（${expr(spellSpec(choice.attr,choice.level).cost)} → ${expr(spellSpec(choice.attr,choice.level).gain)}）`,'bot');
- }else{
-  const idx=botExchangeIndices(p);
-  if(idx.length)exchangeCards(p,idx,true);
-  else doPass(p,true);
- }
- render();setTimeout(advanceTurn,900);
+ if(S.phase!=='bot'||p!==currentPlayer())return;
+ decide(p);render();later(advanceTurn,900);
 }
-function exchangeCards(p,indices,isBot){
- if(indices.length<1||indices.length>6||new Set(indices).size!==indices.length)return false;
- if(indices.some(i=>i<0||i>=p.hand.length))return false;
- const old=indices.map(i=>p.hand[i]);
- for(const i of indices.slice().sort((a,b)=>b-a))p.hand.splice(i,1);
- S.discard.push(...old);
- const incoming=[];
- for(let i=0;i<old.length;i++){const id=drawCard();if(id){p.hand.push(id);incoming.push(id);}}
- const mana=randomBasicMana();
- p.lastDiscard=old.map(id=>CARDS[id].attr).join('・');
- p.last=`${old.length}枚交換　${ICONS[mana]}1`;
- p.history.push({round:roundNo(),text:`${old.map(id=>CARDS[id].attr).join('・')}を交換、${mana}＋1`});
- log(`${p.name}：${old.length}枚交換 → ${incoming.map(id=>CARDS[id].attr).join('・')||'なし'} / ${mana}＋1`,isBot?'bot':'human');
- return true;
-}
+function later(fn,ms){const game=S;setTimeout(()=>{if(game===S)fn();},ms);}
 function doPass(p,isBot){
  p.last='パス';p.history.push({round:roundNo(),text:'パス'});
  log(`${p.name}：パス`,isBot?'bot':'human');
@@ -739,26 +633,71 @@ function doPass(p,isBot){
 function chosenSpell(p){
  const indices=[...handSelected].sort((a,b)=>a-b);
  if(indices.length<1||indices.length>3)return null;
+ if(indices.some(i=>p.held[p.hand[i]]))return null;
  const attr=CARDS[p.hand[indices[0]]]?.attr;
  if(!attr||indices.some(i=>CARDS[p.hand[i]]?.attr!==attr))return null;
  return {attr,level:indices.length,indices};
 }
+const selectedIds=p=>[...handSelected].map(i=>p.hand[i]);
+function promptMove(title,body,update,commit){
+ const dlg=$('move');
+ dlg.innerHTML='<h3>'+title+'</h3><section>'+body+'</section><p id="feedback"></p><footer><button class="btn" id="back">戻る</button><button class="btn primary" id="ok">確定</button></footer>';
+ $('back').onclick=()=>dlg.close();
+ dlg.onchange=()=>{$('ok').disabled=!update();};
+ $('ok').onclick=()=>{if(update()&&commit()){dlg.close();advanceTurn();}};
+ dlg.onchange();dlg.showModal();
+}
+function humanReserve(){
+ const p=currentPlayer(),ids=selectedIds(p),plan={};
+ const rows=ids.map((id,i)=>{
+  const choices=ATTRS.flatMap(a=>Array.from({length:Math.min(S.pool[a],capacity(id,a))},(_,j)=>'<option value="'+a+(j+1)+'">'+a+' × '+(j+1)+'</option>'));
+  return '<label>'+label(id)+'魔法<select id="pick'+i+'"><option value="">マナを選択</option>'+choices.join('')+'</select></label>';
+ });
+ promptMove('公開してマナを確保','同属性なら上限＋1。後から追加はできません。'+rows.join(''),()=>{
+  const left={...S.pool};let valid=true;
+  ids.forEach((id,i)=>{
+   const [a,num]=$('pick'+i).value;if(!a){valid=false;return;}
+   plan[id]={a,n:+num};left[a]-=+num;
+  });
+  const low=ATTRS.filter(a=>left[a]<0);
+  $('feedback').textContent=low.length?low.join('・')+'が不足しています':'残る共有マナ　'+expr(left);
+  return valid&&!low.length;
+ },()=>reserve(p,plan));
+}
 function humanCast(){
- if(S.phase!=='human')return;
- const p=S.players[0],choice=chosenSpell(p);
- if(!choice||!canPay(S.pool,spellSpec(choice.attr,choice.level).cost))return;
- if(!consumeSpell(p,choice.attr,choice.level,null,choice.indices))return;
- p.last=`${choice.attr}魔法 Lv${choice.level}`;
- p.history.push({round:roundNo(),text:`${choice.attr}魔法 Lv${choice.level}を使用`});
- log(`あなた：${choice.attr}魔法 Lv${choice.level}（${expr(spellSpec(choice.attr,choice.level).cost)} → ${expr(spellSpec(choice.attr,choice.level).gain)}）`,'human');
- handSelected.clear();advanceTurn();
+ const p=currentPlayer(),ch=chosenSpell(p);if(!ch)return;
+ const sp=spellSpec(ch.attr,ch.level),ways=payments(p,sp),ids=selectedIds(p);
+ if(!ways.length)return;
+ const source=ways.some(c=>Object.values(p.held).some(x=>c[x.a]&&S.pool[x.a]));
+ if(!sp.flex&&!source){if(cast(p,ids,ways[0]))advanceTurn();return;}
+ const options=ways.map((v,i)=>{
+  const extra=clean({});for(const a of ATTRS)extra[a]=v[a]-sp.cost[a];
+  return '<option value="'+i+'">'+expr(extra)+'</option>';
+ });
+ promptMove(ch.attr+'魔法 Lv'+ch.level,'固定 '+expr(sp.cost)+'　→　生成 '+expr(sp.gain)+
+ (sp.flex?' <p>1枠につき複合1個か基礎2個</p>':'')+
+ '<label '+(!sp.flex?'style="display:none"':'')+'>任意'+sp.flex+'枠<select id="extra">'+options.join('')+'</select></label>'+
+ '<label id="src">優先<select id="priority"><option>保有から</option><option>共有から</option></select></label>',()=>{
+  const cost=ways[$('extra').selectedIndex],av=mana(p),own=clean({}),pool=clean({});
+  $('src').style.display=ATTRS.some(a=>av[a]>S.pool[a]&&cost[a]&&S.pool[a])?'flex':'none';
+  for(const a of ATTRS){
+   own[a]=$('priority').selectedIndex?Math.max(0,cost[a]-S.pool[a]):Math.min(cost[a],av[a]-S.pool[a]);pool[a]=cost[a]-own[a];
+  }
+  $('feedback').textContent='消費　共有 '+expr(pool)+' ／ 保有 '+expr(own);return true;
+ },()=>cast(p,ids,ways[$('extra').selectedIndex],$('priority').selectedIndex===1));
 }
 function humanDraw(){
- if(S.phase!=='human'||!handSelected.size)return;
- if(exchangeCards(S.players[0],[...handSelected],false)){
-  handSelected.clear();advanceTurn();
- }
+ const p=currentPlayer(),ids=selectedIds(p),map={};
+ const opts=S.players.slice(1).flatMap(q=>Object.keys(q.held).map(id=>'<option value="'+id+'">'+q.name.slice(-1)+'　'+label(id)+'魔法 '+ICONS[q.held[id].a]+q.held[id].n+'</option>'));
+ if(!opts.length&&!ids.some(id=>p.held[id])){if(trade(p,ids))advanceTurn();return;}
+ const rows=ids.map((id,i)=>'<label>'+label(id)+'魔法'+(p.held[id]?'　'+ICONS[p.held[id].a]+p.held[id].n+'を共有に戻し山札から引く':'<select id="pick'+i+'"><option value="">山札から引く</option>'+opts.join('')+'</select>')+'</label>');
+ promptMove('交換先を選択','相手の公開札と入れ替えても、マナは相手に残ります。'+rows.join(''),()=>{
+  ids.forEach((id,i)=>map[id]=$('pick'+i)?.value);
+  const picks=Object.values(map).filter(Boolean),ok=new Set(picks).size===picks.length;
+  $('feedback').textContent=ok?'交換後、共有にランダムな基礎マナ＋1':'同じ公開札は2回選べません';return ok;
+ },()=>trade(p,ids,map));
 }
+$('holdBtn').onclick=humanReserve;
 function humanPass(){
  if(S.phase!=='human')return;
  doPass(S.players[0],false);handSelected.clear();advanceTurn();
@@ -772,13 +711,13 @@ function advanceTurn(){
  S.turnSeat=(S.turnSeat+1)%4;S.turnNo++;S.phase='playing';
  S.extremeReady=false;handSelected.clear();
  render();
- setTimeout(startTurn,260);
+ later(startTurn,260);
 }
 
 function humanExtreme(){
  const p=S.players[0];
  if(S.phase!=='human'||S.turnSeat!==0||!S.extremeReady)return;
- if(!canPay(S.pool,clean(EXTREMES[p.targetId].cost)))return;
+ if(!canPay(mana(),clean(EXTREMES[p.targetId].cost)))return;
  win(p,'極大魔法を発動');
 }
 function win(p,reason){
@@ -792,16 +731,16 @@ function win(p,reason){
 }
 
 function cardElement(c,forHand=true,index=null,displayLevel=1){
- const el=document.createElement('div');el.className='card';
+ const el=document.createElement('div');el.className='card';el.tabIndex=0;el.setAttribute('role','button');el.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();el.click()}};
  const p=S?.players?.[0];
  let level=displayLevel;
  if(forHand&&p){
-  const anyPlayable=Array.from({length:maxLevel(p,c.attr)},(_,i)=>i+1).some(lv=>canPay(S.pool,spellSpec(c.attr,lv).cost));
+  const anyPlayable=Array.from({length:maxLevel(p,c.attr)},(_,i)=>i+1).some(lv=>payments(p,spellSpec(c.attr,lv)).length);
   el.classList.add(anyPlayable?'playable':'unplayable');
   if(handSelected.has(index))el.classList.add('selected');
  }
  const sp=spellSpec(c.attr,level);
- el.innerHTML=`<div class="card-name" style="color:${COLORS[c.attr]}">${c.attr}魔法 <span style="float:right;color:var(--text);font-size:12px">Lv${level}</span></div><div class="card-part card-cost"><div class="card-part-label">消費</div><div class="expr">${exprTags(sp.cost)}</div></div><div class="card-part card-gain"><div class="card-part-label">生成</div><div class="expr">${exprTags(sp.gain)}</div></div>`;
+ el.innerHTML=`<div class="card-name" style="--ink:${COLORS[c.attr]}">${mark(c.attr)}${c.attr}魔法 <span >Lv${level}</span></div><div class="card-part card-cost"><div class="card-part-label">消費${sp.flex?'<br>任意'+sp.flex+'':''}</div><div class="expr">${exprTags(sp.cost)}</div></div><div class="card-part card-gain"><div class="card-part-label">生成</div><div class="expr">${exprTags(sp.gain)}</div></div>`;
  return el;
 }
 
@@ -810,7 +749,7 @@ function renderMana(){
  $('manaGrid').innerHTML='';
  for(const a of ATTRS){
   const d=document.createElement('div');d.className='mana';d.style.setProperty('--c',COLORS[a]);
-  d.innerHTML=`<div class="mana-name" title="${a}">${ICONS[a]}</div><div class="mana-num">${S.pool[a]}</div>`;
+  d.innerHTML=`<div class="mana-name" title="${a}">${mark(a)}${a}</div><div class="mana-num">${S.pool[a]}</div><small>${mana(S.players[0])[a]>S.pool[a]?'＋'+(mana(S.players[0])[a]-S.pool[a]):''}</small>`;
   $('manaGrid').appendChild(d);
  }
 }
@@ -827,8 +766,9 @@ function renderBots(){
   d.className='player'+(S.turnSeat===i&&S.phase!=='mulligan'?' active':'');
   d.tabIndex=0;d.setAttribute('role','button');d.setAttribute('aria-label',`${p.name}の行動履歴`);
   d.onclick=()=>showHistory(i);d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showHistory(i);}};
-  const discard=p.lastDiscard?`　捨 ${p.lastDiscard}`:'';
-  d.innerHTML=`<div class="player-name">${p.name}</div><div class="player-meta">${p.hand.length}枚${discard}</div><div class="last-action">${p.last}</div>`;
+  const discard=Object.keys(p.held).map(id=>ICONS[CARDS[id].attr]).join('');
+  const bank=clean({});for(const x of Object.values(p.held))bank[x.a]+=x.n;
+  d.innerHTML=`<div class="player-name">${p.name}</div><div class="player-meta">${discard?'公開 '+discard:'公開なし'}${discard?'<br>保有 '+expr(bank):''}</div><div class="last-action">${p.last}</div>`;
   $('botPlayers').appendChild(d);
  }
 }
@@ -836,7 +776,10 @@ function showHistory(seat){
  const p=S.players[seat];
  $('historyTitle').textContent=`${p.name}の行動履歴`;
  const box=$('historyList');box.replaceChildren();
- if(!p.history.length){box.textContent='まだ記録がありません。';}
+ for(const [id,m] of Object.entries(p.held)){
+  const row=document.createElement('div');row.className='history-entry';row.textContent='公開中　'+label(id)+'魔法　保有 '+m.a+' × '+m.n;box.append(row);
+ }
+ if(!p.history.length&&!Object.keys(p.held).length){box.textContent='まだ記録がありません。';}
  for(const item of p.history){
   const d=document.createElement('div');d.className='history-entry';
   const r=document.createElement('div');r.className='history-round';r.textContent=`R${item.round}`;
@@ -854,14 +797,14 @@ function renderTarget(){
  let html='<div class="target-status">';
  for(const a of ATTRS){
   const n=e.cost[a]||0;if(!n)continue;
-  const have=S.pool[a]||0;
-  html+=`<div class="need ${have>=n?'met':''}"><span style="color:${COLORS[a]}" title="${a}">${ICONS[a]}</span> <strong>${have}</strong> / ${n}</div>`;
+  const have=mana()[a]||0;
+  html+=`<div style="--progress:${Math.min(100,have/n*100)}%" class="need ${have>=n?'met':''}"><span style="color:${COLORS[a]}" title="${a}">${mark(a)}${a}</span> <strong>${have}</strong> / ${n}</div>`;
  }
  html+='</div>';
  $('targetPanel').innerHTML=html;
  const ready=S.phase==='human'&&S.turnSeat===0&&S.extremeReady;
  section.classList.toggle('extreme-ready',ready);
- section.onclick=ready?humanExtreme:null;
+ $('targetPanel').innerHTML+=ready?'<b>発動する</b>':'';section.onclick=ready?humanExtreme:null;
 }
 function renderHand(){
  const p=S.players[0];
@@ -872,6 +815,12 @@ function renderHand(){
   const selected=handSelected.has(i);
   const display=handPreviewLevel==='auto'?(selected&&choice?choice.level:1):Number(handPreviewLevel);
   const el=cardElement(c,true,i,display);
+
+  const slot=p.held[id];
+  if(slot){
+   el.classList.add('locked');
+   el.innerHTML='<div class="card-name">'+label(id)+'魔法</div><div class="vault">公開中<b>'+slot.a+' × '+slot.n+'</b>交換で解除</div>';
+  }
   if(handPreviewLevel!=='auto')el.classList.add('preview-only');
   if(selected){
    el.classList.add('hand-selected');
@@ -896,19 +845,19 @@ function renderHand(){
  $('castBtn').textContent='使用';
  $('drawBtn').textContent='交換';
  $('passBtn').textContent='スキップ';
- $('cancelBtn').textContent='キャンセル';
- $('castBtn').disabled=!isHuman||!choice||!canPay(S.pool,sp.cost);
+ $('cancelBtn').textContent='解除';
+ const hasHeld=selectedIds(p).some(id=>p.held[id]);
+ $('holdBtn').disabled=!isHuman||!n||hasHeld||Object.values(S.pool).reduce((a,b)=>a+b,0)<n;
+ $('castBtn').disabled=!isHuman||!choice||!payments(p,sp).length;
  $('drawBtn').disabled=!isHuman||!n;
  $('passBtn').disabled=!isHuman;
  $('cancelBtn').disabled=!isHuman||!n;
- let reason='';
- if(isHuman&&n&&!choice)reason=n>3?'使用は同属性3枚まで':'使用は同じ属性を選択';
- else if(isHuman&&choice&&!canPay(S.pool,sp.cost)){
-  const miss=ATTRS.filter(a=>(sp.cost[a]||0)>S.pool[a]).map(a=>`${ICONS[a]}${(sp.cost[a]||0)-S.pool[a]}`);
-  reason=`Lv${choice.level} マナ不足：${miss.join('、')}`;
- }
+ let reason=isHuman&&!n?'手札を選んでください':'';if(isHuman&&n&&selectedIds(p).some(id=>p.held[id]))reason='公開中の札は交換で解除できます';
+ else if(isHuman&&n&&!choice)reason='魔法の使用は同属性3枚まで';
+ else if(isHuman&&choice&&!payments(p,sp).length)reason=choice.attr+' Lv'+choice.level+'　マナ不足　必要 '+expr(sp.cost)+(sp.flex?' ＋任意'+sp.flex+'枠':'');
+ else if(isHuman&&choice)reason=choice.attr+'魔法 Lv'+choice.level+'　'+expr(sp.cost)+(sp.flex?'＋任意'+sp.flex:'')+' → '+expr(sp.gain);
  $('reason').textContent=reason;
- $('reason').style.display=reason?'block':'none';
+ $('reason').style.display='block';
 }
 
 function renderTurn(){
@@ -923,7 +872,7 @@ function closeDiscard(){$('discardOverlay').classList.add('hidden');$('discardBt
 $('discardCloseBtn').onclick=closeDiscard;
 $('discardOverlay').onclick=e=>{if(e.target.id==='discardOverlay')closeDiscard();};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('discardOverlay').classList.contains('hidden'))closeDiscard();});
-$('newGameBtn').onclick=newGame;
+$('newGameBtn').onclick=()=>{if(confirm('今の対戦を終了して、新しく始めますか？'))newGame()};
 $('historyCloseBtn').onclick=closeHistory;
 $('historyOverlay').onclick=e=>{if(e.target.id==='historyOverlay')closeHistory();};
 $('helpBtn').onclick=()=>{$('helpOverlay').classList.remove('hidden');};
@@ -946,3 +895,4 @@ newGame();
 </script>
 </body>
 </html>
+
