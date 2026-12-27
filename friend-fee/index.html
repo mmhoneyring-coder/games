@@ -3382,6 +3382,28 @@ button:disabled{opacity:.5!important;cursor:default!important}
 #resultContent .actions button,#memoryContent .memory-replay{min-height:44px;font-size:14px;padding:8px 11px}
 @media(max-width:360px){#epilogue{padding:8px}#epCard .ep-controls{gap:2px}#epilogue button{padding:5px}#epLines{min-height:182px}#resultContent .ep-record{grid-template-columns:38% 1fr;gap:8px}}
 
+/* Keep both fees visible and all four touch targets the same size. */
+.friend-controls button[data-act="unpaid"]:not(.selected){
+  background:#ece5da!important;border-color:#d8cdbd!important;color:#5b504b!important
+}
+.friend-controls button[data-act="release"]:not(.selected){
+  background:transparent!important;border-color:transparent!important;color:#854b46!important
+}
+.friend-controls button[data-act].selected{
+  background:#50466f!important;border-color:#39314f!important;color:#fff!important;font-weight:700
+}
+.friend-controls button:focus-visible{outline:2px solid #906624;outline-offset:1px}
+#topStats .hero-xp{display:inline-flex!important;min-width:0!important;min-height:28px!important;font:inherit;font-size:12px!important;padding:2px 3px!important;color:inherit!important;background:transparent!important;border:0!important;cursor:pointer}
+#topStats .hero-xp,#app .person-abilities .info-chip[data-info-kind],#candidateOverlay .person-abilities .info-chip[data-info-kind]{text-decoration:underline dotted!important;text-underline-offset:3px;text-decoration-color:currentColor!important}
+#candidateOverlay .modal{display:flex;flex-direction:column;overflow:hidden}
+#candidateOverlay .modal-head,#partyOverview{flex:none}
+#partyOverview{padding:6px 8px;background:#eee7d9;color:#34304f;font-size:13px;font-weight:700;border-bottom:1px solid #bfae92}
+.partyNames{font-size:12px;white-space:nowrap;overflow-x:auto;line-height:1.8;font-weight:500}
+#candidateContent{min-height:0;overflow:auto;overscroll-behavior:contain}
+#main .plan-summary-grid{display:flex;flex-wrap:wrap;gap:5px}
+#main .plan-stat{flex:1 0 auto;gap:6px}
+#main .friend:not(.party):not(.plan):not(.warn),#candidateContent .candidate:not(.selected-card){background-color:#fffaf1!important}
+#main .notice{margin:0;padding:6px;font-size:12px;text-wrap:balance}
 </style>
 </head>
 <body><div id="app"><div class="game">
@@ -3396,7 +3418,7 @@ button:disabled{opacity:.5!important;cursor:default!important}
 </div></div></div></section>
 <section id="result" class="screen"><div class="resultbox" id="resultContent"></div></section>
 </main></div></div>
-<div id="candidateOverlay" class="overlay"><div class="modal"><div class="modal-head" style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h2 style="margin:0">このターンの候補</h2><button class="secondary" id="closeCandidates">閉じる</button></div><div id="candidateContent"></div></div></div>
+<div id="candidateOverlay" class="overlay"><div class="modal"><div class="modal-head" style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h2 style="margin:0">このターンの候補</h2><button class="secondary" id="closeCandidates">閉じる</button></div><div id="partyOverview"></div><div id="candidateContent"></div></div></div>
 <div id="turnOverlay" class="overlay"><div id="turnModal" class="modal turn-modal"><div id="turnKicker" class="turn-kicker"></div><h2 id="turnTitle" class="turn-title"></h2><div id="turnBody" class="turn-body"></div><div class="tap-hint" id="turnNext"></div></div></div>
 <dialog id="openingHelp" style="max-width:min(340px,90vw);border:2px solid #8c714e;border-radius:8px;background:#f8efd9;color:#49362d;padding:20px"><h2>遊び方</h2><p>友達候補から仲間を選び、クエストに同行してもらいましょう。所持金と友好値を確認しながら、卒業を目指します。</p><p>準備画面の進行状況は自動保存されます。</p><button id="closeOpeningHelp" class="secondary">閉じる</button></dialog><div id="prologueOverlay" class="overlay flow-overlay"><div class="modal flow-modal prologue-modal"><div id="proScene"></div><div id="proText" class="prologue-text"></div><div class="pro-controls"><button class="secondary" id="proSkip">スキップ</button><button id="proNext">次へ</button></div></div></div>
 <div id="diceOverlay" class="overlay flow-overlay"><div class="modal flow-modal dice-modal"><div class="dice-area"><h2 id="diceTitle"></h2><div id="diceInfo"></div><div id="diceGrid" class="dice-grid"></div><div id="rollDice" class="tap-hint">ダイスを振る</div><div id="questResult"></div></div></div></div>
@@ -4056,12 +4078,12 @@ button:disabled{opacity:.5!important;cursor:default!important}
     let pop = document.getElementById('infoPopover'),
     kind = target ?. dataset.infoKind,
     label = target ?. dataset.infoLabel,
-    desc = INFO_DESCRIPTIONS[kind] ?.[label];
+    desc = kind==='hero'?heroProgress():INFO_DESCRIPTIONS[kind] ?.[label];
     if (! pop || ! desc)
     return;
     document.querySelectorAll('.info-chip.tip-active').forEach(x => x.classList.remove('tip-active'));
     target.classList.add('tip-active');
-    pop.innerHTML = `<div class="tip-kind">${kind==='attr'?'属性':kind==='passive'?'友達効果':kind==='combo'?'コンボ':kind==='status'?'状態':'能力'}</div><strong>${label}</strong><div>${desc}</div>`;
+    pop.innerHTML = `<div class="tip-kind">${kind==='hero'?'主人公':kind==='attr'?'属性':kind==='passive'?'友達効果':kind==='combo'?'コンボ':kind==='status'?'状態':'能力'}</div><strong>${label}</strong><div>${desc}</div>`;
     pop.classList.add('open');
     INFO_POPOVER_TARGET = target;
     INFO_POPOVER_PINNED = pinned;
@@ -5341,7 +5363,9 @@ button:disabled{opacity:.5!important;cursor:default!important}
     if (G)
     topStats()
   }
+  let turnNotices=null;
   function log(t) {
+    if(turnNotices)turnNotices.push(t);
     G.log.unshift(t);
     G.log = G.log.slice(0, 100);
     renderLog()
@@ -5419,7 +5443,7 @@ button:disabled{opacity:.5!important;cursor:default!important}
   function topStats() {
     if (! G)
     return;
-    document.getElementById('topStats').innerHTML = `<span class="pill">${G.introPrep?'導入':Math.min(G.turn,20)+'/20'}</span><span class="pill money">￥${G.money}</span><span class="pill income-pill" title="現在の編成での定期収入">収入 +￥${regularIncome()}</span><span class="pill">戦${G.hero.stats[0]} 知${G.hero.stats[1]} 探${G.hero.stats[2]}</span><span class="pill gift-pill ${G.gifts.length?'has-items':''}" title="${giftInventoryText()}">🎁 ×${G.gifts.length}</span>`
+    document.getElementById('topStats').innerHTML = `<span class="pill">${G.introPrep?'導入':Math.min(G.turn,20)+'/20'}</span><span class="pill money">￥${G.money}</span><span class="pill income-pill" title="現在の編成での定期収入">収入 +￥${regularIncome()}</span><span class="pill info-chip hero-xp" data-info-kind="hero" data-info-label="技能別の経験値" tabindex="0" role="button" aria-label="主人公の経験値を確認">戦${G.hero.stats[0]} 知${G.hero.stats[1]} 探${G.hero.stats[2]}</span><span class="pill gift-pill ${G.gifts.length?'has-items':''}" title="${giftInventoryText()}">🎁 ×${G.gifts.length}</span>`
   }
   // ===== Random gameplay builds for fixed characters =====
   function sum3(a) {
@@ -6361,8 +6385,8 @@ button:disabled{opacity:.5!important;cursor:default!important}
       log('噂：「そういえば、途中に中間試験、最後に卒業試験があるらしい」');
       handled = true
     }
-    if (G.turn === 8) {
-      log(`噂：中間試験は「${SK[G.midtermSkills[0]]}」と「${SK[G.midtermSkills[1]]}」らしい。`);
+    if (G.turn === 7) {
+      log(examNotice());
       handled = true
     }
     if (G.pendingForced.length) {
@@ -6426,9 +6450,12 @@ button:disabled{opacity:.5!important;cursor:default!important}
     G.comboDelta = [];
     TURN_FLOW = [];
     TURN_FLOW_INDEX = 0;
-    let beforeRumor = G.log.length;
+    turnNotices = [];
     processRumorPhase();
-    let rumorLines = G.log.slice(0, G.log.length - beforeRumor).reverse(),
+    if(G.turn===15) log(examNotice());
+    let rumorLines = turnNotices;
+    turnNotices=null;
+    let
     progress = `${G.turn}/20`;
     if (rumorLines.length)
     TURN_FLOW.push( {
@@ -6546,10 +6573,31 @@ button:disabled{opacity:.5!important;cursor:default!important}
     return '<div class="avatar" data-character-id="' + assetId + '" title="' + name + '"' + style + '>' + image + fallback + '</div>';
   }
   // ===== Planning UI and card renderers =====
+  function examNotice(){
+    if(G.turn>=7 && G.turn<10)return '中間試験（10ターン目）　'+G.midtermSkills.map(i=>SK[i]).join('・')+' 各3成功';
+    if(G.turn>=15 && G.turn<20)return '卒業試験（20ターン目）　戦闘・知識・探索 各6成功';
+    return '';
+  }
+  function questXp(q,party){
+    const xp=[0,0,0];
+    if(!q || q.kind==='graduation')return xp;
+    const mult=1+party.filter(p=>p.qAbility==='経験共有').length*CFG.passives.expShare;
+    q.skills.forEach((s,i)=>xp[s]=Math.ceil((q.xpShares?.[i]||0)*mult));
+    return xp;
+  }
+  function heroProgress(){
+    const xp=questXp(G.selectedQuest,G.people.filter(p=>(p.isFriend||p.plannedJoin)&&p.party));
+    const th=CFG.hero.xpThresholds;
+    return SK.map((name,i)=>{
+      const lv=G.hero.stats[i],now=G.hero.xp[i],need=th[lv+1]-now;
+      return name+' '+lv+'　'+(lv>=6?'上限':now+' EXP　あと'+need+(xp[i]?'　+'+xp[i]+(xp[i]>=need?' ↑':''):''));
+    }).join('<br>')+(xp.some(Boolean)?'<br><small>＋は選択中のクエストで獲得予定</small>':'');
+  }
   function renderMain() {
     reconcileVisibility();
     topStats();
-    let msg = G.turn === 8 ? `<div class="notice">中間試験：${SK[G.midtermSkills[0]]} 3成功 ＋ ${SK[G.midtermSkills[1]]} 3成功</div>`: '';
+    const exam=examNotice();
+    let msg=exam?'<div class="notice">'+exam+'</div>':'';
     document.getElementById('notice').innerHTML = msg;
     renderQuest();
     renderFriends();
@@ -6703,9 +6751,9 @@ button:disabled{opacity:.5!important;cursor:default!important}
     rights = G.people.filter(p => p.isFriend && growthRights(p).length).reduce((n, p) => n + growthRights(p).length, 0),
     introReady = ! G.introPrep ||(G.initial.plannedJoin && G.initial.party),
     comboDelta = G.comboDelta ||[];
-    document.getElementById('planSummary').innerHTML = `<div class="plan-summary-grid"><div class="plan-stat"><span>加入</span><strong>${joins.length}人</strong></div><div class="plan-stat"><span>同行</span><strong>${party.length}人</strong></div><div class="plan-stat plan-stat-wide"><span>更新 / 未払い / 解除</span><strong>${renew.length} / ${unpaid.length} / ${release.length}</strong></div>${rights?`<div class="plan-stat"><span>未使用の成長</span><strong>${rights}回</strong></div>`:''}</div>${comboDelta.length?`<div class="plan-combo-delta"><div class="plan-combo-title">編成コンボの変化</div>${comboDelta.map(x=>`<div class="plan-combo-item ${x.tone}">${x.text}</div>`).join('')}</div>`:''}`;
+    document.getElementById('planSummary').innerHTML = `<div class="plan-summary-grid"><div class="plan-stat"><span>加入</span><strong>${joins.length}人</strong></div><div class="plan-stat plan-stat-wide"><span>更新 / 未払い / 解除</span><strong>${renew.length} / ${unpaid.length} / ${release.length}</strong></div>${rights?`<div class="plan-stat"><span>未使用の成長</span><strong>${rights}回</strong></div>`:''}</div>${comboDelta.length?`<div class="plan-combo-delta"><div class="plan-combo-title">編成コンボの変化</div>${comboDelta.map(x=>`<div class="plan-combo-item ${x.tone}">${x.text}</div>`).join('')}</div>`:''}`;
     let pc = document.getElementById('planCost');
-    pc.innerHTML = `<strong>必要 ￥${cost}</strong><span>所持 ￥${G.money}　同行 ${party.length}人</span>`;
+    pc.innerHTML = `<strong>必要 ￥${cost}</strong><span>同行 ${party.length}人</span>`;
     pc.classList.toggle('bad',cost>G.money);
     pc.classList.toggle('good', cost <= G.money);
     document.getElementById('commitTurn').disabled = ! G.selectedQuest || cost > G.money || ! introReady
@@ -6724,7 +6772,7 @@ button:disabled{opacity:.5!important;cursor:default!important}
     return `<span>成功見込み</span><span class="quest-chance-meter"><i style="width:${pct}%"></i></span><strong>約${pct}%</strong>`;
   }
   function questCandidateHtml(q, i) {
-    return `<div class="candidate ${G.selectedQuest===q?'selected-card':''}"><h3>${questDisplayName(q)}</h3><div class="candidate-req">${q.skills.map((s,k)=>`<span class="badge">${SK[s]} ${q.needs[k]}成功</span>`).join('')}</div>${q.kind==='graduation'?'':`<div class="candidate-reward"><span>報酬 ¥${questRewardTotal(q)}</span>${q.gifts?.length?`<span>🎁 ${q.gifts.length}</span>`:''}</div>`}<div class="quest-chance">${questChanceHtml(q)}</div><button class="secondary ${G.selectedQuest===q?'selected':''}" data-q="${i}">${G.selectedQuest===q?'選択中':'選択'}</button></div>`
+    return `<div class="candidate ${G.selectedQuest===q?'selected-card':''}"><h3>${q.kind==='normal'&&q.skills.length>1?q.skills.map(i=>SK[i]).join('＋'):questDisplayName(q)}</h3><div class="candidate-req">${q.skills.map((s,k)=>`<span class="badge">${SK[s]} ${q.needs[k]}成功</span>`).join('')}</div>${q.kind==='graduation'?'':`<div class="candidate-reward"><span>報酬 ¥${questRewardTotal(q)}</span>${q.gifts?.length?`<span>🎁 ${q.gifts.length}</span>`:''}</div>`}<div class="quest-chance">${questChanceHtml(q)}</div><button class="secondary ${G.selectedQuest===q?'selected':''}" data-q="${i}">${G.selectedQuest===q?'選択中':'選択'}</button></div>`
   }
   function friendCandidateHtml(p, party) {
     let f = offerFriendship(p),
@@ -6748,6 +6796,8 @@ button:disabled{opacity:.5!important;cursor:default!important}
     qs = G.questCandidates.slice(0, visibleQuestCount()),
     fs = G.friendCandidates.slice(0, visibleFriendCount()),
     party = G.people.filter(p =>(p.isFriend || p.plannedJoin) && p.party);
+    const cost=planCost(),overview=document.getElementById('partyOverview');
+    overview.innerHTML='<div>必要 ￥'+cost+'　残り ￥'+(G.money-cost)+'</div><div class="partyNames">同行 '+party.length+'人　'+party.map(p=>escapeHtml(p.name)).join('・')+'</div>';
     let questHtml = qs.map(questCandidateHtml).join('');
     let friendHtml = fs.map(p => friendCandidateHtml(p, party)).join('');
     el.innerHTML = `<div class="candidate-sections"><section class="candidate-section"><h3>クエスト候補</h3><div class="cand-grid quest-grid">${questHtml||'<div class="muted">候補なし</div>'}</div></section><section class="candidate-section"><h3>新規友達候補</h3><div class="cand-grid friend-cand-grid">${friendHtml||'<div class="muted">候補なし</div>'}</div></section></div>`;
@@ -7422,9 +7472,9 @@ button:disabled{opacity:.5!important;cursor:default!important}
   function gainXp(q, party) {
     if (q.kind === 'graduation')
     return;
-    let mult = 1 + party.filter(p => p.qAbility === '経験共有').length * CFG.passives.expShare;
+    const xp=questXp(q,party);
     q.skills.forEach((s, i) => {
-      G.hero.xp[s] += Math.ceil((q.xpShares ?.[i] || 0) * mult);
+      G.hero.xp[s] += xp[s];
       let th = CFG.hero.xpThresholds,
       lvl = 1;
       for (let n = 2; n <= 6; n ++)
