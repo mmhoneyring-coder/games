@@ -57,9 +57,10 @@ footer button{flex:1;padding:8px 4px;white-space:nowrap}
 #note{font-size:16px}
 @media(max-height:600px){main{gap:5px;padding-top:6px}#surface{width:min(100%,46dvh)}}
 #settings{display:grid;gap:10px;margin:12px 0 18px;padding:12px 0;border-block:1px solid #ad845777}#settings label{display:grid;gap:5px;font-weight:bold}#settings select{font:inherit;color:#fff0d4;background:#30231d;border:1px solid #ad8457;border-radius:5px;padding:9px;min-height:44px;width:100%}
+#bar{height:5px;background:repeating-linear-gradient(90deg,#674e38 0 calc(var(--step,10%) - 3px),transparent calc(var(--step,10%) - 3px) var(--step,10%))}#fill{background:repeating-linear-gradient(90deg,#ffbe58 0 calc(var(--step,10%) - 3px),transparent calc(var(--step,10%) - 3px) var(--step,10%))}#settings select{height:48px;line-height:1.5;padding:8px 12px}#box{overflow-y:auto;padding:16px}#box section{width:100%;margin:8px 0}#box #again{margin-bottom:0}#box p:not([hidden]){border-top:1px solid #ad845777;padding-top:14px}
 </style>
 <main><header><b id=brand>筆閃</b><span id=stage></span><button id=menu>メニュー</button></header><div id=bar><div id=fill></div></div><aside><canvas id=fx></canvas></aside>
-<section><span id=count></span><span id=hint></span></section><div id=surface><canvas id=pad width=654 height=654></canvas></div>
+<section hidden style="display:none"><span id=count></span><span id=hint></span></section><div id=surface><canvas id=pad width=654 height=654></canvas></div>
 <footer><button id=guide>ヒント</button><button id=sound>おと ON</button></footer><canvas id="veil" aria-hidden="true"></canvas></main>
 <dialog id=box><header><b id=title></b><button onclick="box.close()">もどる</button></header><div id=settings><label>もんだいの数<select id=qSetting><option value=3>3もん</option><option value=5>5もん</option><option value=10>10もん</option></select></label><label>ヒント<select id=hSetting><option value=always>いつもあり</option><option value=none>なし</option><option value=first>1かくめだけ</option></select></label><label>えんちょう戦<select id=eSetting><option value=yes>あり</option><option value=no>なし</option></select></label></div><p id=note hidden></p><button id=again onclick="randomSet(80)">カタカナ 10もん</button><section style="display:block"><button style="width:100%" onclick="randomSet(0,80)">小１かんじ 10もん</button></section><button style="width:100%;margin-top:8px" onclick="box.close();screen(true)">タイトルへ</button><p>１字ずつ れんしゅう</p><div id=grid></div><small>筆画データを加工・分類　© Ulrich Apel et al. <a href="https://kanjivg.tagaini.net/">KanjiVG</a> / <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>（加工データも同条件）</small></dialog>
 <div id=scene hidden><div id=dust></div><div id=crest><div id=calligraphy></div><div id=seal></div></div><div id=written></div><div id=actions><button id=begin>カタカナ 10もん</button><button id=grade>小１かんじ 10もん</button><button id=practice>メニュー</button><button id=replay>もういちど</button><button id=homeBtn>タイトルへ</button></div></div><script>
@@ -83,7 +84,7 @@ menu.onclick=()=>{if(!timer)choose()};guide.onclick=()=>{if(!timer&&next()&&!aut
 for(let c of keys){let el=document.createElement('button');el.textContent=c;el.onclick=()=>start(c);grid.append(el)}
 function line(ctx,ps,color,w){ctx.beginPath();for(let p of ps)ctx.lineTo(...p);ctx.strokeStyle=color;ctx.lineWidth=w;ctx.stroke()}
 function paint(){
-brand.textContent=extra?'えんちょう戦':'筆閃';brand.classList.toggle('extra',extra);stage.textContent=(pos+1)+' / '+list.length;fill.style.width=(pos+Number(!next()))*100/list.length+'%';fill.style.setProperty('--full',100*list.length/Math.max(1,pos+Number(!next()))+'%')
+brand.textContent=extra?'えんちょう戦':'筆閃';brand.classList.toggle('extra',extra);stage.textContent=(pos+1)+' / '+list.length;document.getElementById('bar').style.setProperty('--step',100/list.length+'%');fill.style.width=(pos+Number(!next()))*100/list.length+'%';fill.style.setProperty('--full',100*list.length/Math.max(1,pos+Number(!next()))+'%')
 count.textContent=k+' / '+code().length;hint.textContent=next()?(show?'':(isQuiz?'カタカナで書く':'下線を漢字に')):'✦'
 paper()}
 function paper(){P.setTransform(6,0,0,6,0,0);P.clearRect(0,0,109,109);P.lineCap=P.lineJoin='round';P.setLineDash([])
@@ -250,7 +251,7 @@ function frame(t){if(!scene.hidden){requestAnimationFrame(frame);return}
  if(!isQuiz&&!done){
  const [before,target,after]=questions[char()]
  F.fillStyle='#140f0bea';F.fillRect(-w/2,-h*.48,w,h)
- const size=Math.min(42,h*.30,(w-16)/(before.length+after.length+target.length*1.25))
+ const size=Math.min(52,h*.42,(w-16)/(before.length+after.length+target.length*1.25))
  F.textAlign='left'
  let widths=[before,target,after].map((word,i)=>{F.font='bold '+size*(i===1?1.25:1)+'px '+study;return F.measureText(word).width})
  let x=-widths.reduce((a,b)=>a+b)/2
