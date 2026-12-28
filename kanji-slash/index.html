@@ -254,6 +254,31 @@ function play(l,end,z){
 const paths={a:'85 8 55 55 12 90',b:'50 3 50 97',c:'3 56 97 44',d:'57 5 57 90 34 68',e:'9 19 83 19 71 92 48 69',f:'6 18 91 18 74 55 29 94',g:'23 6 23 82 92 82',h:'13 8 42 54 89 92',i:'9 91 54 61 91 8',l:'60 5 12 83 94 76',m:'22 5 22 91 92 34',n:'9 16 83 16 83 94',o:'21 5 21 74 34 88 85 88 85 61',p:'5 16 59 16 49 74 57 87 91 87 91 62',q:'52 5 17 57 88 93',r:'30 5 18 39 82 32 60 94',s:'8 15 78 9 48 39 75 64 27 94'}
 const study='"Klee One","UD Digi Kyokasho N-R","Yu Kyokasho",sans-serif'
 const serif='"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif'
+// Major components in writing order. Each number counts only that component's strokes.
+const componentLengths={}
+for(const [n,chars] of Object.entries({
+ 2:'右休左石何会帰元古公原作切体台分北毎友',
+ 3:'花糸赤草足竹名羽家海外活岩汽強兄合計後広行姉寺茶地池店冬当妹鳴',
+ 4:'校森青先早村林近形言時社星晴昼歩明曜理',
+ 5:'音貝学空見男町科京思弱秋春場知点売買',
+ 6:'絵細算紙船線組答書',
+ 7:'歌教語通番野読話',
+ 8:'雲間週雪朝電聞',
+ 9:'楽顔新親数道頭',
+ 10:'遠'
+})) for(const c of chars) componentLengths[c]=[+n]
+Object.assign(componentLengths,{森:[4,4],算:[6,5],夏:[7],黒:[7],魚:[2,5],室:[3],走:[3],声:[3],色:[2],市:[2],麦:[4],多:[3],高:[5],光:[4],南:[2],今:[2],同:[2],門:[4],黄:[4,5],谷:[4]})
+function completedPart(ds){
+ const c=char()
+ // 囗 closes on the final stroke. Highlight only the inside.
+ if('四回国園図'.includes(c))return k===ds.length-1?ds.slice(2,k):null
+ let from=0
+ for(const length of componentLengths[c]||[]){
+  if(from+length===k)return ds.slice(from,k)
+  from+=length
+ }
+ return null
+}
 function strike(z,l,end){
  let s=paths[z].split(' ').map(Number),path=[]
  while(s.length)path.push(s.splice(0,2))
@@ -270,7 +295,8 @@ function strike(z,l,end){
  let particles=Array.from({length:end?162+l*20:66+l*19},()=>{
  let j=Math.floor(Math.random()*(path.length-1)),v=Math.random()
  return [path[j].map((x,i)=>x+(path[j+1][i]-x)*v),Math.random()*6.28,.1+Math.random()**2]})
- effects.push({now,path,l,end,particles,ink,hit:[q.x,q.y]})
+ const part=end?null:completedPart(ds)?.map(d=>new Path2D(d))
+ effects.push({part,now,path,l,end,particles,ink,hit:[q.x,q.y]})
  msg=end?'一 閃':combo+' 連撃';until=now+(end?920:510)
 }
 const overlay=veil.getContext("2d")
@@ -293,6 +319,16 @@ function frame(t){if(!scene.hidden){requestAnimationFrame(frame);return}
  let last=effects.at(-1),age=last?t-last.now:9999,end=last?.end,r=Math.min(h*.36,w*.265)
  F.save()
  if(last)ink(last,t);
+ for(const e of effects){
+  const age=Math.max(0,t-e.now)
+  if(!e.part||age>=200)continue
+  P.save()
+  P.globalAlpha=.88*Math.min(1,(200-age)/140)
+  P.strokeStyle='#cf241b';P.lineWidth=4.6
+  P.shadowColor='#e32c1a';P.shadowBlur=6
+  for(const d of e.part)P.stroke(d)
+  P.restore()
+ }
  F.save();F.translate(w/2,h*.48)
  let g=F.createLinearGradient(0,-r,0,r);g.addColorStop(0,'#ed6639');g.addColorStop(1,'#942119')
  F.fillStyle=g;F.beginPath();F.arc(0,0,r,0,7);F.fill()
