@@ -101,21 +101,26 @@ return Array.from({length:21},(_,i)=>{let v=n*i/20;while(j<l.length-1&&l[j]<v)j+
 function follows(ps,id,z){
 if(!D[id[0]])return false;let d=D[id[0]][1][Number(id.slice(1))-1],a=document.createElementNS('http://www.w3.org/2000/svg','path');a.setAttribute('d',d)
 let ref=sample(Array.from({length:41},(_,i)=>{let p=a.getPointAtLength(a.getTotalLength()*i/40);return [p.x,p.y]})),s=sample(ps)
-return s.every((q,i)=>dist(q,ref[i])<(arrows[z].length===1?.24:.099))}
+return s.every((q,i)=>dist(q,ref[i])<(arrows[z].length===1?.24:.1485))}
 function valid(ps,z,id){
 let len=ps.slice(1).reduce((s,p,i)=>s+dist(p,ps[i]),0);if(len<1.6)return false
-tol=Math.max(.8,len*.065)
+tol=Math.max(1,len*.08)
 let p=simplify(ps,tol),angles=p.slice(1).map(([x,y],i)=>Math.atan2(y-p[i][1],x-p[i][0])*180/Math.PI)
 let dirs={'→':0,'↓':90,'↙':135,'↘':45,'↗':-45,'↖':-135,'↑':-90},alt={'月1':'b','五2':'a','口2':'f','七2':'m','ツ1':'h','ツ2':'h','ソ1':'b','シ1':'c','シ2':'c','糸1':'q'}
 function match(s,i=0,j=0){if(j===angles.length)return i===s.length
 let e=s[i],a=angles[j];if(!e)return false
-let margin=s.length===1?23:34
+let margin=s.length===1?28:40
 if(e==='↖')margin=53
 if(e==='↑')margin=48
 if(e==='↙'&&s.length===1&&a>155)margin=43
 if(Math.abs((a-dirs[e]+540)%360-180)>margin)return false
 return match(s,i+1,j+1)||match(s,i,j+1)}
 if(!angles.length)return false
+if(z==='f' && p.at(-1)[1]<=p[0][1])return false
+// 右払いは斜めに入って右へ抜けてもよい。点と共通のため横線だけでは通さない。
+if(z==='h' && angles.length>1 && angles[0]>=17 && angles[0]<=73 &&
+   Math.hypot(p[1][0]-p[0][0],p[1][1]-p[0][1])>=len*.2 &&
+   Math.abs(angles.at(-1))<=28 && angles.every(a=>a>=-28 && a<=73))return true
 if(z==='a' && id && !/^[ァ-ヺ]/.test(id) && id!=='月1'){
  const [x,y]=ps[0],[u,v]=ps.at(-1)
  if(u>=x||v<=y)return false
@@ -145,7 +150,7 @@ if(z==='o'&&match('↓→'))return true
 if(z==='p'&&(match('→↓→')||(id==='気4'&&match('→↓'))))return true
 if(z==='p'&&match('→↓↑'))return true
 if(z==='d'&&match('↓↙↖'))return true
-return follows(ps,id,z)||match(arrows[z])||!!(alt[id]&&match(arrows[alt[id]]))}
+return (angles.length>=Math.min(2,arrows[z].length)&&follows(ps,id,z))||match(arrows[z])||!!(alt[id]&&match(arrows[alt[id]]))}
 function point(e){let r=surface.getBoundingClientRect();return [(e.clientX-r.left)*109/r.width,(e.clientY-r.top)*109/r.height]}
 surface.onpointerdown=e=>{if(timer||finger!==null||!next())return;finger=e.pointerId;surface.setPointerCapture(finger);pts=[point(e)];if(on)try{arm()}catch{}}
 surface.onpointermove=e=>{if(e.pointerId===finger){pts.push(point(e));paint()}}
