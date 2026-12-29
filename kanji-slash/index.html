@@ -254,8 +254,14 @@ for(const [chars,after,to] of [
  ['絵細紙線組',4,6],['雲雪電',4,8],['算答第笛等箱筆管笑節',3,6],
  ['間聞門',6,8],['羽',4,5],['弱歌',8,9],['曜',8,10],
  ['魚黒鳥',9,10],['点',7,8],['馬',8,9],['鳴',12,13],
- ['顔新親買科秋',4,5]
-])for(const c of chars)shortcuts.set(c,[after,to])
+ ['顔新親買科秋',4,5],
+ ['園',11,12],['遠',9,10],['春知茶',4,5],['体図室数',5,6],
+ ['谷肉昼歌',3,4],['番歩',6,7],['船絵答',7,8],
+ ['新親顔数',8,9],['曜',16,17]
+])for(const c of chars){
+ if(!shortcuts.has(c))shortcuts.set(c,new Map())
+ shortcuts.get(c).set(after,to)
+}
 let manual=[],completing=false
 function inArea(p){
  if(!k)return true
@@ -265,15 +271,19 @@ function inArea(p){
  return Math.abs(a.x-p[0])<=25 && Math.abs(a.y-p[1])<=25
 }
 function completeTo(){
- const c=char(),rule=shortcuts.get(c)
- if(!settings.short||!rule)return k
- let [after,to]=rule
- if('記計語読話'.includes(c)){
+ if(!settings.short)return k
+ const c=char(),rules=shortcuts.get(c)
+ if(!rules)return k
+ let checkpoint=k
+ if((k===2||k===3)&&'記計語読話'.includes(c)){
   const second=manual[1]
-  if(!second||second[0][0]>30||second[1][0]>56)after=3
+  if(!second||second[0][0]>30||second[1][0]>56){
+   if(k===2)return k
+   checkpoint=2
+  }
  }
- if(k!==after)return k
- return Math.min(to,code().length-1)
+ const to=rules.get(checkpoint)
+ return to>k?Math.min(to,code().length-1):k
 }
 function point(e){let r=surface.getBoundingClientRect();return [(e.clientX-r.left)*109/r.width,(e.clientY-r.top)*109/r.height]}
 surface.onpointerdown=e=>{if(timer||finger!==null||!next())return;finger=e.pointerId;surface.setPointerCapture(finger);pts=[point(e)];if(on)try{arm()}catch{}}
