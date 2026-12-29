@@ -218,6 +218,27 @@ body[data-layer]{background:repeating-linear-gradient(135deg,#fff1 0 1px,transpa
 #app .shopfull>.row{margin-top:0!important;flex:none}
 #app .shopfull header h2{font-size:17px;margin:0}
 #app:has(.shopoverlay) .stagebutton{pointer-events:none}
+</style><style>
+#app .card .badge:empty,#app .kindtag:empty,.prize small:empty,#book small:empty{display:none}
+#app .hand .card:not(.unseen):not(.block){
+ background:radial-gradient(ellipse at 50% 39%,#fff6dc,transparent 75%),linear-gradient(110deg,#edcd91,#fae9bd 50%,#ebcb93);
+ color:#382614;box-shadow:inset 0 0 0 2px #fff0c8, inset 0 0 19px #85552033}
+#app .hand .card.unseen{
+ --deep:#e3bf79;--paper:#432518;--ink:#f9d992;
+ color:var(--ink)!important;border:3px solid #b58a50;
+ background:radial-gradient(ellipse,#79462d55,#1d100be0),repeating-linear-gradient(45deg,#dda34e23 0 1px,transparent 1px 14px),repeating-linear-gradient(-45deg,#dda34e23 0 1px,transparent 1px 14px),#542d1d!important;
+ box-shadow:inset 0 0 0 3px #311a13,inset 0 0 0 4px #b38951,inset 0 0 23px #180a04;
+ position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden!important;container-type:inline-size}
+#app .hand .card.unseen:before{content:"";position:absolute;inset:10px;border:1px solid #cca36998;pointer-events:none;background:linear-gradient(90deg,transparent 49%,#d4a66666 50%,transparent 51%) center/100% 100% no-repeat}
+#app .hand .card.unseen:after{content:"";position:absolute;inset:8px;opacity:1;background:radial-gradient(circle,#efce8c 0 2px,transparent 3px) 0 0 / 7px 7px space;mask:linear-gradient(#000 0 0) top/100% 7px no-repeat,linear-gradient(#000 0 0) bottom/100% 7px no-repeat;pointer-events:none}
+#app .backSeal{position:absolute;top:47%;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:53%;aspect-ratio:1;border-radius:50%;background:#382016;color:var(--ink);font:bold 32cqw/1 serif;border:2px solid;outline:1px solid #c09456;outline-offset:4px;box-shadow:0 0 0 9px #452616}
+#app .backSeal:before{content:'';position:absolute;inset:-7%;transform:rotate(45deg);border:1px solid #e7b972;z-index:-1}
+#app .backSeal .sigil{width:70%;height:70%;color:inherit}
+#app .backName,#app .backStop{position:absolute;top:74%;background:#351b12;padding:2px 6px;font-size:clamp(12px,9cqw,20px);font-weight:700;letter-spacing:.1em;color:#ffe5ac}
+#app .hand .card.unseen.block{--ink:#c5ae8e;box-shadow:inset 0 0 0 500px #0006}
+#app .backStop{top:12%;color:white;display:flex;align-items:center;gap:3px;background:#812f23;font-size:clamp(11px,7cqw,16px)}
+#app .backStop .sigil{height:1.15em;width:1.15em;color:white}
+#app .hand .card.target-valid{outline:3px solid #a3ee88;outline-offset:-6px}
 </style></head><body><section id="cover"></section><dialog id="book" aria-label="ヘルプ"></dialog><main><header><div><h1>トレジャーカード <span class="gold">v2</span></h1><small>未知の遺跡</small></div><button id="reset">新しく始める</button></header><div id="app"></div></main>
 <script id="engine">
 'use strict';
@@ -626,6 +647,7 @@ function count(a){
  return Object.entries(m).sort(([a],[b])=>a.localeCompare(b,'ja')).map(([k,v])=>'<span class="tag">'+esc(k)+' ×'+v+'</span>').join('')||'<span class="muted">なし</span>'
 }
 const icons={
+ compass:'M24 2v5M24 41v5M2 24h5M41 24h5M24 6a18 18 0 1 0 0 36a18 18 0 1 0 0-36M34 14l-6 14-14 6 6-14zM20 20l8 8',
  enemy:'M6 5l7 2 21 24-4 4L7 12zM25 37l12-12M33 34l7 7M41 5l-7 2-9 11m-6 7L12 32l4 4 6-7M10 26l12 12M7 41l7-7',
  treasure:'M5 20v-4q0-8 9-8h20q9 0 9 8v4H5zm0 0v19h38V20M13 9v30M35 9v30M20 20v8h8v-8M24 24v1',
  event:'M24 3l18 21-18 21L6 24zM18 19a6 6 0 1 1 9 5q-3 1-3 5M24 34v1',
@@ -668,9 +690,9 @@ function shortText(k){
  return (brief[k]||d.d.replace(/使用後消耗。?/g,'').replace(/。$/,''))+(d.fee&&d.t==='normal'?'｜使用 '+d.fee+'G':'')
 }
 function labelFor(k){
- if(k.startsWith('@'))return 'アイテム・消耗';
+ if(k.startsWith('@'))return 'アイテム';
  if(k.startsWith('!'))return 'サービス';
- const d=C[k];return 'カード・'+(d.consume?'消耗':'次層復活')
+ const d=C[k];return d.uses?type[d.t]:d.consume?'消耗':''
 }
 function boostText(slot){
  const a=slot==='weapon'?'Atk':'Wall',v=s['stage'+a],n=s['next'+a];
@@ -698,8 +720,14 @@ function handCard(x){
  const off=target&&!valid;
  let cls=blocked?'block':g||d.t;
  const head='<button class="card '+cls+(g?' unseen':'')+(target?(valid?' target-valid':' target-invalid'):'')+'" '+(off?'disabled':'')+' onclick="choose('+x.id+')">';
- if(g)return head+'<span class="badge">'+(blocked?'通行不可':'未知')+'</span>'+cardArt(blocked?'stop':g)+'<strong>'+categoryNames[g]+'</strong><span class="desc">'+(blocked?'タップで理由を確認':g==='fog'?'霧に包まれている':'詳細不明')+'</span></button>';
- let badge=(blocked?'通行不可 ・ ':'')+(x.k==='boss'?'決戦':d.keyCard?'キーカード':x.own?(d.uses?type[d.t]+'・':'')+labelFor(x.k):x.inspected?'鑑定済み':type[d.t]);
+ if(g){
+ const title=g==='fog'?'不明':categoryNames[g];
+ return head.replace('<button ','<button aria-label="伏せカード '+title+(blocked?' 通行不可':'')+'" ')+
+ '<span class="backSeal" aria-hidden="true">'+(g==='fog'?'？':icon(g==='event'?'compass':g))+'</span>'+
+ (g==='fog'?'':'<span class="backName">'+title+'</span>')+
+ (blocked?'<span class="backStop">'+icon('stop')+'通行不可</span>':'')+'</button>';
+ }
+ let badge=(blocked?'通行不可':'')||(x.k==='boss'?'決戦':d.keyCard?'キーカード':x.own?labelFor(x.k):type[d.t]);
  return head+'<span class="badge '+(d.keyCard?'key-card':x.inspected?'good':'')+'">'+esc(badge)+'</span>'+cardArt(blocked?'stop':d.t==='block'?'stop':d.t)+'<strong>'+esc(d.n)+'</strong><span class="desc">'+esc(detail(x))+'</span>'+gearStats(x)+'</button>'
 }
 function btn(label,action,disabled=false,cls=''){return `<button class="${cls}" ${disabled?'disabled':''} onclick="${action}">${esc(label)}</button>`}function saveGame(){try{localStorage.setItem(SAVE,JSON.stringify({s,random:s.rand.state(),introStage,encounter:encounter?{...encounter,before:{...encounter.before,deck:[...encounter.before.deck]}}:null,battleView}))}catch(e){}}
@@ -751,7 +779,7 @@ html+='</section><section class="panel items"><div class="row">'+(Array.from({le
 html+=`</div><div class="utility">${btn('ログ',"openOverlay('log')")}${btn('ヘルプ','manual(0)')}</div>`;
 if(s.shop&&!s.pending&&!overlay)html+=shopScreen(cfg);
 if(modal&&!battleView&&!(encounter&&!s.pending&&!s.shop&&encounter.phase==='processed'&&!lightEncounter()))html+=`<div class="overlay choiceoverlay"><section class="overlaybox" role="dialog" aria-modal="true">${modal}</section></div>`;
-if(encounter&&!s.pending&&!s.shop&&encounter.phase==='processed'&&!lightEncounter()){html+=resultOverlay(s.stage!==encounter.before.stage?'ステージクリア':s.result==='clear'?'ステージクリア':encounter.type==='宝箱'?'宝箱':encounter.name,encounterResult(),s.result?'結果へ':s.stage!==encounter.before.stage?'次の層へ':'探索に戻る','finishEncounter()')}else if(overlay){let body='';if(overlay==='intro'){body=stageIntro()}else if(overlay==='stageinfo'){body=stageIntro().replace(/<button[^>]*>探索開始<\/button>/,'')+(cfg.number===3?'<p>金庫の鍵：'+(s.vaultKey?'取得済み':'未所持')+'</p>':'')+(cfg.hard?'<p>3回に1回は2択（探索 '+s.turn+'回）</p>':'')}else if(overlay==='effects'){body=effects().map(x=>'<p><b>'+esc(x[1])+'</b>：'+esc(x[2])+'</p>').join('')}else if(overlay==='blocked'){body='<p>'+esc(blockedText)+'</p>'}else if(overlay==='item'){let k=s.items[detailItem];body=k?`<div class="itemdetail"><h3>${esc(I[k].n)} <small>アイテム・消耗</small></h3><p>${esc(I[k].d)}</p><div class="row">${btn(usable(s,k)?'使う':'使用不可','confirmItem()',!usable(s,k),'primary')}</div></div>`:''}else if(overlay==='shopitems')body=Array.from({length:3},(_,i)=>{let k=s.items[i];return k?`<div class="itemdetail"><h3>${esc(I[k].n)} <small>アイテム・消耗</small></h3><p>${esc(I[k].d)}</p></div>`:'<p>空き</p>'}).join('');else if(overlay==='deck')body=pileDetails();else if(overlay==='log')body=`<div class="log">${s.log.slice(0,40).map(m=>`<div>${esc(m)}</div>`).join('')}</div>`;else body='';html+=`<div class="overlay" onclick="if(event.target===this)closeOverlay()"><section class="overlaybox" role="dialog" aria-modal="true"><header><h2>${overlay==='intro'?'ステージ開始':overlay==='stageinfo'?'ステージ詳細':overlay==='effects'?'有効な効果':overlay==='deck'?'カード内訳':overlay==='log'?'冒険ログ':(overlay==='item'||overlay==='shopitems')?'アイテム':overlay==='blocked'?'通行不可':'遊び方'}</h2>${btn(s.shop?'ショップに戻る':'閉じる','closeOverlay()')}</header>${body}</section></div>`};$('app').innerHTML=html;animateHud();setupCarousel();if(battleView)renderBattle();syncInventoryReserve()}
+if(encounter&&!s.pending&&!s.shop&&encounter.phase==='processed'&&!lightEncounter()){html+=resultOverlay(s.stage!==encounter.before.stage?'ステージクリア':s.result==='clear'?'ステージクリア':encounter.type==='宝箱'?'宝箱':encounter.name,encounterResult(),s.result?'結果へ':s.stage!==encounter.before.stage?'次の層へ':'探索に戻る','finishEncounter()')}else if(overlay){let body='';if(overlay==='intro'){body=stageIntro()}else if(overlay==='stageinfo'){body=stageIntro().replace(/<button[^>]*>探索開始<\/button>/,'')+(cfg.number===3?'<p>金庫の鍵：'+(s.vaultKey?'取得済み':'未所持')+'</p>':'')+(cfg.hard?'<p>3回に1回は2択（探索 '+s.turn+'回）</p>':'')}else if(overlay==='effects'){body=effects().map(x=>'<p><b>'+esc(x[1])+'</b>：'+esc(x[2])+'</p>').join('')}else if(overlay==='blocked'){body='<p>'+esc(blockedText)+'</p>'}else if(overlay==='item'){let k=s.items[detailItem];body=k?`<div class="itemdetail"><h3>${esc(I[k].n)} <small>アイテム</small></h3><p>${esc(I[k].d)}</p><div class="row">${btn(usable(s,k)?'使う':'使用不可','confirmItem()',!usable(s,k),'primary')}</div></div>`:''}else if(overlay==='shopitems')body=Array.from({length:3},(_,i)=>{let k=s.items[i];return k?`<div class="itemdetail"><h3>${esc(I[k].n)} <small>アイテム</small></h3><p>${esc(I[k].d)}</p></div>`:'<p>空き</p>'}).join('');else if(overlay==='deck')body=pileDetails();else if(overlay==='log')body=`<div class="log">${s.log.slice(0,40).map(m=>`<div>${esc(m)}</div>`).join('')}</div>`;else body='';html+=`<div class="overlay" onclick="if(event.target===this)closeOverlay()"><section class="overlaybox" role="dialog" aria-modal="true"><header><h2>${overlay==='intro'?'ステージ開始':overlay==='stageinfo'?'ステージ詳細':overlay==='effects'?'有効な効果':overlay==='deck'?'カード内訳':overlay==='log'?'冒険ログ':(overlay==='item'||overlay==='shopitems')?'アイテム':overlay==='blocked'?'通行不可':'遊び方'}</h2>${btn(s.shop?'ショップに戻る':'閉じる','closeOverlay()')}</header>${body}</section></div>`};$('app').innerHTML=html;animateHud();setupCarousel();if(battleView)renderBattle();syncInventoryReserve()}
 function syncInventoryReserve(){
 const bar=document.querySelector('#app .status'),shop=document.querySelector('.shopoverlay');
 if(bar&&shop)shop.style.top=Math.max(0,bar.getBoundingClientRect().bottom+3)+'px';
@@ -786,14 +814,14 @@ function begin(resume,overwrite=false){
  restart()
 }
 const terms=[
- ['所有デッキ','次の層にも持ち越すカード。'],['ステージカード','その層だけに登場するカード。'],['山札','次の選択肢を引く場所。'],['捨て札','見送ったカード。山札が足りなくなると戻る。'],['使用済み','この層で使い終えたカード。'],['次層復活','使っても次の層で山札に戻る。'],['消耗','使用時に所有デッキから消える。アイテムは使い切り。'],['耐久','装備が使える残り戦闘数。層をまたいでも引き継ぐ。'],['障壁','戦闘ごとに復活し、HPの代わりにダメージを受ける。'],['先手','敵を倒した攻防では反撃を受けない。'],['鑑定','正体や宝箱の金額をその層の間だけ確定する。'],['霧','未鑑定のステージカードの種類が隠れる。'],['キーカード','鍵や出口など。効果による削除から保護される。'],['通行不可','今は選べないカード。タップで理由を確認。'],['リロール','店の商品を入れ替える。初回2G、同じ店で使うたび＋1G。'],['金欠','所持金がマイナスになるとHP−2。そのまま脱出するとさらにHP−3。']
+ ['所有デッキ','次の層にも持ち越すカード。'],['ステージカード','その層だけに登場するカード。'],['山札','次の選択肢を引く場所。'],['捨て札','見送ったカード。山札が足りなくなると戻る。'],['使用済み','この層で使い終えたカード。'],['所有カード','原則、次の層で山札に戻る。武器・防具は装備時に消耗し、アイテムは使い切り。'],['伏せカード','茶色の裏面は種類だけが分かる。「？」は種類も不明。鑑定すると表になる。'],['消耗','使用時に所有デッキから消える。アイテムは使い切り。'],['耐久','装備が使える残り戦闘数。層をまたいでも引き継ぐ。'],['障壁','戦闘ごとに復活し、HPの代わりにダメージを受ける。'],['先手','敵を倒した攻防では反撃を受けない。'],['鑑定','正体や宝箱の金額をその層の間だけ確定する。'],['霧','未鑑定のステージカードの種類が隠れる。'],['キーカード','鍵や出口など。効果による削除から保護される。'],['通行不可','今は選べないカード。タップで理由を確認。'],['リロール','店の商品を入れ替える。初回2G、同じ店で使うたび＋1G。'],['金欠','所持金がマイナスになるとHP−2。そのまま脱出するとさらにHP−3。']
 ];
 function manual(i){
  const d=$('book');d.innerHTML=`<header><h2>${titles[i]}</h2><button onclick="$('book').close()">閉じる</button></header><nav>${titles.map((t,j)=>btn(t,'manual('+j+')',false,i===j?'active':'')).join('')}</nav><div id="pages"></div>`;
  const p=$('pages');
  if(!i)p.innerHTML='<div class="aim">全7層を進み、最後の宝を持ち帰ろう。</div>'+[
  ['normal','道を選ぶ','左右にスワイプして中央の1枚をタップ。見送った札は捨て札へ。'],
- ['shop','デッキを育てる','宝箱や戦闘で稼ぎ、店でカードを購入。アイテムは下の3枠から使える。'],
+ ['shop','デッキを育てる','宝箱や戦闘で稼ぎ、店でカードを購入。武具は装備時に消耗。下の3枠のアイテムは使い切り。'],
  ['weapon','戦いに備える','武具のカードを選んで装備。戦闘は自動で進み、HPが0になると終了。'],
  ['goal','鍵を取って出口へ','脱出するとHP＋4。巣の主を倒せば即クリア。最終層では最後の宝を取ると敵が強くなり、出口は山札の一番奥へ。']
  ].map(([g,n,t])=>'<section class="step">'+icon(g)+'<div><b>'+n+'</b><div>'+t+'</div></div></section>').join('');
@@ -804,7 +832,7 @@ function manual(i){
  $('entries').innerHTML=Object.entries(i===1?C:I).map(([k,a])=>{
  if(g&&a.t!==g)return '';
  let desc=i===2?a.d:a.t==='enemy'?'HP '+a.hp+'　攻撃 '+a.atk.join('〜')+'　基本報酬 '+a.loot+'G':k==='thief'?'現在の層 × 2Gを失う':k==='vault'?'金庫の鍵で26G獲得':shortText(k);
- const tag=i===2?'消耗':a.keyCard?'キーカード':a.uses||a.consume?'消耗':a.t==='normal'||a.t==='shop'?'次層復活':type[a.t];
+ const tag=i===2?'アイテム':a.keyCard?'キーカード':a.uses?type[a.t]:a.consume?'消耗':a.t==='normal'?'':type[a.t];
  if(!(a.n+desc+tag).includes(q))return '';
  return '<section><small>'+tag+'</small><b>'+esc(a.n)+'</b><div>'+esc(desc)+'</div></section>'
  }).join('')||'<p>該当なし</p>'};$('findcard').oninput=list;if(i===1)$('genre').onchange=list;list()
