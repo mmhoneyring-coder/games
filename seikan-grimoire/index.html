@@ -1,0 +1,99 @@
+<!doctype html><html lang=ja><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>星環の魔導書</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:650px;background:radial-gradient(ellipse at top,#24334d,transparent 620px),#101523;color:#f6edda;font:15px/1.55 system-ui;min-height:100vh;padding:0 13px 32px}button,select{font:inherit;color:inherit;background:#202d43;border:1px solid #43516a;border-radius:8px;padding:10px;cursor:pointer;touch-action:manipulation}button:hover{border-color:#ebc782}button:disabled{opacity:.43;cursor:default}h1,h2,h3{font-family:serif;letter-spacing:.09em;margin:14px 0 8px}h1{font-size:28px}h2{font-size:20px}h3{font-size:16px}small,.sub{font-size:13px;color:#b6c6da}header,.line,nav{display:flex;align-items:center;gap:6px;justify-content:space-between}header{padding:12px 0;color:#efd39f;font-family:serif;font-size:18px}header button{font:13px system-ui;padding:7px 11px}section,article{background:#172235;border:1px solid #384760;border-radius:10px;padding:12px;margin:8px 0}article{border-color:#927653;background:linear-gradient(125deg,#313041,#192536)}.gold,.on{background:#f1d192;color:#221e27;border-color:#ffe4ad;font-weight:700}.wide{width:100%;margin:5px 0}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.grid button{text-align:left}nav button{flex:1;padding:9px 0}nav{margin:14px 0 8px}.pool{position:sticky;top:0;z-index:2;background:#131d30;display:grid;grid-template-columns:repeat(6,1fr);padding:9px 0;border-block:1px solid #475775;text-align:center}.gem{margin:0 auto 4px;width:29px;height:30px;clip-path:polygon(50% 0,98% 29%,87% 83%,50% 100%,13% 83%,2% 29%);background:linear-gradient(135deg,#fff9,transparent 55%,#0005),var(--c);color:#101923;font:bold 15px/30px serif}.pool b{font: bold 22px Georgia}.bar{height:5px;background:#0b1424;margin:6px 0;border-radius:4px;overflow:hidden}.bar div{height:100%;background:#dcb771}.enemy{display:block;width:100%;text-align:left;border:0;border-radius:0;border-bottom:1px solid #3b485e;background:none;padding:7px 0;font-size:14px}.warn{color:#ffac87}.lit{color:#9be3c9}.dim{color:#a1afc3}.tag{font-size:13px;color:#efce90}dialog{width:min(94%,510px);max-height:88dvh;background:#162136;border:1px solid #ad9263;color:inherit;border-radius:14px;padding:16px}dialog::backdrop{background:#080c18cc}summary{cursor:pointer}details{margin:9px 0}p{margin:7px 0}.sigil{display:block;margin:auto;width:145px;filter:drop-shadow(0 0 15px #ffbf5844)}.hero{text-align:center;padding:15px 0 6px}.hero h1{margin:3px}.slot{display:inline-block;border:1px solid currentColor;border-radius:5px;padding:1px 5px;margin:2px;font-size:13px}.filled{background:currentColor;box-shadow:inset 0 0 0 2px #162136}.filled span{color:#121d30}hr{border:0;border-top:1px solid #394861}button small{display:block}.on small{color:#504532}
+</style>
+<main id="app"></main><dialog id="dlg"></dialog>
+<script>
+const $=s=>document.querySelector(s),app=$('#app'),dlg=$('#dlg'),A=[0,1,2,3,4,5],B=A.slice(0,3),C=A.slice(3),names='火水風虹雪星',colors=['#ff9175','#7fc7ff','#8ee1b2','#f2a4dc','#bfdbff','#ffda75'],families=['基礎単属性','複合単属性','基礎＋複合','複合２属性'],titles='紅蓮の冠 深海の玉座 天翔の翼 虹の大橋 永久凍土 星降る夜 氷炎の庭 星海の渦 虹風の門 極光の帳 冬の星座 天空の輪'.split(' '),N='基礎生成 複合生成 自動生成 統合 分解 変換 貯蔵 保護 収集 探索 速習 やり直し'.split(' '),cost=['000','3301','00011','111','44','222','1111','3322','00011','22','440','555333'],desc=['任意の基礎を4個生成','任意の複合を2個生成','毎手番に指定属性を1個生成','基礎2種を複合に統合 ×3','複合を基礎2種に分解 ×3','基礎を別の基礎に変換 ×5','最大4個を預け、毎自手番に先頭から1個戻す','最大4個を他者の操作から守る','ストック上限＋2','山札の上3枚から1枚獲得','獲得時に1個ストック','相手の汎用魔法から最後の1個を戻す']
+let G,sel=0,tab=0,work,historyStack
+const map=(a,f)=>a.map(f).join(''),btn=(s,f,c='',off=false)=>'<button class="'+c+'" onclick="'+f+'" '+(off?'disabled':'')+'>'+s+'</button>',mana=(x,n='')=>'<b style="color:'+colors[x]+'">'+names[x]+n+'</b>',pair=x=>[x-3,(x-2)%3],rot=(x,j)=>(+x+j)%3+(x>=3?3:0),pick=a=>a[Math.floor(Math.random()*a.length)],shuffle=a=>{for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},clone=x=>JSON.parse(JSON.stringify(x)),sum=a=>a.reduce((x,y)=>x+y,0)
+function player(id,i){let t=Math.floor(id/3),a=id%3,b=(a+1)%3,c=a+3,d=b+3;return {id,t,a,b,c,d,name:['あなた','リオ','ノア','セナ'][i],cards:[],goal:[[[a,32]],[[c,20]],[[a,16],[d,8]],[[c,12],[d,12]]][t]}}
+const req=(p,l=4)=>map(p.goal,([x,n])=>mana(x,n*l/4)+' '),ratio=(p,v=G.v)=>Math.min(...p.goal.map(([x,n])=>v[x]/n)),level=(p,v)=>Math.min(3,Math.floor(4*ratio(p,v))),done=c=>c.s.length===c.need.length,live=(p,k)=>p.cards.filter(c=>c.k===k&&done(c)),cap=p=>2+2*live(p,8).length
+function spells({t,a,b,c,d}){return [((t==1?names[a]+names[b]+' 各':names[t==3?b:a])+'＋1 自動'),t%2?'統合 ×'+(t==3?4:3):'基礎生成 ×5',t==3?'複合生成 ×4':names[[a,c,d][t]]+'＋'+(t?1:2)+' 自動']}
+function tree(p,start=false){return map(spells(p),(s,i)=>'<div class="line '+(start||level(p)>i?'lit':'dim')+'"><span>Lv'+(i+1)+'　'+s+'</span><small>'+req(p,i+1)+'</small></div>')}
+function popup(s){dlg.innerHTML=s+btn('閉じる','dlg.close()','wide');dlg.showModal();dlg.scrollTop=0}
+function help(){popup('<h2>遊び方</h2>全員で同じマナを使います。自分の極大魔法に必要な全属性を揃え、詠唱したまま次の自分の手番を迎えると勝利。途中で条件を割ると即中断します。<h3>手番に1つ選ぶ</h3>① 魔法を使う<br>② 市場から1枚獲得する<br>③ 所持カード1枚にプールから最大2個ストックする<p>派生は各属性が必要量の25・50・75%に達すると解放。使用条件分の消費はありません。自動効果は手番開始時のレベルで発動します。</p>汎用は指定マナを埋めると習得。以後プール条件はありません。統合などは素材が必要です。<h3>統合と分解</h3>'+map(C,x=>pair(x).map(y=>mana(y)).join(' ＋ ')+' ⇄ '+mana(x)+'<br>')+'<p>相手の必要マナをストックしたり、統合や変換で減らしたりして詠唱を止めましょう。相手の行を押すと詳細を確認できます。</p>')}
+function home(id=0){work=null;dlg.close();sel=id;let p=player(id,0)
+app.innerHTML='<div class="hero"><svg class="sigil" viewBox="-80 -80 160 160" fill="none" stroke="#daba7a"><circle r="74"/><circle r="66" stroke-dasharray="1 5"/><circle r="39"/>'+map(A,i=>'<g transform="rotate('+60*i+')"><path d="M0 -68L34 19H-34Z" opacity=".45"/><path d="M0 -70L8 -53L0 -42L-8 -53Z" fill="'+colors[i]+'"/></g>')+'<path d="M0 -31Q4 -4 27 0Q4 4 0 31Q-4 4 -27 0Q-4 -4 0 -31" fill="#eed39a"/></svg><h1>星環の魔導書</h1><small>共有マナを巡る四人対戦</small></div><div class="line"><h3>極大魔法を選択</h3>'+btn('遊び方','help()')+'</div><div class="grid">'+map(families,(f,i)=>btn(f,'home('+i*3+')',p.t==i?'on':''))+'</div><article><nav>'+map(B,j=>btn(names[3*(p.t%2)+j]+'系','home('+(p.t*3+j)+')',p.a==j?'on':''))+'</nav><h2 class="line">'+titles[id]+'<span>'+req(p)+'</span></h2>'+tree(p,true)+'</article>'+btn('対戦開始','start()','wide gold')}
+function start(){let ids=shuffle(Array.from({length:12},(_,i)=>i).filter(i=>i!=sel));G={v:[6,6,6,3,3,3],ps:[sel,...ids.slice(0,3)].map(player),deck:shuffle(N.flatMap((_,k)=>B.map(j=>({k,j,need:[...cost[k]].map(x=>rot(x,j)),s:[],hold:[],lock:[]})))),log:[],i:0,r:1};G.shop=G.deck.splice(0,5);tab=0;begin()}
+const me=()=>G.ps[G.i],log=s=>G.log.unshift(G.r+' · '+me().name+'　'+s),all=()=>G.ps.flatMap(p=>p.cards),count=(a,x)=>a.filter(y=>x==y).length,locks=x=>sum(all().map(c=>count(c.lock,x))),free=x=>G.v[x]-locks(x)+sum(me().cards.map(c=>count(c.lock,x)))
+function take(x){if(!free(x))throw Error('protected');if(locks(x)==G.v[x]){let c=me().cards.find(c=>c.lock.includes(x));c.lock.splice(c.lock.indexOf(x),1)}G.v[x]--}
+function begin(){let p=me();if(p.ch){G.win=p.name;render();return}
+let l=level(p),{a,b,c,d,t}=p,v=G.v,old=v.slice()
+for(let z of p.cards)if(z.hold.length)v[z.hold.shift()]++
+if(l){if(t==1){v[a]++;v[b]++}else v[t==3?b:a]++}
+if(l==3&&t!=3)v[[a,c,d][t]]+=t?1:2
+for(let z of live(p,2))v[z.j]++
+if(sum(v)>sum(old))log('自動 '+map(A,x=>v[x]>old[x]?names[x]+'＋'+(v[x]-old[x])+' ':''))
+if(!G.i){render();return}
+cpu()}
+function finish(s){log(s);for(let p of G.ps)if(p.ch&&ratio(p)<1){p.ch=false;p.fails=(p.fails||0)+1;log(p.name+'の詠唱を阻止')}
+if(ratio(me())>=1){me().ch=true;log('【詠唱】'+titles[me().id])}
+G.i=(G.i+1)%4;if(!G.i)G.r++;if(!G.i&&!window.testing){begin();return}if(!window.testing)render();setTimeout(begin,window.testing?0:540)}
+function info(c){return '<b>'+N[c.k]+'</b> '+(done(c)?'<span class="lit">習得済</span>':'')+'<br><small>'+(c.k==2?names[c.j]+'＋1 自動':desc[c.k])+'</small><br>'+map(c.need,(x,i)=>'<span style="color:'+colors[x]+'" class="slot '+(count(c.s,x)>count(c.need.slice(0,i),x)?'filled':'')+'"><span>'+names[x]+'</span></span>')+map(c.hold.concat(c.lock),x=>mana(x))}
+function moves(){let p=me(),l=level(p),m=[]
+function add(k,n,i=-1,title=N[k]){m.push({k,n,i,title})}
+add(0,3,-1,'基礎生成');add(3,2)
+if(l>=2)add(p.t%2?3:0,p.t%2?p.t==3?4:3:5,-1,'Lv2 '+spells(p)[1].split(' ×')[0])
+if(l==3&&p.t==3)add(1,4,-1,'Lv3 複合生成')
+p.cards.forEach((c,i)=>{if(!done(c))add(12,cap(p),i,'ストック '+N[c.k]);else if(![2,8,10].includes(c.k)&&!c.hold.length&&!c.lock.length)add(c.k,[4,2,0,3,3,5,4,4,0,1,0,1][c.k],i)})
+G.shop.forEach((c,i)=>add(13,1,i,'獲得 '+N[c.k]))
+if(ratio(p)>=1)add(14,1,-1,'詠唱する')
+return m}
+function options(m){let {k,i}=m,p=me(),c=p.cards[i],v=G.v,o=[]
+function push(s,minus=[],plus=[],id=0){if(minus.every(x=>free(x)>0))o.push({s,minus,plus,id})}
+if(k<2)for(let x of k?C:B)push(names[x]+'＋1',[],[x])
+if(k==3||k==4)for(let x of C){let a=pair(x),b=[x];if(k==4)[a,b]=[b,a];push(a.map(y=>names[y]).join('＋')+' → '+b.map(y=>names[y]).join('＋'),a,b)}
+if(k==5)for(let x of B)for(let y of B)if(x!=y)push(names[x]+' → '+names[y],[x],[y])
+if(k==6||k==12)for(let x of A)if(k==6||count(c.s,x)<count(c.need,x))push(names[x]+' −1',[x])
+if(k==7)for(let x of A)if(v[x]>locks(x))push(names[x]+'を保護',[],[],x)
+if(k==9)G.deck.slice(0,3).forEach((z,j)=>push(N[z.k]+'・'+z.need.map(x=>names[x]).join(''),[],[],j))
+if(k==11)G.ps.forEach((q,j)=>{if(q!=p)q.cards.forEach((z,h)=>{if(z.s.length)push(q.name+' '+N[z.k]+' → '+names[z.s.at(-1)],[],[z.s.at(-1)],[j,h])})})
+if(k>=13)push(m.title)
+return o}
+function apply(m,o){let {k,i}=m,p=me(),c=p.cards[i],x=o.minus[0];o.minus.forEach(take);o.plus.forEach(y=>G.v[y]++)
+if(k==6)c.hold.push(x)
+if(k==7)c.lock.push(o.id)
+if(k==12)c.s.push(x)
+if(k==11){let z=G.ps[o.id[0]].cards[o.id[1]];z.s.pop();for(let y of z.hold)G.v[y]++;z.hold=[];z.lock=[]}
+if(k==9||k==13){let z;if(k==9){let top=G.deck.splice(0,3);z=top.splice(o.id,1)[0];G.deck.push(...top)}else{z=G.shop.splice(i,1)[0];if(G.deck.length)G.shop.push(G.deck.shift())}
+p.cards.push(z);for(let _ of live(p,10)){let y=z.need.find(y=>free(y)&&count(z.s,y)<count(z.need,y));if(y!=null){take(y);z.s.push(y)}}}}
+function cpu(){let rush=Math.random()<(G.r>16?.65:.22),p=me(),v=G.v.slice(),best=-Infinity,choice
+if(G.r>16&&Math.random()<.78){let p=me(),v=G.v,[x,n]=p.goal.slice().sort(([a,b],[c,d])=>v[a]/b-v[c]/d)[0],ms=moves(),get=k=>ms.filter(m=>m.k==k).sort((a,b)=>b.n-a.n)[0],m=get(14);if(!m){m=get(x<3?0:1);if(!m){let y=pair(x).sort((a,b)=>free(a)-free(b))[0];if(free(y))m=get(3);else{m=get(0);x=y}}}let out=[];for(let j=0;j<m.n;j++){let o=options(m).find(o=>o.plus.includes(x)||m.k==14);if(!o)break;apply(m,o);out.push(o.s)}finish(m.title+" "+out.join("、"));return}
+let threats=G.ps.filter(q=>q.ch&&Math.random()<Math.max(.32,.98-.1*(q.fails||0)));function score(w){return sum(G.ps.map(q=>{let r=Math.min(1.2,ratio(q,w)),avg=sum(q.goal.map(([x,n])=>Math.min(1.1,w[x]/n)))/q.goal.length;return q==p?7*r+6*avg+.4*level(q,w)+(r>=1?18:0):-(rush?0:1.2*r+3*Math.max(0,r-.7))-(threats.includes(q)&&r>=1?60:0)}))}
+let orig=clone(G)
+for(let m of moves()){
+let steps=[]
+for(let j=0;j<m.n;j++){
+let opts=options(m);if(!opts.length)break
+let val=o=>{let w=G.v.slice();o.minus.forEach(x=>w[x]--);o.plus.forEach(x=>w[x]++);return score(w)+(m.k==7&&p.goal.some(([x])=>o.id==x)?.8:0)+Math.random()*.03}
+let o=opts.map(o=>[val(o),o]).sort((a,b)=>b[0]-a[0])[0][1];apply(m,o);steps.push(o.s)
+let z=score(G.v)+Math.random()*.32+(rush&&m.k==0&&p.t%2?Math.min(1.5,Math.max(0,3-Math.min(...v.slice(0,3)))):0)
+if(m.k==13||m.k==9){let c=me().cards.at(-1);z+=(m.k==9?2.9:2.55)*(1-Math.min(1,ratio(p,v)))-.72*p.cards.length+[.05,.4,.3,0,.1,.1,.15,0,-.3,-.25,-.3,.1][c.k]}
+if(m.k==0&&p.t%2&&o.plus.some(x=>p.goal.some(([y])=>pair(y).includes(x))&&v[x]<3))z+=.65*(j+1);if(m.k==12)z+=1.24*(j+1)+(done(me().cards[m.i])?.56:0)
+if(m.k==7)z+=.23*(j+1)
+if(m.k==14)z+=10
+if(z>best){best=z;choice=[clone(G),m.title+(m.k<13?' '+steps.join('、'):'')]}}
+G=clone(orig)}
+G=choice[0];finish(choice[1])}
+function choose(i){let m=moves()[i];work={m,steps:[]};historyStack=[];if(m.k>=13){apply(m,options(m)[0]);work=null;finish(m.title);return}if(m.k==9&&!confirm('手番を使って山札を3枚まで見ます。よろしいですか？')){work=null;return}edit()}
+function edit(){let {m,steps}=work,opts=options(m),can=steps.length<m.n&&opts.length;dlg.innerHTML='<h2>'+m.title+'　'+steps.length+'/'+m.n+'</h2>'+pool()+'<p>'+steps.join('、')+'</p>'+(m.k==12?info(me().cards[m.i]):'')+(can?'<div class="grid">'+map(opts,(o,j)=>btn(o.s,'step('+j+')'))+'</div>':'')+'<p class="sub">'+(m.k==9?'1枚選んで獲得':steps.length?'この内容で手番を終えますか？':'対象を選択')+'</p>'+(m.k!=9?btn('取消','cancelEdit()')+btn('戻す','undoStep()','',!steps.length):'')+btn('確定','commit()','gold wide',!steps.length);dlg.showModal()}
+function step(j){let m=work.m,o=options(m)[j];historyStack.push(clone(G));apply(m,o);work.steps.push(o.s);edit()}
+function undoStep(){G=historyStack.pop();work.steps.pop();edit()}
+function cancelEdit(){if(historyStack.length)G=historyStack[0];work=null;dlg.close()}
+dlg.oncancel=e=>{if(work&&work.m.k<13){e.preventDefault();if(work.m.k!=9)cancelEdit()}}
+function commit(){let s=work.m.title+' '+work.steps.join('、');work=null;dlg.close();finish(s)}
+function pool(){return '<div class="pool">'+map(A,x=>'<div><div class="gem" style="--c:'+colors[x]+'">'+names[x]+'</div><b>'+G.v[x]+'</b>'+(locks(x)?'<br><small>守'+locks(x)+'</small>':'')+'</div>')+'</div>'}
+function detail(i){let p=G.ps[i];popup('<h2>'+p.name+'・'+titles[p.id]+'</h2>'+req(p)+tree(p)+map(p.cards,c=>'<section>'+info(c)+'</section>'))}
+function logs(){popup('<h3>行動記録</h3>'+G.log.join('<hr>'))}
+function render(){let p=G.ps[0],ms=moves(),busy=!!G.i||!!G.win
+function action(m){return btn(m.title+(m.k<13?' ×'+m.n:''),'choose('+ms.indexOf(m)+')','wide',busy||!options(m).length)}
+app.innerHTML='<header>第 '+G.r+' 巡　'+(G.win?'終局':me().name+'の番')+'<div>'+btn('記録','logs()')+btn('？','help()')+btn('↺','resetGame()')+'</div></header>'+pool()+(G.win?'<article><h2>'+G.win+'の勝利</h2>'+titles[me().id]+' 発動！'+btn('もう一度','home(sel)','wide gold')+'</article>':'')+map(G.ps.slice(1),(q,j)=>'<button class="enemy" onclick="detail('+(j+1)+')"><div class="line"><b>'+q.name+'　'+titles[q.id]+'</b>'+req(q)+'<span class="'+(q.ch?'warn':'tag')+'">'+(q.ch?'詠唱中':'Lv'+level(q))+' ›</span></div><div class="bar"><div style="width:'+Math.min(100,100*ratio(q))+'%"></div></div></button>')+'<article><div class="line"><strong>'+titles[p.id]+' '+(p.ch?'詠唱中':'Lv'+level(p))+'</strong><span>'+req(p)+'</span></div><div class="bar"><div style="width:'+Math.min(100,100*ratio(p))+'%"></div></div>'+tree(p)+'</article><div class="sub">'+(G.log[0]||'火・水・風を生成、または市場で魔法を獲得')+'</div>'
+if(G.win)return
+app.innerHTML+=(!busy&&ratio(p)>=1?btn('詠唱する','choose('+(ms.length-1)+')','wide gold'):'')+'<nav>'+map(['魔法','汎用 '+p.cards.length,'市場 '+G.shop.length],(s,j)=>btn(s,'tab='+j+';render()',tab==j?'on':''))+'</nav>'
+if(tab==0)app.innerHTML+='<div class="grid">'+map(ms.filter(m=>m.i<0&&m.k!=14),action)+'</div>'+map(ms.filter(m=>m.i>=0&&m.k<12),action)
+else app.innerHTML+=map(tab==1?p.cards:G.shop,(c,i)=>{let m=ms.find(m=>m.i==i&&(tab==1?m.k<13:m.k==13));return '<section>'+info(c)+(m?action(m):'')+'</section>'})||(tab==1?'市場で汎用魔法を獲得できます。':'山札が尽きました。')
+}
+function resetGame(){if(!G.i&&confirm('現在の対戦を終了しますか？'))home(sel)}
+home()
+</script></html>
