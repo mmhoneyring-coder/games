@@ -293,6 +293,18 @@ function acceptsShortStroke(ps,z,id,len){
  if(z==='h')return angle>=17&&angle<=45+margin
  return angle>=135-margin&&angle<=163
 }
+// 心の曲線。前半で下がり、後半で右へ抜ける。末尾のはねは任意。
+const heartCurves=new Set(['心2','思7','悪9','意11','感11','急7','想11','息8','悲10','愛8','億13','徳12','念6'])
+function heartSweep(ps){
+ const q=sample(ps)
+ const [mx,my]=q[9],[rx,ry]=q[16],[x,y]=q[20]
+ if(mx<-.05||my<.095||rx-mx<.2||x<.4||y<-.06)return false
+ if(ry-my>my*.66||ry-my<-.13)return false
+ for(let i=1;i<=16;i++){
+  if(q[i][0]<q[i-1][0]-.025||q[i][1]<q[i-1][1]-.028)return false
+ }
+ return true
+}
 function valid(ps,z,id){
 let len=ps.slice(1).reduce((s,p,i)=>s+dist(p,ps[i]),0);if(len<1.6)return false
 tol=Math.max(1,len*(z==='s'||id==='極6'?.045:.08))
@@ -307,6 +319,7 @@ if(e==='↙'&&s.length===1&&a>155)margin=43
 if(Math.abs((a-dirs[e]+540)%360-180)>margin)return false
 return match(s,i+1,j+1)||match(s,i,j+1)}
 if(!angles.length)return false
+if(z==="o"&&heartCurves.has(id)&&heartSweep(ps))return true
 if(acceptsShortStroke(ps,z,id,len))return true
 // Required turns must survive simplification; terminal hook is optional.
 if(z==='u'&&match('↘'))return true
