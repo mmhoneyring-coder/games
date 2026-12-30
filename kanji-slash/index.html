@@ -221,17 +221,37 @@ function changeSettings(){settings.audio=audioSetting.value==="yes";settings.sho
 writing.onchange=qSetting.onchange=hSetting.onchange=eSetting.onchange=changeSettings
 const autoHint=()=>settings.hint==='always'||(settings.hint==='first'&&k===0)
 const char=()=>list[pos],code=()=>D[char()][0],next=()=>code()[k]
-let studyFontRequested=false
+let studyFontRequested=false,studyCSS=false
+const fallbackStudy='"UD Digi Kyokasho N-R","Yu Kyokasho",sans-serif'
+const studySpec='600 24px "Klee One"'
+let study=fallbackStudy
+function warmStudy(text){
+ if(studyCSS)document.fonts.load(studySpec,text).catch(()=>{})
+}
+function warmRound(){
+ if(!list)return
+ warmStudy(list.map(c=>questions[c]?[...questions[c],...(extraQuestions[c]||[])].join(''):String.fromCharCode(c.charCodeAt(0)-96)).join(''))
+}
+function lockStudy(){
+ const text=currentPrompt?currentPrompt.join(''):String.fromCharCode(char().charCodeAt(0)-96)
+ study=studyCSS&&document.fonts.check(studySpec,text)?'"Klee One",'+fallbackStudy:fallbackStudy
+ F.save();F.resetTransform();F.clearRect(0,0,fx.width,fx.height);F.restore()
+}
 function loadStudyFont(){
  if(studyFontRequested)return
  studyFontRequested=true
  const link=document.createElement('link')
  link.rel='stylesheet'
  link.href='https://fonts.googleapis.com/css2?family=Klee+One:wght@600&display=swap'
+ link.onload=()=>{
+  studyCSS=!!document.fonts&&Array.from(document.fonts).some(face=>face.family.replace(/["']/g,'')==='Klee One')
+  warmStudy('あいうえおんきょうカタカナ')
+  warmRound()
+ }
  document.head.append(link)
 }
-function start(s){loadStrokes();loadStudyFont();scene.hidden=true;queueFrame();modePanel.hidden=true;mainBoard.inert=false;first=Array.from(s);review.clear();roundPrompts.clear();extra=false;clearTimeout(timer);timer=null;solved=false;hints=0;box.close();list=s;isQuiz=/^[ァ-ヺ]$/.test(s[0]);pos=k=combo=best=miss=0;effects=[];msg='';reset()}
-function reset(){currentPrompt=extra?roundPrompts.get(char()):pickPrompt(char());if(!extra)roundPrompts.set(char(),currentPrompt);manual=[];completing=false;pts=[];finger=null;k=combo=0;show=false;msg='';effects=[];paint()}
+function start(s){loadStrokes();loadStudyFont();scene.hidden=true;queueFrame();modePanel.hidden=true;mainBoard.inert=false;first=Array.from(s);review.clear();roundPrompts.clear();extra=false;clearTimeout(timer);timer=null;solved=false;hints=0;box.close();list=s;warmRound();isQuiz=/^[ァ-ヺ]$/.test(s[0]);pos=k=combo=best=miss=0;effects=[];msg='';reset()}
+function reset(){currentPrompt=extra?roundPrompts.get(char()):pickPrompt(char());if(!extra)roundPrompts.set(char(),currentPrompt);lockStudy();manual=[];completing=false;pts=[];finger=null;k=combo=0;show=false;msg='';effects=[];paint()}
 function randomSet(a,b){let arr=keys.slice(a,b);start(Array.from({length:settings.count},()=>arr.splice(Math.random()*arr.length|0,1)[0]))}
 let practiceMode='kana';
 function renderPracticeGrid(){const m=modes.find(m=>m[0]===practiceMode&&available(m));grid.replaceChildren();if(!m)return;for(const c of pool(m)){const el=document.createElement('button');el.textContent=c;el.onclick=()=>{if(on)try{arm()}catch{}start([c])};grid.append(el)}}
@@ -613,7 +633,7 @@ function play(l,end,z){
  if(end){hit(1,.31,1.07);hit(5,.59,1)}
 }
 const paths={t:'20 8 69 50 28 92',u:'15 8 76 92 79 56',a:'85 8 55 55 12 90',b:'50 3 50 97',c:'3 56 97 44',d:'57 5 57 90 34 68',e:'9 19 83 19 71 92 48 69',f:'6 18 91 18 74 55 29 94',g:'23 6 23 82 92 82',h:'13 8 42 54 89 92',i:'9 91 54 61 91 8',l:'60 5 12 83 94 76',m:'22 5 22 91 92 34',n:'9 16 83 16 83 94',o:'21 5 21 74 34 88 85 88 85 61',p:'5 16 59 16 49 74 57 87 91 87 91 62',q:'52 5 17 57 88 93',r:'30 5 18 39 82 32 60 94',s:'8 15 78 9 48 39 75 64 27 94'}
-const study='"Klee One","UD Digi Kyokasho N-R","Yu Kyokasho",sans-serif'
+
 const serif='"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif'
 // Major components in writing order. Each number counts only that component's strokes.
 const componentLengths={}
@@ -711,10 +731,10 @@ function frame(t){
  F.fillStyle='#140f0bea';F.fillRect(-w/2,-h*.48,w,h)
  const size=Math.min(42,h*.30,(w-16)/(before.length+after.length+target.length*1.25))
  F.textAlign='left'
- let widths=[before,target,after].map((word,i)=>{F.font='bold '+size*(i===1?1.25:1)+'px '+study;return F.measureText(word).width})
+ let widths=[before,target,after].map((word,i)=>{F.font='600 '+size*(i===1?1.25:1)+'px '+study;return F.measureText(word).width})
  let x=-widths.reduce((a,b)=>a+b)/2
  ;[before,target,after].forEach((word,i)=>{
- F.font='bold '+size*(i===1?1.25:1)+'px '+study
+ F.font='600 '+size*(i===1?1.25:1)+'px '+study
  F.fillStyle=i===1?'#ffd16e':'#fff3d8'
  F.fillText(word,x,0)
  if(i===1)F.fillRect(x,size*.79,widths[i],4)
@@ -861,6 +881,7 @@ homeBtn.onclick=()=>screen(true)
 practice.onclick=()=>{loadStudyFont();practiceMode=settings.mode;choose()}
 
 syncSettings();screen(true)
+requestAnimationFrame(()=>requestAnimationFrame(loadStudyFont))
 function afterStrokes(action){
  return ()=>{if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',action,{once:true});else action()}
 }
