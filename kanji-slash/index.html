@@ -305,6 +305,24 @@ function heartSweep(ps){
  }
  return true
 }
+// Only accept a shortened ending when the main stroke keeps its shape.
+const slopedHooks=new Set('式5 代4 械9 機14 残8 試12 城7 成4 浅7 戦11 低6 紙10'.split(' '))
+const verticalHooks=new Set('字5 行6 寺5 街12 議16 省1 争6'.split(' '))
+function partialHook(p,angles,len,id){
+ if(angles.length<2)return false
+ const last=angles.at(-1),tip=dist(p.at(-2),p.at(-1))/len
+ if(verticalHooks.has(id)){
+  return tip<=.36&&last>=119&&last<=180&&angles.slice(0,-1).every(a=>a>=65&&a<=110)
+ }
+ if(id==='食7'){
+  return tip>=.08&&tip<=.37&&last>=-45&&last<=11&&angles.slice(0,-1).every(a=>a>=68&&a<=108)
+ }
+ if(!slopedHooks.has(id))return false
+ const body=last<0&&last>=-140&&tip<=.3?angles.slice(0,-1):angles
+ const end=p[body.length]
+ return body.length>=2&&body[0]>=58&&body.at(-1)<=62&&body[0]-body.at(-1)>=12&&
+  body.every(a=>a>=10&&a<=100)&&end[0]-p[0][0]>=.19*len&&end[1]-p[0][1]>=.45*len
+}
 function valid(ps,z,id){
 let len=ps.slice(1).reduce((s,p,i)=>s+dist(p,ps[i]),0);if(len<1.6)return false
 tol=Math.max(1,len*(z==='s'||id==='極6'?.045:.08))
@@ -319,6 +337,7 @@ if(e==='↙'&&s.length===1&&a>155)margin=43
 if(Math.abs((a-dirs[e]+540)%360-180)>margin)return false
 return match(s,i+1,j+1)||match(s,i,j+1)}
 if(!angles.length)return false
+if(partialHook(p,angles,len,id))return true
 if(z==="o"&&heartCurves.has(id)&&heartSweep(ps))return true
 if(acceptsShortStroke(ps,z,id,len))return true
 // Required turns must survive simplification; terminal hook is optional.
