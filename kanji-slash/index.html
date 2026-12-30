@@ -368,8 +368,23 @@ function shortCorner(ps,len){
  if(down+left*dy/dx<1.3||Math.hypot(left,down)>.8*dx)return false
  return Math.hypot(dx,dy)+Math.hypot(left,down)>=len*.8
 }
+// 阝の二画目。右へ膨らんだ後は、左に戻らず下で止めてもよい。
+const sideBends=new Set('院2 階2 陽2 隊2 阪2 陸2 都10 部10 郡9'.split(' '))
+function sideBend(ps,len){
+ const [x,y]=ps[0],[u,v]=ps.at(-1),height=v-y
+ if(height<len*.42)return false
+ let right=0,bow=0
+ for(const [a,b] of ps){
+  const t=(b-y)/height
+  if(t<-.18||t>1.32||a-x<-.4*height)return false
+  right=Math.max(right,a-x)
+  if(t>=0&&t<=1)bow=Math.max(bow,a-x-t*(u-x))
+ }
+ return right>=height*.09&&right<=height*.95&&bow>=height*.075
+}
 function valid(ps,z,id){
 let len=ps.slice(1).reduce((s,p,i)=>s+dist(p,ps[i]),0);if(len<1.6)return false
+if(z==="t"&&sideBends.has(id)&&sideBend(ps,len))return true
 if(z==="f"&&shortCorners.has(id))return shortCorner(ps,len)
 tol=Math.max(1,len*(z==='s'||id==='極6'?.045:.08))
 let p=simplify(ps,tol),angles=p.slice(1).map(([x,y],i)=>Math.atan2(y-p[i][1],x-p[i][0])*180/Math.PI)
