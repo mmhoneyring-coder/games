@@ -323,8 +323,20 @@ function partialHook(p,angles,len,id){
  return body.length>=2&&body[0]>=58&&body.at(-1)<=62&&body[0]-body.at(-1)>=12&&
   body.every(a=>a>=10&&a<=100)&&end[0]-p[0][0]>=.19*len&&end[1]-p[0][1]>=.45*len
 }
+// 横画の後の短い折れを、全体の簡略化で消す前に調べる。
+const shortCorners=new Set('学5 空3 字3 雲3 家3 帰7 室3 雪3 電3 読12 売5 野10 安3 院6 運2 寒3 館11 客3 究3 宮3 実3 写2 守3 受6 宿3 深5 定3 波5 皮2 愛6 案3 栄5 害3 覚5 完3 官3 管9 軍2 察3 続11 帯7 富3 労5'.split(' '))
+function shortCorner(ps,len){
+ const [x,y]=ps[0],[u,v]=ps.at(-1)
+ // 右端で横画が終わる。真下の場合は同じ横位置の最初の点を使う。
+ const corner=ps.reduce((a,b)=>a[0]>=b[0]?a:b)
+ const dx=corner[0]-x,dy=corner[1]-y,left=corner[0]-u,down=v-corner[1]
+ if(dx<.48*len||Math.abs(dy)>.48*dx||down<1.4||left<0||left>2.6*down)return false
+ if(down+left*dy/dx<1.3||Math.hypot(left,down)>.8*dx)return false
+ return Math.hypot(dx,dy)+Math.hypot(left,down)>=len*.8
+}
 function valid(ps,z,id){
 let len=ps.slice(1).reduce((s,p,i)=>s+dist(p,ps[i]),0);if(len<1.6)return false
+if(z==="f"&&shortCorners.has(id))return shortCorner(ps,len)
 tol=Math.max(1,len*(z==='s'||id==='極6'?.045:.08))
 let p=simplify(ps,tol),angles=p.slice(1).map(([x,y],i)=>Math.atan2(y-p[i][1],x-p[i][0])*180/Math.PI)
 let dirs={'→':0,'↓':90,'↙':135,'↘':45,'↗':-45,'↖':-135,'↑':-90},alt={'月1':'b','五2':'a','口2':'f','七2':'m','ツ1':'h','ツ2':'h','ソ1':'b','シ1':'c','シ2':'c','糸1':'q'}
@@ -527,7 +539,11 @@ function completeTo(){
 }
 function point(e){let r=surface.getBoundingClientRect();return [(e.clientX-r.left)*109/r.width,(e.clientY-r.top)*109/r.height]}
 surface.onpointerdown=e=>{if(timer||finger!==null||!next())return;finger=e.pointerId;surface.setPointerCapture(finger);pts=[point(e)];if(on)try{arm()}catch{}}
-surface.onpointermove=e=>{if(e.pointerId===finger){pts.push(point(e));paint()}}
+surface.onpointermove=e=>{if(e.pointerId===finger){if(shortCorners.has(char()+(k+1))){
+ const sub=e.getCoalescedEvents?.()||[]
+ for(const event of sub)pts.push(point(event))
+}
+pts.push(point(e));paint()}}
 surface.onpointercancel=e=>{if(e.pointerId===finger){finger=null;pts=[];paint()}}
 surface.onpointerup=e=>{if(e.pointerId!==finger)return;finger=null;pts.push(point(e));let z=next(),ok=valid(pts,z,char()+(k+1))&&inArea(pts[0])
 if(ok)manual[k]=[pts[0],pts.at(-1)]
