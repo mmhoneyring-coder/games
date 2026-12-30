@@ -4,12 +4,12 @@
 </style>
 <main id="app"></main><dialog id="dlg"></dialog>
 <script>
-const $=s=>document.querySelector(s),app=$('#app'),dlg=$('#dlg'),A=[0,1,2,3,4,5],B=A.slice(0,3),C=A.slice(3),names='火水風虹雪星',colors=['#ff9175','#7fc7ff','#8ee1b2','#f2a4dc','#bfdbff','#ffda75'],families=['基礎型','複合型','混合型','複合特化型'],titles='紅蓮の冠 深海の玉座 天翔の翼 虹の大橋 永久凍土 星降る夜 氷炎の庭 星海の渦 虹風の門 極光の帳 冬の星座 天空の輪'.split(' '),N='基礎生成 複合生成 自動生成 統合 分解 変換 貯蔵 保護 収集 探索 速習 やり直し'.split(' '),cost=['000','3301','00011','111','44','222','1111','3322','00011','22','440','555333'],desc=['任意の基礎を4個生成','任意の複合を2個生成','毎手番に指定属性を1個生成','基礎2種を複合に統合 ×3','複合を基礎2種に分解 ×3','基礎を別の基礎に変換 ×5','最大4個を預け、毎自手番に先頭から1個戻す','最大4個を他者の操作から守る','汎用獲得時に追加で2個までストック','山札の上3枚から1枚獲得','獲得時に1個ストック','相手の汎用魔法から最後の1個を戻す']
+const $=s=>document.querySelector(s),app=$('#app'),dlg=$('#dlg'),A=[0,1,2,3,4,5],B=A.slice(0,3),C=A.slice(3),names='火水風虹雪星',colors=['#ff9175','#7fc7ff','#8ee1b2','#f2a4dc','#bfdbff','#ffda75'],families=['基礎型','複合型','混合型','複合特化型'],titles='紅蓮の冠 深海の玉座 天翔の翼 虹の大橋 永久凍土 星降る夜 氷炎の庭 星海の渦 虹風の門 極光の帳 冬の星座 天空の輪'.split(' '),N='基礎生成 複合生成 自動生成 統合 分解 変換 貯蔵 保護 速習 探索 変成 やり直し'.split(' '),cost=['000','3301','00011','111','44','222','1111','3322','00011','22','440','555333'],desc=['任意の基礎を4個生成','任意の複合を2個生成','毎手番に指定属性を1個生成','基礎2種を複合に統合 ×3','複合を基礎2種に分解 ×3','基礎を別の基礎に変換 ×5','最大4個を預け、毎自手番に先頭から1個戻す','最大4個を他者の操作から守る','汎用獲得時に2個までストック','山札の上3枚から1枚獲得','複合を別の複合に変換 ×2','相手の汎用魔法から最後の1個を戻す']
 let G,sel=0,tab=0,work,historyStack
 const map=(a,f)=>a.map(f).join(''),btn=(s,f,c='',off=false)=>'<button class="'+c+'" onclick="'+f+'" '+(off?'disabled':'')+'>'+s+'</button>',mana=(x,n='')=>'<b style="color:'+colors[x]+'">'+names[x]+n+'</b>',pair=x=>[x-3,(x-2)%3],rot=(x,j)=>(+x+j)%3+(x>=3?3:0),pick=a=>a[Math.floor(Math.random()*a.length)],shuffle=a=>{for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},clone=x=>JSON.parse(JSON.stringify(x)),sum=a=>a.reduce((x,y)=>x+y,0)
-function player(id,i){let t=Math.floor(id/3),a=id%3,b=(a+1)%3,c=a+3,d=b+3;return {id,t,a,b,c,d,name:['あなた','リオ','ノア','セナ'][i],cards:[],goal:[[[a,32],[b,12],[(a+2)%3,12]],[[c,16],[a,8],[b,8]],[[a,16],[d,8],[(a+2)%3+3,8]],[[c,12],[d,8],[(a+2)%3+3,8]]][t]}}
+function player(id,i){let t=Math.floor(id/3),a=id%3,b=(a+1)%3,c=a+3,d=b+3;return {id,t,a,b,c,d,name:['あなた','リオ','ノア','セナ'][i],cards:[],goal:[[[a,26],[b,12],[(a+2)%3,12]],[[c,16],[a,8],[b,8]],[[a,16],[d,8],[(a+2)%3+3,8]],[[c,12],[d,8],[(a+2)%3+3,8]]][t]}}
 const req=(p,l=4)=>map(p.goal,([x,n])=>mana(x,Math.ceil(n*l/4))+' '),ratio=(p,v=G.v)=>Math.min(...p.goal.map(([x,n])=>v[x]/n)),level=(p,v)=>thresholds(p).filter(x=>ratio(p,v)+1e-9>=x).length,done=c=>c.s.length===c.need.length,live=(p,k)=>p.cards.filter(c=>c.k===k&&done(c)),cap=(p,c)=>c.need.length-c.s.length
-function thresholds(p){return [[.25,.5],[.1875,.5,.75],[.25,.5,.75],[.125,.375,.625,.875]][p.t]} function spells(p){let {t,a,b,c,d}=p;return [[names[a]+'＋1 自動','基礎生成 ×5'],[names[a]+names[b]+' 各＋1 自動','統合 ×3',names[c]+'＋1 自動'],[names[a]+'＋1 自動','基礎生成 ×5',names[d]+'＋1 自動'],[names[b]+'＋1 自動','統合 ×3','複合生成 ×3','複合生成 ×4']][t]}
+function thresholds(p){return [[.25,.5],[.1875,.5,.75],[.25,.5,.75],[.125,.375,.625,.875]][p.t]} function spells(p){let {t,a,b,c,d}=p;return [[names[a]+'＋2 自動','分解 ×3'],[names[a]+names[b]+' 各＋1 自動','統合 ×3',names[c]+'＋1 自動'],[names[a]+'＋1 自動','基礎生成 ×5',names[d]+'＋1 自動'],[names[b]+'＋1 自動','統合 ×3','複合生成 ×3','変成 ×3']][t]}
 function tree(p,start=false){return map(spells(p),(s,i)=>'<div class="line '+(start||level(p)>i?'lit':'dim')+'"><span>Lv'+(i+1)+'　'+s+'</span><small>'+req(p,thresholds(p)[i]*4)+'</small></div>')}
 function popup(s){dlg.innerHTML=s+btn('閉じる','dlg.close()','wide');dlg.showModal();dlg.scrollTop=0}
 function help(){popup('<h2>遊び方</h2>全員で同じマナを使います。自分の極大魔法に必要な全属性を揃え、詠唱したまま次の自分の手番を迎えると勝利。途中で条件を割ると即中断します。<h3>手番に1つ選ぶ</h3>① 魔法を使う<br>② 市場から1枚獲得する<br>③ 所持カード1枚にプールから必要な分だけストックする<p>派生は各極大魔法の表示条件に達すると解放。使用条件分の消費はありません。自動効果は手番開始時のレベルで発動します。</p>汎用は指定マナを埋めると習得。以後プール条件はありません。統合などは素材が必要です。<h3>統合と分解</h3>'+map(C,x=>pair(x).map(y=>mana(y)).join(' ＋ ')+' ⇄ '+mana(x)+'<br>')+'<p>相手の必要マナをストックしたり、統合や変換で減らしたりして詠唱を止めましょう。相手の行を押すと詳細を確認できます。</p>')}
@@ -17,11 +17,11 @@ function home(id=0){work=null;dlg.close();sel=id;let p=player(id,0)
 app.innerHTML='<div class="hero"><svg class="sigil" viewBox="-80 -80 160 160" fill="none" stroke="#daba7a"><circle r="74"/><circle r="66" stroke-dasharray="1 5"/><circle r="39"/>'+map(A,i=>'<g transform="rotate('+60*i+')"><path d="M0 -68L34 19H-34Z" opacity=".45"/><path d="M0 -70L8 -53L0 -42L-8 -53Z" fill="'+colors[i]+'"/></g>')+'<path d="M0 -31Q4 -4 27 0Q4 4 0 31Q-4 4 -27 0Q-4 -4 0 -31" fill="#eed39a"/></svg><h1>星環の魔導書</h1><small>共有マナを巡る四人対戦</small></div><div class="line"><h3>極大魔法を選択</h3>'+btn('遊び方','help()')+'</div><div class="grid">'+map(families,(f,i)=>btn(f,'home('+i*3+')',p.t==i?'on':''))+'</div><article><nav>'+map(B,j=>btn(names[3*(p.t%2)+j]+'系','home('+(p.t*3+j)+')',p.a==j?'on':''))+'</nav><h2 class="line">'+titles[id]+'<span>'+req(p)+'</span></h2>'+tree(p,true)+'</article>'+btn('対戦開始','start()','wide gold')}
 function start(){let ids=shuffle(Array.from({length:12},(_,i)=>i).filter(i=>i!=sel));G={v:[6,6,6,3,3,3],ps:[sel,...ids.slice(0,3)].map(player),deck:shuffle(N.flatMap((_,k)=>B.map(j=>({k,j,need:[...cost[k]].map(x=>rot(x,j)),s:[],hold:[],lock:[]})))),log:[],i:0,r:1};G.shop=G.deck.splice(0,5);tab=0;begin()}
 const me=()=>G.ps[G.i],log=s=>G.log.unshift(G.r+' · '+me().name+'　'+s),all=()=>G.ps.flatMap(p=>p.cards),count=(a,x)=>a.filter(y=>x==y).length,locks=x=>sum(all().map(c=>count(c.lock,x))),free=x=>G.v[x]-locks(x)+sum(me().cards.map(c=>count(c.lock,x)))
-function take(x){if(!free(x))throw Error('protected');if(locks(x)==G.v[x]){let c=me().cards.find(c=>c.lock.includes(x));c.lock.splice(c.lock.indexOf(x),1)}G.v[x]--}
+function take(x){if(free(x)<=0)throw Error('protected');if(locks(x)==G.v[x]){let c=me().cards.find(c=>c.lock.includes(x));c.lock.splice(c.lock.indexOf(x),1)}G.v[x]--}
 function begin(){let p=me();if(p.ch){G.win=p.name;render();return}
 let l=level(p),{a,b,c,d,t}=p,v=G.v,old=v.slice()
 for(let z of p.cards)if(z.hold.length)v[z.hold.shift()]++
-if(l){if(t==1){v[a]++;v[b]++}else v[t==3?b:a]++}
+if(l){if(t==1){v[a]++;v[b]++}else v[t==3?b:a]+=t==0?2:1}
 if(l>=3&&(t==1||t==2))v[t==1?c:d]++
 for(let z of live(p,2))v[z.j]++
 if(sum(v)>sum(old))log('自動 '+map(A,x=>v[x]>old[x]?names[x]+'＋'+(v[x]-old[x])+' ':''))
@@ -34,9 +34,9 @@ function info(c){return '<b>'+N[c.k]+'</b> '+(done(c)?'<span class="lit">習得�
 function moves(){let p=me(),l=level(p),m=[]
 function add(k,n,i=-1,title=N[k]){m.push({k,n,i,title})}
 add(0,3,-1,'基礎生成');add(3,2)
-if(l>=2)add(p.t%2?3:0,p.t%2?3:5,-1,'Lv2 '+spells(p)[1].split(' ×')[0])
-if(l>=3&&p.t==3)add(1,l>=4?4:3,-1,'Lv'+l+' 複合生成')
-p.cards.forEach((c,i)=>{if(!done(c))add(12,cap(p,c),i,'ストック '+N[c.k]);else if(![2,8,10].includes(c.k)&&!c.hold.length&&!c.lock.length)add(c.k,[4,2,0,3,3,5,4,4,0,1,0,1][c.k],i)})
+if(l>=2)add(p.t==0?4:p.t%2?3:0,p.t==0?3:p.t%2?3:5,-1,'Lv2 '+spells(p)[1].split(' ×')[0])
+if(l>=3&&p.t==3)add(1,3,-1,'Lv3 複合生成');if(l>=4&&p.t==3)add(10,3,-1,'Lv4 変成')
+p.cards.forEach((c,i)=>{if(!done(c))add(12,cap(p,c),i,'ストック '+N[c.k]);else if(![2,8].includes(c.k)&&!c.hold.length&&!c.lock.length)add(c.k,[4,2,0,3,3,5,4,4,0,1,2,1][c.k],i)})
 G.shop.forEach((c,i)=>add(13,1,i,'獲得 '+N[c.k]))
 if(ratio(p)>=1)add(14,1,-1,'詠唱する')
 return m}
@@ -44,7 +44,7 @@ function options(m){let {k,i}=m,p=me(),c=p.cards[i],v=G.v,o=[]
 function push(s,minus=[],plus=[],id=0){if(minus.every(x=>free(x)>0))o.push({s,minus,plus,id})}
 if(k<2)for(let x of k?C:B)push(names[x]+'＋1',[],[x])
 if(k==3||k==4)for(let x of C){let a=pair(x),b=[x];if(k==4)[a,b]=[b,a];push(a.map(y=>names[y]).join('＋')+' → '+b.map(y=>names[y]).join('＋'),a,b)}
-if(k==5)for(let x of B)for(let y of B)if(x!=y)push(names[x]+' → '+names[y],[x],[y])
+if(k==10)for(let x of C)for(let y of C)if(x!=y)push(names[x]+' → '+names[y],[x],[y]);if(k==5)for(let x of B)for(let y of B)if(x!=y)push(names[x]+' → '+names[y],[x],[y])
 if(k==6||k==12)for(let x of A)if(k==6||count(c.s,x)<count(c.need,x))push(names[x]+' −1',[x])
 if(k==7)for(let x of A)if(v[x]>locks(x))push(names[x]+'を保護',[],[],x)
 if(k==9)G.deck.slice(0,3).forEach((z,j)=>push(N[z.k]+'・'+z.need.map(x=>names[x]).join(''),[],[],j))
@@ -57,9 +57,9 @@ if(k==7)c.lock.push(o.id)
 if(k==12)c.s.push(x)
 if(k==11){let z=G.ps[o.id[0]].cards[o.id[1]];z.s.pop();for(let y of z.hold)G.v[y]++;z.hold=[];z.lock=[]}
 if(k==9||k==13){let z;if(k==9){let top=G.deck.splice(0,3);z=top.splice(o.id,1)[0];G.deck.push(...top)}else{z=G.shop.splice(i,1)[0];if(G.deck.length)G.shop.push(G.deck.shift())}
-p.cards.push(z);for(let _ of [...live(p,10),...live(p,8),...live(p,8)]){let y=z.need.find(y=>free(y)&&count(z.s,y)<count(z.need,y));if(y!=null){take(y);z.s.push(y)}}}}
+p.cards.push(z);for(let _ of [...live(p,8),...live(p,8)]){let y=z.need.find(y=>free(y)&&count(z.s,y)<count(z.need,y));if(y!=null){take(y);z.s.push(y)}}}}
 function cpu(){let rush=Math.random()<(G.r>16?.65:.22),p=me(),v=G.v.slice(),best=-Infinity,choice
-if(G.r>16&&Math.random()<.78&&!G.ps.some(q=>q.ch)){let p=me(),v=G.v,[x,n]=p.goal.slice().sort(([a,b],[c,d])=>v[a]/b-v[c]/d)[0],ms=moves(),get=k=>ms.filter(m=>m.k==k).sort((a,b)=>b.n-a.n)[0],m=get(14);if(!m){m=get(x<3?0:1);if(!m){let y=pair(x).sort((a,b)=>free(a)-free(b))[0];if(free(y))m=get(3);else{m=get(0);x=y}}}let out=[];for(let j=0;j<m.n;j++){let o=options(m).find(o=>o.plus.includes(x)||m.k==14);if(!o&&m.k==3){m=get(0);x=pair(x).sort((a,b)=>free(a)-free(b))[0];o=options(m).find(o=>o.plus.includes(x))}if(!o)break;apply(m,o);out.push(o.s)}finish(m.title+" "+out.join("、"));return}
+if(G.r>16&&Math.random()<.78&&!G.ps.some(q=>q.ch)){let p=me(),v=G.v,[x,n]=p.goal.slice().sort(([a,b],[c,d])=>v[a]/b-v[c]/d)[0],ms=moves(),get=k=>ms.filter(m=>m.k==k).sort((a,b)=>b.n-a.n)[0],m=get(14);if(!m){m=get(x<3?0:1);if(!m){let y=pair(x).sort((a,b)=>free(a)-free(b))[0];if(free(y))m=get(3);else{m=get(0);x=y}}}let out=[];for(let j=0;j<m.n;j++){let o=options(m).find(o=>o.plus.includes(x)||m.k==14);if(!o&&m.k==3&&j==0){m=get(0);x=pair(x).sort((a,b)=>free(a)-free(b))[0];o=options(m).find(o=>o.plus.includes(x))}if(!o)break;apply(m,o);out.push(o.s)}finish(m.title+" "+out.join("、"));return}
 let threats=G.ps.filter(q=>q.ch&&Math.random()<Math.max(.32,.98-.1*(q.fails||0)));function score(w){return sum(G.ps.map(q=>{let r=Math.min(1.2,ratio(q,w)),avg=sum(q.goal.map(([x,n])=>Math.min(1.1,w[x]/n)))/q.goal.length;return q.id==p.id?7*r+6*avg+.4*level(q,w)+(r>=1?18:0):-(rush?0:1.2*r+3*Math.max(0,r-.7))-(threats.some(z=>z.id==q.id)&&r>=1?60:0)}))}
 let orig=clone(G)
 for(let m of moves()){
@@ -70,8 +70,8 @@ let val=o=>{let w=G.v.slice();o.minus.forEach(x=>w[x]--);o.plus.forEach(x=>w[x]+
 let o=opts.map(o=>[val(o),o]).sort((a,b)=>b[0]-a[0])[0][1];apply(m,o);steps.push(o.s)
 let z=score(G.v)+Math.random()*.32+(rush&&m.k==0&&p.t%2?Math.min(1.5,Math.max(0,3-Math.min(...v.slice(0,3)))):0)
 if(m.k==13||m.k==9){let c=me().cards.at(-1);z+=(m.k==9?2.9:2.55)*(1-Math.min(1,ratio(p,v)))-.72*p.cards.length+[.05,.4,.3,0,.1,.1,.15,0,-.3,-.25,-.3,.1][c.k]}
-if(m.k==0&&p.t%2&&o.plus.some(x=>p.goal.some(([y])=>y>=3&&pair(y).includes(x))&&v[x]<3))z+=.65*(j+1);if(m.k==12)z+=1.24*(j+1)+(done(me().cards[m.i])?.56:0)
-if(m.k==7)z+=.23*(j+1)
+if(m.k==0&&p.t%2&&o.plus.some(x=>p.goal.some(([y])=>y>=3&&pair(y).includes(x))&&v[x]<3))z+=.65*(j+1);if(m.k==12)z+=.65*(j+1)+(done(me().cards[m.i])?1.8:0)
+if(m.k==7)z+=.35*(j+1);if(m.k==6)z+=.15*(j+1)
 if(m.k==14)z+=10
 if(z>best){best=z;choice=[clone(G),m.title+(m.k<13?' '+steps.join('、'):'')]}}
 G=clone(orig)}
