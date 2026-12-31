@@ -281,13 +281,227 @@ body{height:100dvh}.headerActions{display:flex;gap:6px}.headerActions .ghostBtn{
   .hud{grid-template-columns:20fr 23fr 23fr 19fr 15fr}
 }
 
+
+/* Information hierarchy: utility controls and history live in the menu. */
+.menuCard{width:min(440px,100%);display:flex;flex-direction:column;max-height:85dvh}
+.menuControls{display:grid;grid-template-columns:1fr;gap:7px;margin:10px 0 14px}
+.menuControls button{min-height:44px;border:1px solid #46505f;background:#242b35;border-radius:10px;padding:9px 12px;font-weight:750}
+.menuLogTitle{margin:0 0 7px;font-size:.95rem}
+.menuCard .logBody{padding:0;max-height:32dvh;flex:0 1 auto}
+.menuCard .logline{font-size:.82rem;line-height:1.5}
+.emptyItems{grid-column:1/-1;font-size:.8rem;color:var(--muted);padding:8px}
+.overlayHint:empty,.combatStatusRow:empty,.shopRowPrice:empty{display:none}
+.itemMiniStats[hidden]{display:none}
+.enemyList{align-content:start}
+.flowModalBody .choiceBtn:not(:has(small)){display:flex;align-items:center;justify-content:center;min-height:52px;text-align:center}
+@media(min-width:900px){
+  .app{grid-template-rows:58px 72px minmax(0,1fr)}
+  .gameFrame{grid-row:2/4}
+  .itemsCard{grid-row:3}
+}
+@media(max-width:899px){
+  .app{grid-template-rows:44px 49px minmax(150px,1fr) 178px}
+  .headerActions .ghostBtn,#mapBtn{font-size:12px;padding:6px 8px}
+  #menuBtn{min-height:32px}
+  .hud{grid-template-columns:20fr 23fr 23fr 18fr 16fr}
+  .hud>.remainCell>.hudLabel,.hpHudCell .hudInline>.hudLabel,.levelHud .hudInline>.hudLabel,.goldMini>span,.relicMini>span{font-size:11px}
+  .hud>.remainCell .hudValue{font-size:18px}
+  .hud>.remainCell .turnUnit{font-size:10px}
+  .hpHudCell .hudInline,.levelHud .hudInline,.hpHudCell .hpHudBar,.levelHud .bar{height:16px}
+  .hpHudCell .hudInline>.hudLabel,.levelHud .hudInline>.hudLabel{top:-15px}
+  .levelHud .hudInline>.hudLabel .hudValue{font-size:14px}
+  .barValue{font-size:11px}
+  .goldMini>b,.relicMini>b{font-size:16px}
+  .relicMini>span{letter-spacing:-.3px}
+  #moveBar{font-size:12px}
+  .layerBadge{font-size:12px}
+  .sectionTitle{font-size:14px}
+  .itemMiniStats{font-size:12px}.itemMiniStats b{font-size:13px}
+  .itemSlot{min-height:66px;padding:6px 8px}
+  .slotName,.slotCount{font-size:14px}
+  .slotEffect{font-size:12px;line-height:1.3}
+  .itemSlot.disabled{opacity:.72}
+  .overlayTitle{font-size:16px}.overlayHint{font-size:12px}
+  .enemyTop strong{font-size:14px}.enemyAtk{font-size:13px;text-align:right}
+  .enemyHp{font-size:14px}.enemyKillPreview{font-size:12px}
+  .incoming,.combatMeta{font-size:13px}
+  .statusBadge,.enemy .statusBadge{font-size:12px}
+  .shopSectionTitle{font-size:13px}.shopRowName,.shopRowPrice{font-size:14px}
+  .shopRowEffect,.shopRowAction{font-size:12px}
+  .shopRow:disabled{opacity:.65}
+  .choiceBtn strong{font-size:15px}.choiceBtn small{font-size:13px}
+  .noticeText,.infoModalText{font-size:15px}
+  .infoModalHint,.flowTapHint,.howtoTab,.guideItemMeta{font-size:12px}
+  .howtoLead,.howtoLead.compact,.guideItemDesc,.guideCategoryBody .guideItem>span,.howtoItem span{font-size:14px}
+  .guideItemName,.guideCategory>summary,.howtoItem b{font-size:14px}
+  .menuCard .logline{font-size:13px}
+  .emptyItems{font-size:13px}
+}
+@media(max-height:650px) and (max-width:899px){
+  .app{grid-template-rows:42px 47px minmax(100px,1fr) 150px}
+}
+@media(max-width:350px){
+  .headerActions .ghostBtn,#mapBtn{font-size:11px;padding:5px 6px;min-width:0}
+  .hud>.remainCell .turnUnit{font-size:9px}.hud>.remainCell .hudValue{font-size:16px}
+  .relicMini>span{font-size:10px}
+  .barValue{font-size:10px}
+}
+
+
+/* Keep purchasing scrollable, with the shop exit always outside the scroll area. */
+#choiceOverlay.shopMode.show{display:flex;flex-direction:column;overflow:hidden}
+#choiceOverlay.shopMode>.overlayHead{flex:0 0 auto}
+#choiceOverlay.shopMode #choiceBody{height:auto;min-height:0;flex:1 1 auto;display:flex;flex-direction:column;align-items:stretch;overflow:hidden}
+#choiceOverlay.shopMode .shopList{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;align-content:start}
+#choiceOverlay.shopMode .overlayFooterBtn{position:static;flex:0 0 auto;width:100%;margin-top:8px}
+@media(max-width:899px) and (max-height:740px){
+  /* Keep the same text size: use compact two-line enemy cards on shorter screens. */
+  #combatOverlay{padding:7px}
+  #combatOverlay>.overlayHead{flex:0 0 auto;margin-bottom:5px;padding-bottom:5px}
+  .enemyList{gap:5px;margin-bottom:5px}
+  .enemy{display:grid;grid-template-columns:minmax(0,1fr) minmax(64px,30%);align-items:center;row-gap:2px;column-gap:8px;padding:5px 7px}
+  .enemyTop{grid-column:1/-1;align-items:center;line-height:1.15}
+  .enemyHp{grid-column:1;line-height:1.15;margin:0;min-width:0}
+  .enemyBar{grid-column:2;align-self:center;width:100%;margin:0;height:6px}
+  .enemy .combatStatusRow{grid-column:1/-1;min-height:0;margin:0;gap:3px}
+  .enemy .statusBadge,.playerCombat .statusBadge{padding:1px 5px}
+  .playerCombat{padding:6px 8px}
+  .playerCombat .playerHpBar{margin-top:4px}
+  .playerCombat .combatMeta,.playerCombat .combatStatusRow{margin-top:3px}
+  .playerCombat .combatStatusRow{min-height:0}
+}
+@media(max-width:899px) and (max-height:650px){
+  .app{grid-template-rows:42px 47px minmax(100px,1fr) 150px}
+}
+
+
+/* Mobile modal typography: scoped to dialogs, not board overlays. */
+@media(max-width:899px){
+  .modal .overlayTitle,.modalCard.infoModalCard h2{font-size:18px}
+  .modal .overlayHint{font-size:14px}
+  .modal .choiceBtn strong,.modal .howtoItem b,.modal .guideItemName,.modal .guideCategory>summary{font-size:16px}
+  .modal .choiceBtn small,.menuCard .logline{font-size:14px}
+  #endModal .resultBox{font-size:15px}
+}
+:root{--panel:#24221f;--bg:#121211;--line:#514635;--line2:#645139;--text:#f4e9d3;--muted:#cbbea9;--ok:#729572;--accent:#d8ac64}
+body{font-family:'Noto Sans CJK JP',sans-serif;background:#141413}
+body .card,body .gameFrame,body .ghostBtn,body .itemSlot,body .enemy,body .playerCombat,body .layerBadge{border-radius:5px;border-color:#574b39;background:linear-gradient(115deg,#2b2823,#1f1e1c)}
+body .header{border:none;background:none;padding:0 5px}
+body .brandName{font:700 26px 'Liberation Serif','Times New Roman',serif;color:#ffefd4;letter-spacing:-1px}
+.brandName:after{content:'';display:block;height:4px;background:linear-gradient(#cba46b,#cba46b) center/80% 1px no-repeat}
+body .header .mainRelicBadge,body .headerActions .ghostBtn,body .layerBadge{background:#302c25;color:#e6cca0;border:1px solid #675437;border-radius:4px}
+body .hud>*,body .hud .hudCell{border-color:#4a4134}
+body .bar,body .enemyBar,body .playerHpBar{background:#151513;border-radius:2px}
+body .xpFill{background:#536e8b}body .hpFill{background:#486945}
+#remain,#gold,#relicCount,.itemMiniStats b,.slotCount{color:#f1c987}
+.remainCell .hudLabel:before{content:'⌛︎';font-family:serif;margin-right:3px}
+body .gameFrame{background:radial-gradient(ellipse at center,#35312a,#151514 78%)}
+#map .hex{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);width:56px;height:64px;margin-left:9px;box-shadow:none;outline:0;padding:0;gap:3px;opacity:1;background:var(--rim,#51483b);color:#f6ead6;font-size:12px;transform:none}
+#map .hex:before{content:'';position:absolute;inset:1.6px;clip-path:inherit;background:conic-gradient(from 30deg,#fff1 60deg,#0001 60deg 120deg,#0002 120deg 180deg,#0003 180deg 240deg,#fff1 240deg 300deg,#fff2 300deg),var(--face,#302e29)}
+#map .unknown{--rim:#38352e;--face:#1b1b19;color:transparent;opacity:.49}
+#map .unknown:after{content:'';position:absolute;width:4px;height:4px;background:#867355;transform:rotate(45deg)}
+#map .visible:not(.moveable):not(.current){opacity:.75}
+#map .normal{--face:#34404b;--ink:#b8d6ed}#map .elite{--face:#5f342b;--ink:#ffa783}#map .shop{--face:#30463a;--ink:#a6d3a5}#map .event{--face:#493b4d;--ink:#e2bce2}
+#map .moveable{--rim:#c6a56d}#map .current{--face:#b18242;--rim:#ffe0a3;--ink:#221914;color:#15120d}
+.hex svg{position:relative;width:21px;height:21px;color:var(--ink,#efd19b)}
+body #moveBar{background:#211f1bea;color:#e7cea2;border:1px solid #594932;justify-content:center;border-radius:3px}
+body .sectionTitle,body .overlayTitle,.enemyTop strong{font-family:'Noto Serif CJK JP','Hiragino Mincho ProN','Yu Mincho',serif;color:#efd7ab}
+body .itemSlot:is(.disabled,.clickable),body .itemSlot[data-item=attack]{opacity:1;filter:none;background:linear-gradient(115deg,#3a342c,#2a2723);border-color:#766044;padding-left:38px}
+body .itemSlot.disabled{background:#22221f;border-color:#484337;color:#d4cbbb}
+.itemSlot svg{position:absolute;width:32px;left:3px;top:50%;transform:translateY(-50%)}
+body .slotEffect{color:#c8beaf}
+body #combatOverlay.boss{background:radial-gradient(ellipse at top,#552d23,#251b18 65%,#1d1917)}
+body #combatOverlay.boss .enemy{background:linear-gradient(120deg,#392723,#251e1c);border-color:#704534}
+body #combatOverlay.boss .enemy:first-child{border-color:#d49957;background:linear-gradient(115deg,#5b2d24,#30211e)}
+body .enemyBar>div{background:#cd6550}
+body .enemyAtk,body .incoming{color:#ffac8e}
+body #combatOverlay.boss .overlayTitle{font-size:20px;letter-spacing:.1em}
+.remainCell .hudLabel:before{display:none}.remainCell .hudLabel svg{height:14px;width:14px;vertical-align:-3px;color:#dfb472;margin-right:4px}.itemMiniStats{font-family:"Noto Sans CJK JP",sans-serif}
+
+body .brandName:after,#map .unknown:after{display:none}
+body .headerActions .ghostBtn{border:0;background:none;color:#e3d8bf}
+body .headerActions .ghostBtn+button{border-left:1px solid #514a3d;border-radius:0}
+body .card.hud,body .card.itemsCard{background:#24231f;border-width:1px 0;border-radius:0}
+#map .unknown{opacity:.35;--rim:#504d44;--face:#282721}
+#map .unknown:before{background:var(--face);inset:1px}
+#map .visible:before{background:linear-gradient(var(--angle),#ffffff12,transparent 50%,#0002),var(--face)}
+#map .moveable{--rim:#e1bc7d}
+#map .visible:not(.moveable):not(.current){opacity:.66}
+body #moveBar,body .layerBadge{background:#191815dc;border:0;color:#c2b7a1}
+body .itemSlot:is(.disabled,.clickable),body .itemSlot[data-item=attack]{border:none;border-radius:0;background:#302e28;padding-left:40px}
+body .itemSlot.disabled{background:#282723}
+body .itemSlot svg{left:5px}
+body .slotCount{font-size:13px;color:#d6bf98}
+body #combatOverlay.boss{background:radial-gradient(ellipse at top,#48281f,#211d1a 70%)}
+body #combatOverlay.boss .enemy,body #combatOverlay.boss .enemy:first-child{border:0;border-radius:0;background:#ffffff06;border-left:2px solid #805349}
+body #combatOverlay.boss .enemy:first-child{background:#78372555;border-left-color:#e1a369}
+#enemyList{align-content:start;position:relative;isolation:isolate}
+#combatOverlay.boss #enemyList:after{position:absolute;content:"";inset:0;background:var(--clock) 115% 112% / 224px auto no-repeat;opacity:.17;z-index:-1}
+@media(max-height:795px){#combatOverlay.boss #enemyList:after{display:none}}
+
+@media(max-width:620px){
+body .headerActions .ghostBtn,body #mapBtn,body .layerBadge,body .itemMiniStats,body .overlayHint{font-size:13px}
+body .hud>.remainCell>.hudLabel,body .hud .hudInline>.hudLabel,body .hudMini>span,body .hud>.remainCell .turnUnit{font-size:12px}
+body .hud .hudInline>.hudLabel{top:-18px}
+body .hud .barValue{font-size:13px;font-weight:700}
+body .hud .bar,body .hud .hudInline{height:18px}
+body .hud>.remainCell .hudValue{font-size:20px}
+body .app{grid-template-rows:44px 55px minmax(105px,1fr) 184px}
+body .sectionTitle,body .slotName,body .enemyTop strong,body .enemyHp,body .playerCombatTop strong{font-size:16px}
+body .slotEffect,body .itemMiniStats b,body .shopRowEffect,body .slotCount{font-size:14px;line-height:1.25}
+body .enemyAtk,body .incoming{font-size:15px;font-weight:700}
+body .itemSlot{padding-block:4px;padding-right:4px;min-height:68px}
+body .slotName{line-height:1.25}
+body .slotEffect{color:#e1d7c5}
+body .enemy .combatStatusRow:empty{display:none}
+body .enemyList{grid-auto-rows:max-content}
+body .itemGrid{grid-auto-rows:max-content}
+body .slotTop{align-items:center}
+}
+@media(max-width:370px){
+body .hudMini>span,body .hud>.remainCell .turnUnit{font-size:11px}
+body .hud>.remainCell .hudValue{font-size:17px}
+body .hud .barValue,body .slotEffect{font-size:13px}
+body .slotName,body .enemyTop strong{font-size:15px}
+body .itemSlot:is(.disabled,.clickable),body .itemSlot[data-item=attack]{padding-left:31px}
+body .itemSlot svg{width:26px;left:2px}
+body .slotCount{font-size:13px}
+body .headerActions .ghostBtn,body #mapBtn{padding:4px}
+body .brandName{font-size:22px}
+body .hud>.hudMini{padding-inline:0}
+}
+@media(max-width:620px){body .slotName,body .enemyTop{line-height:1.42}body .slotEffect{margin-top:1px}body #combatOverlay.boss #enemyList:after{background-size:175px;background-position:104% 102%}}
+@media(max-height:610px) and (max-width:620px){body .app{grid-template-rows:38px 51px minmax(105px,1fr) 180px}body #combatOverlay.boss .enemy{padding-block:3px}body #combatOverlay.boss .overlayHead{margin-bottom:3px;padding-bottom:3px}}
+@media(max-height:610px) and (max-width:620px){body .itemSlot{min-height:66px}}
+
+.hud .goldMini #gold{justify-content:flex-end;font-variant-numeric:tabular-nums}
+body #combatOverlay{background:#201e1b}
+body #combatOverlay.ruler{background:linear-gradient(#423425,#211e1a)}
+body #combatOverlay.ruler .enemy{border-color:#bc9459}
+body #combatOverlay .enemy.selectable,body .itemSlot.selected{outline:2px solid #f2c26b;outline-offset:-2px}
+body .remainCell.danger #remain{color:#ff9584}
+#map .hex.unknown.moveable{--rim:#edc786;opacity:1;color:#f7dfb5}
+#map .hex.visited:not(.current){filter:grayscale(1);opacity:.48}
+#map .hex.visible .tileLayer{position:static!important;font-size:10px}
+#map .hex.visible .tileLayer:empty{display:none}
+#map .hex.visible:has(.tileLayer:not(:empty)) svg{display:none}
+#map .hex.ruler{--face:#714131}#map .hex.relic{--face:#755828}
+#map .hex.visible.current{--face:#b18242}
+#map .hex.rulerTourFocus{--rim:#ffdc80}
+#map .hex.visible.ruler span:first-child{max-width:52px;font-size:11px}
+.modalCard,.choiceBtn,.shopRow,.guideItem,.howtoItem,.overlayFooterBtn,.menuCard button{background:#292721;border-color:#615340;border-radius:5px}
+.modalCard{background:#211f1c}
+.modalCard h2,.modalCard .overlayTitle{color:#efd7ab;font-family:'Noto Serif CJK JP','Hiragino Mincho ProN',serif}
+#flowModalCard.relicAward{border-color:#d7ac65}
+.relicAward #flowTitle:before{content:'◆ ';color:#d7ac65}
+@media(prefers-reduced-motion:no-preference){#combatOverlay.boss.show .overlayTitle{animation:arrival .55s ease-out}@keyframes arrival{from{opacity:.3;letter-spacing:.45em}}}
 </style>
 </head>
 <body>
 <main class="app">
   <header class="card header">
     <div class="brand"><span class="brandName">ItemHex</span><span class="liteBadge">NORMAL</span></div>
-    <div class="headerActions"><button class="ghostBtn" id="mapBtn">マップ</button><button class="ghostBtn headerEventState" id="eventFlagBtn" type="button" hidden>イベント</button><button class="ghostBtn helpBtn" id="howtoBtn" aria-label="遊び方" title="遊び方">？</button></div>
+    <div class="headerActions"><button class="ghostBtn" id="mapBtn">マップ</button><button class="ghostBtn headerEventState" id="eventFlagBtn" type="button" hidden>イベント</button><button class="ghostBtn" id="menuBtn" aria-label="メニュー">メニュー</button></div>
   </header>
 
   <section class="card hud" aria-label="プレイヤー情報">
@@ -299,7 +513,7 @@ body{height:100dvh}.headerActions{display:flex;gap:6px}.headerActions .ghostBtn{
       <div class="hudInline"><span class="hudLabel">Lv <b class="hudValue" id="level">1</b></span><div class="bar"><div class="xpFill" id="xpFill"></div><span class="barValue"><span id="xp">0</span>/<span id="xpNeed">4</span></span></div></div>
     </div>
     <div class="hudMini goldMini"><span>ゴールド</span><b id="gold">30</b></div>
-    <button class="hudMini hudActionMini relicMini" id="relicBtn" type="button"><span>◆ レリック</span><b id="relicCount">0</b></button>
+    <button class="hudMini hudActionMini relicMini" id="relicBtn" type="button"><span>レリック</span><b id="relicCount">0</b></button>
   </section>
 
   <section class="gameFrame" id="gameFrame">
@@ -313,7 +527,7 @@ body{height:100dvh}.headerActions{display:flex;gap:6px}.headerActions .ghostBtn{
       <div class="playerCombat">
         <div class="playerCombatTop"><strong>HP <span id="combatHp">20</span> / <span id="combatMaxHp">20</span></strong><span class="incoming" id="incomingText"></span></div>
         <div class="playerHpBar"><div class="combatHpCurrent" id="combatHpFill"></div><div class="incomingPreview" id="combatIncomingFill"></div></div>
-        <div class="combatMeta"><span id="combatRound">1ターン目</span>　攻撃力 <span id="combatAtk">2</span>　自然回復 <span id="combatRegen">1</span></div><div class="combatStatusRow" id="playerCombatStatuses"></div>
+        <div class="combatStatusRow" id="playerCombatStatuses"></div>
       </div>
     </div>
 
@@ -324,20 +538,24 @@ body{height:100dvh}.headerActions{display:flex;gap:6px}.headerActions .ghostBtn{
       </section>
 
   <section class="card itemsCard">
-    <h2 class="sectionTitle itemsHeader"><span id="itemsTitle">アイテム</span><span class="itemMiniStats">攻撃 <b id="atk">4</b>　自然回復 <b id="regen">2</b></span></h2>
+    <h2 class="sectionTitle itemsHeader"><span id="itemsTitle">アイテム</span><span class="itemMiniStats" id="itemMiniStats">攻撃 <b id="atk">4</b>　自然回復 <b id="regen">2</b></span></h2>
     <div class="itemGrid" id="itemGrid"></div>
   </section>
 
-  <details class="card logCard">
-    <summary>ログ</summary>
-    <div class="logBody" id="log"></div>
-  </details>
-
-  <section class="card bottomControls">
-    <button id="newSeedBtn">新しく遊ぶ</button>
-    <button class="secondary" id="sameSeedBtn">同じ条件でもう一度</button>
-  </section>
 </main>
+
+<div class="modal" id="menuModal" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+  <div class="modalCard menuCard">
+    <div class="modalTitleRow"><h2 id="menuTitle">メニュー</h2><button class="closeX" id="menuClose" aria-label="閉じる">×</button></div>
+    <div class="menuControls">
+      <button id="howtoBtn">ガイド</button>
+      <button id="newSeedBtn">新しく遊ぶ</button>
+      <button id="sameSeedBtn">同じ条件でもう一度</button>
+    </div>
+    <h3 class="menuLogTitle">ログ</h3>
+    <div class="logBody" id="log"></div>
+  </div>
+</div>
 
 <div class="modal" id="howtoModal">
   <div class="modalCard">
@@ -564,7 +782,7 @@ class NormalGame {
   for(const L of [1,2,3]){const coords=byLayer[L].filter(t=>!rulerCells.has(key(t.q,t.r))&&!stationCells.has(key(t.q,t.r))),kinds=[];for(const[k,n]of Object.entries(C.map_layer_counts[L]))if(k!=='station')for(let i=0;i<n;i++)kinds.push(k);const shuffled=layout.sample(coords,coords.length);if(kinds.length!==shuffled.length)throw new Error(`map layer ${L} count mismatch`);for(let i=0;i<shuffled.length;i++){const t=shuffled[i];this.map.set(key(t.q,t.r),{q:t.q,r:t.r,kind:kinds[i]})}}
   for(const reg of DATA.PRICE_REGIONS){const k=this.stations[reg],[q,r]=coord(k);this.map.set(k,{q,r,kind:'station',stationRegion:reg})}
   for(const reg of DATA.PRICE_REGIONS){const k=this.rulers[reg],[q,r]=coord(k);this.map.set(k,{q,r,kind:'ruler',rulerRegion:reg,rulerType:this.regionTypes[reg]})}
-  this.updateKnown();for(const k of Object.values(this.rulers))this.known.add(k);this.beginTurn();this.phase='mainRelic';this.log(`開始：回復・単体攻撃・全体攻撃を各1個、${C.player.gold}G所持。初期レリックを選択。`);this.showTip(null,'ゲーム開始','30ターン後に災厄がやってきます。\n探索してアイテムやレリックを集め、準備しましょう。\n詳しいルールは右上の「？」から確認できます。','mainRelic');
+  this.updateKnown();for(const k of Object.values(this.rulers))this.known.add(k);this.beginTurn();this.phase='mainRelic';this.log(`開始：回復・単体攻撃・全体攻撃を各1個、${C.player.gold}G所持。初期レリックを選択。`);this.showTip(null,'ゲーム開始','30ターン後に災厄がやってきます。','mainRelic');
  }
  resolveTile(t){if(t.kind in this.stats)this.stats[t.kind]++;if(t.kind==='normal'){let regional=null;if(layer(this.q,this.r)>=2&&this.rng()<C.regional_normal_rate)regional=this.regionTypes[region(this.q,this.r)];const kind=regional?(regional==='swarm'?'normalMulti':'normalSingle'):(this.rng()<C.normal_multi_rate?'normalMulti':'normalSingle');this.startCombat(kind,'normal',null,regional)}
   else if(t.kind==='elite')this.startCombat('elite','elite');else if(t.kind==='station')this.openStation();else if(t.kind==='ruler')this.startCombat('ruler','ruler',t.rulerType);else if(t.kind==='shop')this.openShop(1,false);else if(t.kind==='relic'){const r=this.grantRelic();this.notice('レリック獲得',r?`${relicNames[r]}\n${relicDesc[r]}`:'すべてのレリックを所持しています。')}else if(t.kind==='event')this.event();else if(t.kind==='blocked'&&this.has('terrain_ignore')){this.phase='map';this.log('侵入不可マス：地形効果無視によりターン消費なし。');this.checkTrapped()}else this.finishTile();
@@ -620,8 +838,8 @@ const eventGuide=[
  ['宝','鍵イベント','鍵を持っているとイベント時に発見することがある。鍵を1個使い、大単体攻撃×2と層に応じたGを獲得する。']
 ];
 function itemText(t,combat=false){const p=game.p,c=game.combat,m=combat?game.effectMult()*(c?.amp||1):1,amp=combat?(c?.amp||1):1,power=combat?game.effectMult():1;
- if(['heal','cleanse_heal'].includes(t))return`HP ${fmt(game.itemValue(t,m))}回復${t==='cleanse_heal'?'・状態異常解除':''}${combat?'':game.fieldHealCost?' / このターン移動消費済み':' / このターン初回のみ移動力−1'}`;
- if(['single','big','aoe'].includes(t))return`${t==='aoe'?'全体':'単体'} ${fmt(game.itemValue(t,m))}ダメージ`;
+ if(['heal','cleanse_heal'].includes(t))return`HP ${fmt(game.itemValue(t,m))}回復${t==='cleanse_heal'?'・状態異常解除':''}${combat?'':game.fieldHealCost?' / 移動力消費済み':'<br>初回 移動力−1'}`;
+ if(['single','big','aoe'].includes(t))return`${fmt(game.itemValue(t,m))}ダメージ`;
  if(t==='poison')return`敵全体に毎ターン ${fmt(game.itemValue('poison',power*amp))}ダメージ（${C.items.poison_turns}ターン）`;
  if(t==='amplify')return combat?`次の戦闘アイテムを強化（×${fmt(C.items.amplify*power)}）`:'戦闘専用：次の戦闘アイテムを強化';
  if(t==='buff')return`この戦闘中 攻撃力 +${fmt(cut((C.items.buff_atk+(p.ruler.has('sustained')?1:0))*m))}`;
@@ -632,7 +850,7 @@ function itemText(t,combat=false){const p=game.p,c=game.combat,m=combat?game.eff
 }
 function act(fn){mapPeek=false;const old=game.phase,q=game.q,r=game.r;fn();pendingAction=null;render();if(q!==game.q||r!==game.r||old!==game.phase)requestAnimationFrame(centerCurrent)}
 function button(label,fn,cls='overlayFooterBtn',disabled=false){const b=document.createElement('button');b.className=cls;b.innerHTML=label;b.disabled=disabled;b.onclick=fn;return b}
-function newGame(seed){rulerTourToken++;mapPeek=false;clearRulerTourView();$('rulerTourFade').classList.remove('show');game=new NormalGame(String(seed));pendingAction=null;logged=0;$('log').replaceChildren();$('endModal').classList.remove('show');$('howtoModal').classList.remove('show');$('relicModal').classList.remove('show');$('eventFlagModal').classList.remove('show');$('seedInput').value=game.seed;render();requestAnimationFrame(centerCurrent)}
+function newGame(seed){rulerTourToken++;mapPeek=false;clearRulerTourView();$('rulerTourFade').classList.remove('show');game=new NormalGame(String(seed));pendingAction=null;logged=0;$('log').replaceChildren();$('endModal').classList.remove('show');$('menuModal').classList.remove('show');$('howtoModal').classList.remove('show');$('relicModal').classList.remove('show');$('eventFlagModal').classList.remove('show');$('seedInput').value=game.seed;render();requestAnimationFrame(centerCurrent)}
 function render(){renderHud();renderEventFlag();renderMap();renderItems();renderBoard();renderFlowModal();renderInfoModal();while(logged<game.messages.length){const d=document.createElement('div');d.className='logline';d.textContent=game.messages[logged++];$('log').prepend(d)}if(game.phase==='end')renderEnd();}
 function renderHud(){const p=game.p,remain=Math.max(0,C.turns-game.completed);$('remain').textContent=remain;$('remain').closest('.remainCell')?.classList.toggle('danger',remain<=3);for(const[id,v]of Object.entries({hp:Math.max(0,p.hp),maxHp:p.maxHp,level:p.level,xp:p.xp,atk:p.atk,regen:p.regen,gold:p.gold}))$(id).textContent=fmt(v);$('xpNeed').textContent=xpRequired(p.level);$('relicCount').textContent=p.normal.size+p.ruler.size+(game.mainRelic?1:0);$('hpFill').style.width=Math.max(0,p.hp/p.maxHp*100)+'%';$('xpFill').style.width=p.xp/xpRequired(p.level)*100+'%';$('layerBadge').textContent=`第${layer(game.q,game.r)}層`}
 function mapGeom(q,r){const R=C.map_radius,W=74,H=64,sx=58,sy=50,mapW=Math.ceil(2*(sx*R+W/2)+80),mapH=Math.ceil(2*(sy*R+H/2)+80);return{mapW,mapH,cx:mapW/2,cy:mapH/2,x:mapW/2+sx*q+sx*.5*r-W/2,y:mapH/2+sy*r-H/2}}
@@ -642,53 +860,78 @@ function rulerTourFrame(reg){const v=$('mapViewport'),el=$('map'),current=mapGeo
 const rulerTourSleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function rulerTourFade(show){const f=$('rulerTourFade');f.classList.toggle('show',show);await rulerTourSleep(140)}
 async function chooseMainAndTour(r){const token=++rulerTourToken,v=$('mapViewport');await rulerTourFade(true);if(token!==rulerTourToken)return;game.chooseMain(r);pendingAction=null;render();if(game.phase!=='map'){await rulerTourFade(false);return}v.classList.add('rulerTourMode');rulerTourFrame('N');await rulerTourFade(false);if(token!==rulerTourToken)return;await rulerTourSleep(500);for(const reg of ['E','S','W']){if(token!==rulerTourToken)return;await rulerTourFade(true);if(token!==rulerTourToken)return;rulerTourFrame(reg);await rulerTourFade(false);if(token!==rulerTourToken)return;await rulerTourSleep(500)}if(token!==rulerTourToken)return;await rulerTourFade(true);if(token!==rulerTourToken)return;clearRulerTourView();centerCurrent();await rulerTourFade(false)}
+const icons={normal:'M4 3L8 4L18 16L16 18L4 7Z M13 19L19 13 M17 17L21 21 M5 20L10 14M4 14L10 20M14 9L19 3L21 3L20 7L16 11',elite:'M3 5L8 10L12 3L16 10L21 5L19 17H5Z M6 20H18',shop:'M3 11L5 4H19L21 11Q18 15 15 11Q12 15 9 11Q6 15 3 11 M5 13V20H19V13 M9 20V15H13V20 M9 11L10 4M15 11L14 4',event:'M6 17V6Q6 3 9 3H19Q16 3 16 6V18Q16 21 13 21H5Q2 21 2 17H12Q12 21 14 21M19 3Q22 3 22 8H16M9 8H13M9 12H13',current:'M12 22Q-3 6 12 2Q27 6 12 22ZM15 10A3 3 0 1 1 9 10A3 3 0 1 1 15 10'}
+const icon=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.9"><path d="'+d+'"/></svg>'
+
+
+document.querySelector('.remainCell .hudLabel').insertAdjacentHTML('afterbegin','<svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 0H14V2H2ZM2 14H14V16H2ZM3 3H13L12 6L9 8L12 10L13 13H3L4 10L7 8L4 6Z"/></svg>')
+const clock='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" stroke="#bc9061"><circle cx="100" cy="100" r="90" stroke-width="3"/><circle cx="100" cy="100" r="84"/>'+Array.from({length:60},(_,i)=>'<path transform="rotate('+i*6+' 100 100)" stroke-width="'+(i%5?1:4)+'" d="M100 19V'+(i%5?24:32)+'"/>').join('')+'<path stroke-width="4" d="M58 68L100 100L150 60"/><circle cx="100" cy="100" r="6" fill="#bc9061"/></svg>'
+document.body.style.setProperty('--clock','url("data:image/svg+xml,'+encodeURIComponent(clock)+'")')
+function drawTiles(){document.querySelectorAll('.hex').forEach((el,i)=>el.style.setProperty('--angle',i*137%360+'deg'))
+for(let el of document.querySelectorAll('.hex.visible')){
+let d=icons[el.classList.contains('current')?'current':el.classList[2]]
+if(d)el.insertAdjacentHTML('afterbegin',icon(d))}
+}
+function drawItems(){
+for(const slot of document.querySelectorAll('.itemSlot')){
+let k=slot.dataset.item
+if(k==='attack'||k==='end'){slot.insertAdjacentHTML('afterbegin',icon(k==='attack'?icons.normal:'M5 12H20L13 5M20 12L13 19'));continue}
+slot.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 36 42"></svg>')
+const e=slot.firstElementChild
+let path=k==='heal'?'M13 11H23V15Q42 30 26 38Q18 41 10 38Q-6 30 13 15Z':k==='single'?'M14 11H22V18L30 24L25 38H11L6 24L14 18Z':'M13 11H23V16L32 20V35L27 39H9L4 35V20L13 16Z'
+let id='b'+k,c=k==='heal'?'#88a46e':k==='single'?'#d95b3e':({poison:'#a576ad',buff:'#daa249',move:'#6ab2a6',big:'#b94133',cleanse_heal:'#6ccc98'}[k]||'#5b85ad')
+e.innerHTML='<defs><clipPath id="'+id+'"><path d="'+path+'"/></clipPath></defs><path fill="#a56a40" d="M13 1H23V9H13Z"/><path fill="#f3d098" d="M11 7H25V11H11Z"/><g clip-path="url(#'+id+')"><path fill="#a59985" d="M0 10H36V42H0Z"/><path fill="'+c+'" d="M0 22H36V42H0Z"/><path fill="#0004" d="M0 33L28 30L22 10H36V42H0Z"/><path fill="#fff7" d="M15 14L7 25L10 30L18 14Z"/><path fill="none" stroke="#ecd6b1" stroke-width="3" d="'+path+'"/></g>'
+}}
+
 function renderMap(){const el=$('map'),g=mapGeom(0,0);el.replaceChildren();el.style.width=g.mapW+'px';el.style.height=g.mapH+'px';const mapPhase=game.phase==='map'||game.phase==='eventMove',paths=game.phase==='eventMove'?game.paths(1):game.phase==='map'?game.paths():new Map();
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('width',g.mapW);svg.setAttribute('height',g.mapH);svg.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:5';
  const poly=document.createElementNS(svg.namespaceURI,'polygon'),R=C.map_radius,cx=g.cx,cy=g.cy;poly.setAttribute('points',[[cx+58*R+37,cy],[cx+29*R+18.5,cy-50*R-32],[cx-29*R-18.5,cy-50*R-32],[cx-58*R-37,cy],[cx-29*R-18.5,cy+50*R+32],[cx+29*R+18.5,cy+50*R+32]].map(p=>p.join(',')).join(' '));poly.setAttribute('fill','none');poly.setAttribute('stroke','#8a94a3');poly.setAttribute('stroke-width','4');svg.appendChild(poly);
  const draw=(points,color,opacity)=>{if(points.length<2)return;const line=document.createElementNS(svg.namespaceURI,'polyline');line.setAttribute('points',points.map(([q,r])=>{const p=mapGeom(q,r);return`${p.x+37},${p.y+32}`}).join(' '));line.setAttribute('fill','none');line.setAttribute('stroke',color);line.setAttribute('stroke-width','8');line.setAttribute('stroke-linecap','round');line.setAttribute('stroke-linejoin','round');line.setAttribute('opacity',opacity);svg.appendChild(line)};
  draw(game.path,'#dfe6f1','.34');el.appendChild(svg);
  for(const[k,t]of game.map){const boostReveal=game.phase==='map'&&game.mp>C.base_move&&paths.has(k),vis=game.known.has(k)||boostReveal,current=k===key(game.q,game.r),p=mapGeom(t.q,t.r),seen=game.stopped.has(k)||game.passed.has(k),blocked=t.kind==='blocked',b=document.createElement('button');b.className='hex '+(vis?`visible ${t.kind} layer${layer(t.q,t.r)}`:'unknown')+(vis&&blocked?' terrainBlocked':'')+(seen?' visited':'')+(current?' current':'')+(paths.has(k)?' moveable':'');b.style.left=p.x+'px';b.style.top=p.y+'px';b.dataset.key=k;b.disabled=!paths.has(k);b.innerHTML=vis?`<span>${current?'現在地':blocked?'侵入不可':game.passed.has(k)?'通過済':t.kind==='ruler'?archetypes[t.rulerType]+'の主':labels[t.kind]}</span><span class="tileLayer">${t.kind==='ruler'?'':(blocked?(game.has('terrain_ignore')?'地形無視可':'壁'):layer(t.q,t.r)>1?layer(t.q,t.r)+'層':'')}</span>`:'？';b.setAttribute('aria-label',`${vis?(blocked?'侵入不可':t.kind==='ruler'?archetypes[t.rulerType]+'の主':labels[t.kind]):'未探索'} (${t.q},${t.r})`);b.onclick=()=>act(()=>game.phase==='eventMove'?game.eventMove(k):game.move(k));el.appendChild(b)}
- const bar=$('moveBar');bar.replaceChildren();bar.hidden=!mapPhase;if(mapPhase){const hint=document.createElement('span');const boosted=game.phase==='map'&&game.mp>C.base_move?`（移動力 ${game.mp}）`:'';hint.textContent=game.phase==='eventMove'?'もう1マス進む：移動先をタップ':`移動先をタップ${boosted}`;bar.append(hint);}}
+ drawTiles();const bar=$('moveBar');bar.replaceChildren();bar.hidden=!mapPhase;if(mapPhase){const hint=document.createElement('span');const boosted=game.phase==='map'&&game.mp>C.base_move?`（移動力 ${game.mp}）`:'';hint.textContent=game.phase==='eventMove'?'もう1マス進む':`${boosted}`;bar.hidden=!hint.textContent;bar.append(hint);}}
 const buyPriceTone=(actual,ref)=>actual<ref?'good':actual>ref?'bad':'normal';
 const sellPriceTone=(actual,ref)=>actual<ref?'good':actual>ref?'bad':'normal';
-function renderItems(){const grid=$('itemGrid'),combat=game.phase==='combat',shop=game.phase==='shop'&&!mapPeek,p=game.p;grid.replaceChildren();$('itemsTitle').textContent=combat?'行動':shop?'所持アイテム（タップで売却）':`アイテム${p.keys?` / 鍵 ${p.keys}`:''}`;
+function renderItems(){renderSlots();drawItems()}
+function renderSlots(){const grid=$('itemGrid'),combat=game.phase==='combat',shop=game.phase==='shop'&&!mapPeek,p=game.p;grid.replaceChildren();$('itemsTitle').textContent=combat?'行動':shop?'所持アイテム（タップで売却）':'アイテム';$('itemMiniStats').hidden=combat||shop;
  const add=(t,name,effect,count,enabled,fn)=>{const b=button(`<div class="slotTop"><span class="slotName">${name}</span><span class="slotCount">${count}</span></div><div class="slotEffect">${effect}</div>`,fn,'itemSlot'+(enabled?' clickable':' disabled')+(pendingAction===t?' selected':''),!enabled);b.dataset.item=t;grid.appendChild(b)};
  if(combat){
-  if(game.double()&&game.combat.used===1)add('end','行動終了','1個目で終了して敵の反撃へ','',true,()=>act(()=>game.endItems()));
-  else add('attack','通常攻撃',`攻撃力 ${fmt(p.atk)} / 敵1体`,'',game.combat.used===0,()=>selectAction('attack'));
+  if(game.double()&&game.combat.used===1)add('end','行動終了','敵の反撃へ','',true,()=>act(()=>game.endItems()));
+  else add('attack','通常攻撃',`単体 ${fmt(pendingTargetDamage('attack'))}ダメージ`,'',game.combat.used===0,()=>selectAction('attack'));
  }
- const itemTypes=[...TYPES,'pot'].filter(t=>shop?p.items[t]>0:combat?!['move','directional_warp','pot'].includes(t)&&(p.items[t]>0||['heal','single','aoe'].includes(t)):(p.items[t]>0||['heal','single','aoe'].includes(t)));
+ const itemTypes=[...TYPES,'pot'].filter(t=>p.items[t]>0&&(!combat||!['move','directional_warp','pot'].includes(t)));
+ if(!combat&&!itemTypes.length){const empty=document.createElement('div');empty.className='emptyItems';empty.textContent='所持アイテムなし';grid.append(empty)}
  for(const t of itemTypes){
   if(shop){const base=t==='pot'?game.potReferencePrice():(C.shop_item_prices[t]??C.shop_price),ref=cut(base*game.purchasePriceFactor()),price=t==='pot'?game.potSellPrice(game.shop.mult):game.itemSellPrice(t,game.shop.mult),tone=sellPriceTone(price,ref);add(t,names[t],`${itemText(t)} / 売値 <span class="shopSellPrice ${tone}">${fmt(price)}G</span>`,`×${p.items[t]}`,true,()=>act(()=>game.trade(t,false)));continue}
   const fieldSlot=game.phase==='map'&&game.fieldUsed<game.fieldLimit(),enabled=p.items[t]>0&&(combat?!['move','directional_warp','pot'].includes(t):fieldSlot&&(['heal','cleanse_heal'].includes(t)?(game.fieldHealCost||game.mp>=1)&&(p.hp<p.maxHp||(t==='cleanse_heal'&&p.poison>0)):t==='move'||(t==='directional_warp'&&game.canDirectionalWarp())));add(t,names[t],itemText(t,combat),`×${p.items[t]}`,enabled,()=>combat?selectAction(t):act(()=>game.fieldItem(t)))}
 }
 function selectAction(t){if(['attack','single','big'].includes(t)){const alive=game.alive();if(alive.length===1){act(()=>game.act(t,game.combat.enemies.indexOf(alive[0])));return}pendingAction=pendingAction===t?null:t;renderBoard();renderItems()}else act(()=>game.act(t))}
-function renderBoard(){const combat=game.phase==='combat',shop=game.phase==='shop';$('combatOverlay').classList.toggle('show',combat);if(!shop)mapPeek=false;$('choiceOverlay').classList.toggle('show',shop&&!mapPeek);$('choiceOverlay').classList.toggle('shopMode',shop);$('choiceOverlay').classList.remove('mainRelicMode');const mb=$('mapBtn');mb.disabled=['mainRelic','combat','end'].includes(game.phase);mb.textContent=mapPeek?'戻る':'マップ';mb.classList.toggle('mapPeekActive',mapPeek);mb.setAttribute('aria-pressed',mapPeek?'true':'false');if(combat)renderCombat();if(shop)renderChoice()}
+function renderBoard(){const combat=game.phase==='combat',shop=game.phase==='shop';$('combatOverlay').classList.toggle('show',combat);$('combatOverlay').classList.toggle('boss',combat&&game.combat.kind==='boss');$('combatOverlay').classList.toggle('ruler',combat&&!!game.combat.ruler);if(!shop)mapPeek=false;$('choiceOverlay').classList.toggle('show',shop&&!mapPeek);$('choiceOverlay').classList.toggle('shopMode',shop);$('choiceOverlay').classList.remove('mainRelicMode');const mb=$('mapBtn');mb.disabled=['mainRelic','combat','end'].includes(game.phase);mb.textContent=mapPeek?'戻る':'マップ';mb.classList.toggle('mapPeekActive',mapPeek);mb.setAttribute('aria-pressed',mapPeek?'true':'false');if(combat)renderCombat();if(shop)renderChoice()}
 function toggleMapPeek(){if(['mainRelic','combat','end'].includes(game.phase))return;if(game.phase==='shop'){mapPeek=!mapPeek;renderItems();renderBoard();requestAnimationFrame(centerCurrent)}else{mapPeek=false;requestAnimationFrame(centerCurrent)}}
-function combatTitle(c){return c.kind==='boss'?'最終ボス戦':c.ruler?`${archetypes[c.ruler]}の主`:c.regional?archetypes[c.regional]:c.kind==='elite'?'エリート':'通常戦闘'}
+function combatTitle(c){return c.kind==='boss'?'災厄':c.ruler?`${archetypes[c.ruler]}の主`:c.regional?archetypes[c.regional]:c.kind==='elite'?'エリート':'通常戦闘'}
 function pendingTargetDamage(t){if(!t||!['attack','single','big'].includes(t))return null;const c=game.combat,p=game.p;if(t==='attack')return cut(p.atk*(c.firstAttack&&game.has('first_strike')?C.normal_relic.first_strike_mult:1));const mult=game.effectMult()*(c.amp||1);return game.itemValue(t,mult)}
 function combatEnemyView(c,e,i,title,dmg){const statuses=[];if(e.poison>0)statuses.push({kind:'poison',text:`毒 ${fmt(game.itemValue('poison',e.poisonMult))}×${e.poison}`});if(e.down>0)statuses.push({kind:'debuff',text:`攻↓${cut((e.downRatio||C.items.attack_down_ratio)*100)}%×${e.down}`});if(e.confuse>0)statuses.push({kind:'debuff',text:`混乱×${e.confuse}`});let intent,label=title+(c.enemies.length>1?' '+(i+1):'');if(c.kind==='boss'){label=e.role==='body'?'最終ボス本体':e.role==='poison_add'?'毒役の取り巻き':'大技役の取り巻き';if(e.role==='poison_add')intent=(c.round-1)%c.spec.poison_cycle===0?'毒付与':`攻撃 ${fmt(dmg)}`;else if(e.role==='heavy_add'){const pos=(c.round-1)%c.spec.heavy_cycle;intent=pos===1?'準備（次は大技）':pos===2?`大技 ${fmt(dmg)}`:`攻撃 ${fmt(dmg)}`}else intent=`攻撃 ${fmt(dmg)}`}else{intent=(c.ruler||c.regional)==='big_attack'?((c.round-1)%3===1?'準備（次は大技）':(c.round-1)%3===2?`大技 ${fmt(dmg)}`:`攻撃 ${fmt(dmg)}`):`攻撃 ${fmt(dmg)}`;if((c.ruler||c.regional)==='attrition'&&(c.round-1)%c.spec.poison_every===0)intent+='＋毒'}return{label,intent,statuses}}
-function renderCombatEnemies(c,title){const list=$('enemyList');list.replaceChildren();let incoming=0,uncertain=false;c.enemies.forEach((e,i)=>{const dmg=game.enemyDamage(e);if(e.hp>0){incoming+=dmg;uncertain||=e.confuse>0}const{label,intent,statuses}=combatEnemyView(c,e,i,title,dmg),previewDamage=e.hp>0?pendingTargetDamage(pendingAction):null,previewHp=previewDamage==null?null:Math.max(0,e.hp-previewDamage),hpText=previewHp==null?`HP ${fmt(Math.max(0,e.hp))} / ${fmt(e.maxHp)}`:`HP ${fmt(Math.max(0,e.hp))} / ${fmt(e.maxHp)} → <span class="enemyHpPreview">${fmt(previewHp)}</span>${previewHp<=0?'<span class="enemyKillPreview">撃破</span>':''}`;const b=button(`<div class="enemyTop"><strong>${label}</strong><span class="enemyAtk">${intent}</span></div><div class="enemyHp">${hpText}</div><div class="enemyBar"><div style="width:${Math.max(0,e.hp/e.maxHp*100)}%"></div></div><div class="combatStatusRow">${statuses.map(s=>`<span class="statusBadge ${s.kind}">${s.text}</span>`).join('')}</div>`,()=>act(()=>game.act(pendingAction,i)),'enemy'+(e.hp<=0?' dead':'')+(pendingAction&&e.hp>0?' selectable':''),!pendingAction||e.hp<=0);list.append(b)});return{incoming,uncertain}}
+function renderCombatEnemies(c,title){const list=$('enemyList');list.replaceChildren();let incoming=0,uncertain=false;c.enemies.forEach((e,i)=>{if(e.hp<=0)return;const dmg=game.enemyDamage(e);incoming+=dmg;uncertain||=e.confuse>0;const{label,intent,statuses}=combatEnemyView(c,e,i,title,dmg),previewDamage=e.hp>0?pendingTargetDamage(pendingAction):null,previewHp=previewDamage==null?null:Math.max(0,e.hp-previewDamage),hpText=previewHp==null?`HP ${fmt(Math.max(0,e.hp))} / ${fmt(e.maxHp)}`:`HP ${fmt(Math.max(0,e.hp))} / ${fmt(e.maxHp)} → <span class="enemyHpPreview">${fmt(previewHp)}</span>${previewHp<=0?'<span class="enemyKillPreview">撃破</span>':''}`;const b=button(`<div class="enemyTop"><strong>${label}</strong><span class="enemyAtk">${intent}</span></div><div class="enemyHp">${hpText}</div><div class="enemyBar"><div style="width:${Math.max(0,e.hp/e.maxHp*100)}%"></div></div><div class="combatStatusRow">${statuses.map(s=>`<span class="statusBadge ${s.kind}">${s.text}</span>`).join('')}</div>`,()=>act(()=>game.act(pendingAction,i)),'enemy'+(e.hp<=0?' dead':'')+(pendingAction&&e.hp>0?' selectable':''),!pendingAction||e.hp<=0);list.append(b)});return{incoming,uncertain}}
 function combatPoisonIncoming(c,p){if(c.kind==='boss'){const source=c.enemies.find(e=>e.hp>0&&e.role==='poison_add'),willApply=source&&(c.round-1)%c.spec.poison_cycle===0&&source.confuse<=0;return p.poison>0||willApply?c.spec.poison_damage:0}if((c.ruler||c.regional)==='attrition'){const source=c.enemies.find(e=>e.hp>0),willApply=source&&(c.round-1)%c.spec.poison_every===0&&source.confuse<=0;return p.poison>0||willApply?c.spec.poison_damage:0}return 0}
 function playerPoisonTick(c){if(c.kind==='boss')return c.spec.poison_damage;if((c.ruler||c.regional)==='attrition')return c.spec.poison_damage;return 0}
-function renderCombatStatus(c,p,incoming,uncertain,poisonIncoming){incoming*=1-c.defense;if(c.firstGuard)incoming*=1-C.normal_relic.first_guard_ratio;incoming=cut(incoming)+poisonIncoming;$('combatHp').textContent=fmt(Math.max(0,p.hp));$('combatMaxHp').textContent=fmt(p.maxHp);$('combatHpFill').style.width=Math.max(0,p.hp/p.maxHp*100)+'%';const loss=Math.min(Math.max(0,p.hp),incoming);$('combatIncomingFill').style.left=Math.max(0,(p.hp-loss)/p.maxHp*100)+'%';$('combatIncomingFill').style.width=loss/p.maxHp*100+'%';$('incomingText').textContent=`反撃${uncertain?' 最大':''} ${fmt(incoming)}${poisonIncoming>0?'（毒含む）':''}`;$('combatAtk').textContent=fmt(p.atk);$('combatRegen').textContent=fmt(p.regen);$('combatRound').textContent=`${c.round}ターン目`;const statuses=[];if(c.amp>1)statuses.push({kind:'buff',text:`増幅×${fmt(c.amp)}`});if(c.defense>0)statuses.push({kind:'buff',text:`防御${cut(c.defense*100)}%`});if(p.poison>0)statuses.push({kind:'poison',text:`毒 ${fmt(playerPoisonTick(c))}×${p.poison}`});$('playerCombatStatuses').innerHTML=statuses.map(s=>`<span class="statusBadge ${s.kind}">${s.text}</span>`).join('')}
-function renderCombat(){const c=game.combat,p=game.p,title=combatTitle(c);$('combatTitle').textContent=title;$('combatHint').textContent=pendingAction?'対象を選択':game.double()?`アイテム ${c.used}/2 または通常攻撃`:'行動を選択';const{incoming,uncertain}=renderCombatEnemies(c,title),poisonIncoming=combatPoisonIncoming(c,p);renderCombatStatus(c,p,incoming,uncertain,poisonIncoming)}
+function renderCombatStatus(c,p,incoming,uncertain,poisonIncoming){incoming*=1-c.defense;if(c.firstGuard)incoming*=1-C.normal_relic.first_guard_ratio;incoming=cut(incoming)+poisonIncoming;$('combatHp').textContent=fmt(Math.max(0,p.hp));$('combatMaxHp').textContent=fmt(p.maxHp);$('combatHpFill').style.width=Math.max(0,p.hp/p.maxHp*100)+'%';const loss=Math.min(Math.max(0,p.hp),incoming);$('combatIncomingFill').style.left=Math.max(0,(p.hp-loss)/p.maxHp*100)+'%';$('combatIncomingFill').style.width=loss/p.maxHp*100+'%';$('incomingText').textContent=`反撃${uncertain?' 最大':''} ${fmt(incoming)}${poisonIncoming>0?'（毒含む）':''}`;const statuses=[];if(c.amp>1)statuses.push({kind:'buff',text:`増幅×${fmt(c.amp)}`});if(c.defense>0)statuses.push({kind:'buff',text:`防御${cut(c.defense*100)}%`});if(p.poison>0)statuses.push({kind:'poison',text:`毒 ${fmt(playerPoisonTick(c))}×${p.poison}`});$('playerCombatStatuses').innerHTML=statuses.map(s=>`<span class="statusBadge ${s.kind}">${s.text}</span>`).join('')}
+function renderCombat(){const c=game.combat,p=game.p,title=combatTitle(c);$('combatTitle').textContent=title;$('combatHint').textContent=pendingAction?'対象を選択':game.double()?`アイテム ${c.used}/2`:'';const{incoming,uncertain}=renderCombatEnemies(c,title),poisonIncoming=combatPoisonIncoming(c,p);renderCombatStatus(c,p,incoming,uncertain,poisonIncoming)}
 const FLOW_PHASES=new Set(['notice','mainRelic','eventSupply','eventRecovery','exchange','buyout','accident','station','directionTeleport']);
 function flowButton(label,fn,cls='choiceBtn',disabled=false){const b=button(label,e=>{},cls,disabled);b.onclick=e=>{e.stopPropagation();fn()};return b}
 function setFlowHead(title,hint=''){$('flowTitle').textContent=title;$('flowHint').textContent=hint}
 function renderNoticeFlow(body){setFlowHead(game.noticeData.title);const p=document.createElement('p');p.className='noticeText';p.textContent=game.noticeData.text;body.append(p)}
 function renderInfoModal(){const show=!!game.tipData;$('infoModal').classList.toggle('show',show);if(!show)return;$('infoTitle').textContent=game.tipData.title||'案内';$('infoText').textContent=game.tipData.text||''}
 function renderMainRelicFlow(body){setFlowHead('初期レリックを選択');const row=document.createElement('div');row.className='overlayChoiceGrid mainRelics';row.append(flowButton('<strong>最大2アイテム</strong><small>戦闘中、1ターンに2個まで。通常攻撃とは併用不可。</small>',()=>chooseMainAndTour('double_items')),flowButton(`<strong>1個強化</strong><small>戦闘中、アイテム効果×${C.items.power_relic_mult}。1ターン1個。</small>`,()=>chooseMainAndTour('power_item')));body.append(row)}
-function renderSupplyFlow(body){setFlowHead('物資発見','追加探索する？');const p=document.createElement('p');p.className='noticeText';const got=game.eventData?.got||[];p.textContent=`獲得：${got.length?got.join('・'):'なし'}`;const row=document.createElement('div');row.className='overlayChoiceGrid';row.append(flowButton('<strong>HP10で追加探索</strong><small>ランダム1〜2個</small>',()=>act(()=>game.chooseSupply(true)),'choiceBtn',game.p.hp<=10),flowButton('<strong>終了</strong><small>追加探索しない</small>',()=>act(()=>game.chooseSupply(false))));body.append(p,row)}
-function renderRecoveryFlow(body){setFlowHead('回復');const v=game.itemValue('heal',1),row=document.createElement('div');row.className='overlayChoiceGrid';row.append(flowButton(`<strong>回復する</strong><small>HP ${fmt(v)}回復</small>`,()=>act(()=>game.chooseRecovery(false))),flowButton('<strong>もう1マス進む</strong><small>隣接する移動可能マスへ進む</small>',()=>act(()=>game.chooseRecovery(true)),'choiceBtn',!game.paths(1).size));body.append(row)}
+function renderSupplyFlow(body){setFlowHead('物資発見','');const p=document.createElement('p');p.className='noticeText';const got=game.eventData?.got||[];p.textContent=`獲得：${got.length?got.join('・'):'なし'}`;const row=document.createElement('div');row.className='overlayChoiceGrid';row.append(flowButton('<strong>HP10で追加探索</strong><small>ランダム1〜2個</small>',()=>act(()=>game.chooseSupply(true)),'choiceBtn',game.p.hp<=10),flowButton('<strong>終了</strong>',()=>act(()=>game.chooseSupply(false))));body.append(p,row)}
+function renderRecoveryFlow(body){setFlowHead('回復');const v=game.itemValue('heal',1),row=document.createElement('div');row.className='overlayChoiceGrid';row.append(flowButton(`<strong>回復する</strong><small>HP ${fmt(v)}回復</small>`,()=>act(()=>game.chooseRecovery(false))),flowButton('<strong>もう1マス進む</strong>',()=>act(()=>game.chooseRecovery(true)),'choiceBtn',!game.paths(1).size));body.append(row)}
 function renderExchangeFlow(body){setFlowHead('強制交換');const row=document.createElement('div');row.className='overlayChoiceGrid';game.exchange.options.forEach((o,i)=>row.append(flowButton(`<strong>${names[o.donor]} ×1を渡す</strong><small>${names[o.recv]} ×2を受け取る</small>`,()=>act(()=>game.chooseExchange(i)))));body.append(row)}
-function renderBuyoutFlow(body){setFlowHead('高額買取','売る個数を選択');const total=(game.buyout?.ordered||[]).reduce((a,t)=>a+game.p.items[t],0),row=document.createElement('div');row.className='overlayChoiceGrid';for(const qty of [1,2,3]){const pr=game.buyoutPreview(qty),detail=Object.entries(pr.counts).map(([t,n])=>`${names[t]}×${n}`).join('・')||'対象なし';row.append(flowButton(`<strong>${qty}個売る</strong><small>${detail}<br>+${fmt(pr.gold)}G</small>`,()=>act(()=>game.acceptBuyout(qty)),'choiceBtn',qty>total))}body.append(row)}
-function renderAccidentFlow(body){setFlowHead('事故','失うものを選択');const row=document.createElement('div');row.className='overlayChoiceGrid';row.append(flowButton('<strong>HPを失う</strong><small>HP -10</small>',()=>act(()=>game.chooseAccident('hp')),'choiceBtn',game.p.hp<=10),flowButton('<strong>Gを失う</strong><small>-20G</small>',()=>act(()=>game.chooseAccident('gold')),'choiceBtn',game.p.gold<20));body.append(row)}
-function renderStationFlow(body){setFlowHead('駅','移動先を選択するとターン終了');const row=document.createElement('div');row.className='overlayChoiceGrid';for(const [reg,label] of [['N','北'],['E','東'],['S','南'],['W','西']])if(game.stations[reg]!==key(game.q,game.r))row.append(flowButton(`<strong>${label}の駅</strong><small>${label}地域へ移動</small>`,()=>act(()=>game.chooseStation(reg))));body.append(row)}
-function renderDirectionTeleportFlow(body){setFlowHead('方位転移','方向を選択');const p=document.createElement('p');p.className='noticeText';p.textContent='同じ層の選んだ地域へランダム転移。到着マスの内容は発生せず、その後も移動できます。';const row=document.createElement('div');row.className='overlayChoiceGrid';for(const [reg,label] of [['N','北'],['E','東'],['S','南'],['W','西']]){const ok=game.teleportCandidates(reg).length>0;row.append(flowButton(`<strong>${label}</strong><small>${label}地域へ転移</small>`,()=>act(()=>game.chooseDirectionTeleport(reg)),'choiceBtn',!ok))}body.append(p,row)}
+function renderBuyoutFlow(body){setFlowHead('高額買取','');const total=(game.buyout?.ordered||[]).reduce((a,t)=>a+game.p.items[t],0),row=document.createElement('div');row.className='overlayChoiceGrid';for(const qty of [1,2,3]){const pr=game.buyoutPreview(qty),detail=Object.entries(pr.counts).map(([t,n])=>`${names[t]}×${n}`).join('・')||'対象なし';row.append(flowButton(`<strong>${qty}個売る</strong><small>${detail}<br>+${fmt(pr.gold)}G</small>`,()=>act(()=>game.acceptBuyout(qty)),'choiceBtn',qty>total))}body.append(row)}
+function renderAccidentFlow(body){setFlowHead('事故','');const row=document.createElement('div');row.className='overlayChoiceGrid';row.append(flowButton('<strong>HPを失う</strong><small>HP -10</small>',()=>act(()=>game.chooseAccident('hp')),'choiceBtn',game.p.hp<=10),flowButton('<strong>Gを失う</strong><small>-20G</small>',()=>act(()=>game.chooseAccident('gold')),'choiceBtn',game.p.gold<20));body.append(row)}
+function renderStationFlow(body){setFlowHead('駅','移動後にターン終了');const row=document.createElement('div');row.className='overlayChoiceGrid';for(const [reg,label] of [['N','北'],['E','東'],['S','南'],['W','西']])if(game.stations[reg]!==key(game.q,game.r))row.append(flowButton(`<strong>${label}の駅</strong>`,()=>act(()=>game.chooseStation(reg))));body.append(row)}
+function renderDirectionTeleportFlow(body){setFlowHead('方位転移','方向を選択');const p=document.createElement('p');p.className='noticeText';p.textContent='同じ層の選んだ地域へランダム転移。到着マスの内容は発生せず、その後も移動できます。';const row=document.createElement('div');row.className='overlayChoiceGrid';for(const [reg,label] of [['N','北'],['E','東'],['S','南'],['W','西']]){const ok=game.teleportCandidates(reg).length>0;row.append(flowButton(`<strong>${label}</strong>`,()=>act(()=>game.chooseDirectionTeleport(reg)),'choiceBtn',!ok))}body.append(p,row)}
 const flowRenderers={notice:renderNoticeFlow,mainRelic:renderMainRelicFlow,eventSupply:renderSupplyFlow,eventRecovery:renderRecoveryFlow,exchange:renderExchangeFlow,buyout:renderBuyoutFlow,accident:renderAccidentFlow,station:renderStationFlow,directionTeleport:renderDirectionTeleportFlow};
-function renderFlowModal(){const show=FLOW_PHASES.has(game.phase)&&!game.tipData,modal=$('flowModal'),card=$('flowModalCard'),body=$('flowBody'),result=show&&game.phase==='notice';modal.classList.toggle('show',show);card.classList.toggle('resultMode',result);$('flowTapHint').hidden=!result;if(!show)return;body.replaceChildren();$('flowHint').textContent='';flowRenderers[game.phase]?.(body)}
-function renderShopChoice(body){const s=game.shop,p=game.p;$('choiceTitle').textContent=s.mult===.5?'激安ショップ':'ショップ';$('choiceHint').textContent=s.eventShop?`所持 ${fmt(p.gold)}G｜イベント終了で1ターン`:`所持 ${fmt(p.gold)}G｜見るだけならターン消費なし・取引すると1ターン`;const list=document.createElement('div');list.className='shopList';const section=(label,cls='')=>{const h=document.createElement('div');h.className='shopSectionTitle'+(cls?` ${cls}`:'');h.textContent=label;list.appendChild(h)};const refFactor=()=>game.purchasePriceFactor(),refItem=t=>cut((C.shop_item_prices[t]??C.shop_price)*refFactor()),refPot=()=>cut(game.potReferencePrice()*refFactor());const row=(name,effect,price,meta,action,fn,disabled=false,kind='',priceKind='normal')=>{const actionClass=kind==='sell'?' sell':kind==='bought'?' bought':'';const b=button(`<div class="shopRowName">${name}</div><div class="shopRowPrice ${priceKind}">${price}</div><div class="shopRowEffect">${effect}<br>${meta}</div><div class="shopRowAction${actionClass}">${action}</div>`,fn,'shopRow',disabled);list.appendChild(b)};section('購入');for(const t of [...s.offers,'pot']){const price=t==='pot'?game.potPrice(s.mult):game.itemPrice(t,s.mult),ref=t==='pot'?refPot():refItem(t);row(names[t],itemText(t),`${fmt(price)}G`,`所持 ×${p.items[t]}`,'購入',()=>act(()=>game.trade(t,true)),p.gold+1e-9<price,'',buyPriceTone(price,ref))}if(s.relic){const price=game.relicPrice(),done=s.boughtRelic;row(relicNames[s.relic],relicDesc[s.relic],done?'購入済み':`${fmt(price)}G`,'レリック',done?'購入済み':'購入',()=>act(()=>game.buyRelic()),done||p.gold+1e-9<price,done?'bought':'',done?'normal':buyPriceTone(price,cut(C.shop_relic_price*refFactor())))}body.append(list,button(s.eventShop||s.actionUsed?'取引を終えてターン終了':'ショップを出る（ターン消費なし）',()=>act(()=>game.closeShop()),'overlayFooterBtn'))}
+function renderFlowModal(){const show=FLOW_PHASES.has(game.phase)&&!game.tipData,modal=$('flowModal'),card=$('flowModalCard'),body=$('flowBody'),result=show&&game.phase==='notice';modal.classList.toggle('show',show);card.classList.toggle('relicAward',result&&/レリック/.test(game.noticeData.title));card.classList.toggle('resultMode',result);$('flowTapHint').hidden=!result;if(!show)return;body.replaceChildren();$('flowHint').textContent='';flowRenderers[game.phase]?.(body)}
+function renderShopChoice(body){const s=game.shop,p=game.p;$('choiceTitle').textContent=s.mult===.5?'激安ショップ':'ショップ';$('choiceHint').textContent='';const list=document.createElement('div');list.className='shopList';const section=(label,cls='')=>{const h=document.createElement('div');h.className='shopSectionTitle'+(cls?` ${cls}`:'');h.textContent=label;list.appendChild(h)};const refFactor=()=>game.purchasePriceFactor(),refItem=t=>cut((C.shop_item_prices[t]??C.shop_price)*refFactor()),refPot=()=>cut(game.potReferencePrice()*refFactor());const row=(name,effect,price,meta,action,fn,disabled=false,kind='',priceKind='normal')=>{const actionClass=kind==='sell'?' sell':kind==='bought'?' bought':'';const b=button(`<div class="shopRowName">${name}</div><div class="shopRowPrice ${priceKind}">${price}</div><div class="shopRowEffect">${effect}<br>${meta}</div><div class="shopRowAction${actionClass}">${action}</div>`,fn,'shopRow',disabled);list.appendChild(b)};section('購入');for(const t of [...s.offers,'pot']){const price=t==='pot'?game.potPrice(s.mult):game.itemPrice(t,s.mult),ref=t==='pot'?refPot():refItem(t);row(names[t],itemText(t),`${fmt(price)}G`,`所持 ×${p.items[t]}`,'購入',()=>act(()=>game.trade(t,true)),p.gold+1e-9<price,'',buyPriceTone(price,ref))}if(s.relic){const price=game.relicPrice(),done=s.boughtRelic;row(relicNames[s.relic],relicDesc[s.relic],done?'':`${fmt(price)}G`,'レリック',done?'購入済み':'購入',()=>act(()=>game.buyRelic()),done||p.gold+1e-9<price,done?'bought':'',done?'normal':buyPriceTone(price,cut(C.shop_relic_price*refFactor())))}body.append(list,button(s.eventShop||s.actionUsed?'ショップを出る（ターン終了）':'ショップを出る（ターン消費なし）',()=>act(()=>game.closeShop()),'overlayFooterBtn'))}
 const choiceRenderers={shop:renderShopChoice};
 function renderChoice(){const body=$('choiceBody');body.replaceChildren();$('choiceHint').textContent='';choiceRenderers[game.phase]?.(body)}
 function activeEventFlags(){const out=[];if(game.p.keys>0)out.push({short:'鍵',title:'宝の鍵',desc:'イベントで宝を発見すると消費します。'});for(const L of [...game.p.eliteHunts].sort((a,b)=>a-b))out.push({short:`依頼${L}層`,title:`第${L}層 エリート討伐依頼`,desc:'同じ層のエリートを倒すと、大単体攻撃を1個獲得します。位置は公開されません。'});return out}
@@ -706,8 +949,8 @@ function renderHelpReference(){const regionBody=$('helpRegions');regionBody?.rep
 function setHelpTab(tab){for(const b of document.querySelectorAll('.howtoTab')){const active=b.dataset.helpTab===tab;b.classList.toggle('active',active);b.setAttribute('aria-selected',active?'true':'false')}for(const p of document.querySelectorAll('.howtoPanel'))p.hidden=p.dataset.helpPanel!==tab}
 function showHelp(tab='play'){renderHelpReference();setHelpTab(tab);$('howtoModal').classList.add('show')}
 function renderEnd(){const p=game.p;$('endModal').classList.add('show');$('endTitle').textContent=game.result.win?'クリア':'ゲーム終了';$('endDesc').textContent=game.result.reason;$('endResult').innerHTML=`ゲーム番号 <strong>${esc(game.seed)}</strong><br>探索 ${game.completed}ターン / Lv${p.level}<br>HP ${fmt(Math.max(0,p.hp))}/${fmt(p.maxHp)} / ${fmt(p.gold)}G<br>レリック ${p.normal.size+(game.mainRelic?1:0)} / 地域の主 ${p.ruler.size}<br>使用アイテム ${game.stats.items}個`}
-const closeFlowNotice=()=>{if(game.phase==='notice'&&!game.tipData)act(()=>game.continue())};$('flowModal').onclick=closeFlowNotice;$('flowModal').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&game.phase==='notice'&&!game.tipData){e.preventDefault();closeFlowNotice()}};const closeInfoTip=()=>{if(game.tipData)act(()=>game.continueTip())};$('infoModal').onclick=closeInfoTip;$('infoModal').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();closeInfoTip()}};$('howtoBtn').onclick=()=>showHelp('play');$('howtoClose').onclick=()=>$('howtoModal').classList.remove('show');for(const b of document.querySelectorAll('.howtoTab'))b.onclick=()=>setHelpTab(b.dataset.helpTab);$('relicBtn').onclick=showRelics;$('mapBtn').onclick=toggleMapPeek;$('relicClose').onclick=()=>$('relicModal').classList.remove('show');$('eventFlagBtn').onclick=showEventFlags;$('eventFlagClose').onclick=()=>$('eventFlagModal').classList.remove('show');
-for(const id of ['howtoModal','relicModal','eventFlagModal'])$(id).onclick=e=>{if(e.target===$(id))$(id).classList.remove('show')};
+const closeFlowNotice=()=>{if(game.phase==='notice'&&!game.tipData)act(()=>game.continue())};$('flowModal').onclick=closeFlowNotice;$('flowModal').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&game.phase==='notice'&&!game.tipData){e.preventDefault();closeFlowNotice()}};const closeInfoTip=()=>{if(game.tipData)act(()=>game.continueTip())};$('infoModal').onclick=closeInfoTip;$('infoModal').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();closeInfoTip()}};$('menuBtn').onclick=()=>$('menuModal').classList.add('show');$('menuClose').onclick=()=>$('menuModal').classList.remove('show');$('howtoBtn').onclick=()=>{$('menuModal').classList.remove('show');showHelp('play')};$('howtoClose').onclick=()=>$('howtoModal').classList.remove('show');for(const b of document.querySelectorAll('.howtoTab'))b.onclick=()=>setHelpTab(b.dataset.helpTab);$('relicBtn').onclick=showRelics;$('mapBtn').onclick=toggleMapPeek;$('relicClose').onclick=()=>$('relicModal').classList.remove('show');$('eventFlagBtn').onclick=showEventFlags;$('eventFlagClose').onclick=()=>$('eventFlagModal').classList.remove('show');
+for(const id of ['menuModal','howtoModal','relicModal','eventFlagModal'])$(id).onclick=e=>{if(e.target===$(id))$(id).classList.remove('show')};
 $('seedStartBtn').onclick=()=>newGame($('seedInput').value||'1001');$('newSeedBtn').onclick=()=>newGame(String(Math.floor(Math.random()*999999)));$('sameSeedBtn').onclick=()=>newGame(game.seed);$('endSame').onclick=()=>newGame(game.seed);$('endNew').onclick=()=>newGame(String(Math.floor(Math.random()*999999)));window.addEventListener('resize',()=>requestAnimationFrame(centerCurrent),{passive:true});
 // Read-only diagnostics are deliberately gated behind an explicit local test URL.
 if(new URLSearchParams(location.search).has('test'))window.itemHexTest={get game(){return game},render,newGame,act,NormalGame};
