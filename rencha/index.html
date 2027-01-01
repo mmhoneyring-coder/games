@@ -1,0 +1,47 @@
+<!doctype html><html lang=ja><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>連鎖ノート</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101923;color:#edf4f8;font:15px system-ui,sans-serif;display:grid;place-items:center;min-height:100svh}main{width:min(95vw,450px);padding:10px 0}header,nav,section,footer{display:flex;align-items:center;gap:8px}header{justify-content:space-between}strong{letter-spacing:.08em;font-size:20px}small,label{color:#aabaca;font-size:12px}button,select{font:inherit;color:inherit;background:#263749;border:0;border-radius:10px;padding:11px 6px;touch-action:manipulation;cursor:pointer}button:disabled{opacity:.4}button:active{background:#476079}select{padding:8px}section{justify-content:center;margin:10px 0;align-items:stretch}#field{width:min(67vw,32svh,315px);aspect-ratio:1/2;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(12,1fr);background:#09111a;border-radius:8px;overflow:hidden;outline:1px solid #415367}#field button{display:grid;place-items:center;border-radius:0;padding:0;background:transparent;border:1px solid #192635}#field .sel{background:#18313a}i{display:grid;place-items:center;width:89%;aspect-ratio:1;background:radial-gradient(ellipse at 35% 12%,#ffffff65,transparent 58%),var(--c);box-shadow:inset 0 -4px #0003,inset 0 0 0 1px #fff4;border-radius:32%;color:#101923;font:bold 15px system-ui;font-style:normal}.ghost{opacity:.65;outline:2px dashed white;outline-offset:-2px}.pop{background:white;box-shadow:0 0 15px #fff}
+aside{width:25%;display:flex;flex-direction:column;text-align:center;align-items:center;justify-content:space-between;padding:6px 0}aside button{width:100%;font-size:13px}.pair{display:grid;grid-template-columns:repeat(2,1fr);width:min(19vw,10svh,82px);aspect-ratio:1;justify-items:center;align-items:center}.next{width:min(9vw,5svh,40px);grid-template-columns:1fr;aspect-ratio:1/2}b{color:#72e1ca;font-size:18px}nav button,footer button{flex:1}#place{background:#79e4ca;color:#0a2629;font-weight:bold;flex:2}footer{margin-top:9px}footer button{font-size:13px;background:#192838}p{font-size:13px;color:#bdccda;line-height:1.5;margin:9px 0;min-height:2.9em}dialog{background:#203143;color:white;border:none;border-radius:14px;width:min(90%,360px);line-height:1.8}dialog::backdrop{background:#0009}dialog button{background:#43566c;width:100%}
+</style>
+<main><header><strong>連鎖ノート</strong><select id=mode aria-label=練習内容><option>ツモ対応</option><option>階段</option><option>挟み込み</option><option>GTR</option><option>自由練習</option></select><button id=help>使い方</button></header>
+<section><div id=field></div><aside><label>今回</label><div class=pair id=now></div><label>次</label><div class="pair next" id=n1></div><label>その次</label><div class="pair next" id=n2></div><small id=count></small><b id=stat></b><button id=replay>連鎖を見る</button></aside></section>
+<nav><button id=undo>↶ 戻す</button><button id=rot>↻ 回転</button><button id=place>ここに置く</button></nav>
+<p id=msg></p><footer><button id=reset>同じツモで最初から</button><button id=fresh>ツモを変える</button><button id=hint>ヒント</button></footer></main>
+<dialog id=info><div id=body></div><br><button onclick="info.close()">閉じる</button></dialog>
+<script>
+const $=s=>document.getElementById(s),lessons=[
+[['00','11','2','3'],'031201','赤黄の置き場を試そう。次の青緑を置く場所も残せるかな？','一例は4列目に黄を下、赤を上。次の青緑を2・3列に置けば青が縦3個。赤を左端に使う場合とも比べよう。'],
+[['000','1110','2221'],'23','目標 3連鎖　緑が消えると、青はどこに落ちる？','緑を4列目、黄を5列目へ。緑が消えると青が3列目の底に落ち、最後に赤がつながる。'],
+[['001100','11'],'13','目標 2連鎖　赤の間にある青を先に消そう。','青を2列目、黄を3列目に置くと、青が4個つながり、上下の赤が合流する。'],
+[['100','001','11'],'03','目標 2連鎖　左の折り返しから右へつなごう。','1列目で赤を下、黄を上にして縦置き。赤が消えると2列目の青が底に落ち、左右の青がつながる。'],
+[[],'','自由練習　4色のツモで好きな形を組もう。','まずは同じ色を3個まとめ、別の色が消えた後に4個目が落ちてくる場所を探そう。']]
+let seq=[],states=[],x,r,L,review=0,busy=false
+const colors=['#ff7275','#69aeff','#63d699','#ffd454'],sign='●◆▲✚'
+function gem(c,cl=''){return '<i class="'+cl+'" style="--c:'+colors[c]+'">'+sign[c]+'</i>'}
+function start(change){if(busy)return;L=lessons[$('mode').selectedIndex];if(change)seq=change===2?[]:[...L[1]].map(Number);states=[{a:Array.from({length:6},(_,j)=>[...L[0][j]||''].map(Number)),best:0,k:0,f:[]}];ready()}
+function ready(){review=0;x=2;r=0;while(seq.length<states.length*2+4)seq.push(Math.floor(Math.random()*4));draw()}
+function drops(){let [a,b]=seq.slice(2*states.length-2);return r===0?[a,b]:r===1?[b,a]:r===2?[b,a]:[a,b]}
+function positions(a){return drops().map((c,j)=>{let u=x+(r%2?0:j);return [u,a[u].length+(r%2?j:0),c]})}
+function hits(a){let seen=new Set,out=[];for(let u=0;u<6;u++)a[u].forEach((c,v)=>{let id=u+6*v;if(seen.has(id))return;let q=[id];seen.add(id);for(let t of q){let i=t%6,j=Math.floor(t/6);for(let [m,n] of [[i+1,j],[i-1,j],[i,j+1],[i,j-1]])if(a[m]?.[n]===c&&!seen.has(m+n*6)){q.push(m+n*6);seen.add(m+n*6)}}if(q.length>=4)out.push(...q)});return out}
+function draw(frame){let s=states.at(-1),a=frame?.a||s.a,d=positions(a),lock=busy||review>0,idx=2*states.length-2
+$('field').innerHTML=Array.from({length:72},(_,h)=>{let u=h%6,v=11-Math.floor(h/6),g=d.find(p=>p[0]==u&&p[1]==v),c=a[u][v];return '<button aria-label="'+(u+1)+'列" onclick="pick('+u+')" class="'+(!lock&&d.some(p=>p[0]==u)?'sel':'')+'">'+(c!=null?gem(c,frame?.z.includes(u+v*6)?'pop':''):g&&!lock?gem(g[2],'ghost'):'')+'</button>'}).join('')
+$('now').innerHTML=r%2?drops().reverse().map((c,i)=>gem(c).replace('--c','grid-column:1;grid-row:'+(i+1)+';--c')).join(''):drops().map(c=>gem(c)).join('')
+for(let j of [1,2])$('n'+j).innerHTML=seq.slice(idx+2*j,idx+2*j+2).map(c=>gem(c)).join('')
+$('count').textContent=(states.length-1)+' 手 ｜最高 '+s.best
+$('stat').textContent=(frame?.k??s.k)+' 連鎖'
+$('msg').textContent=review?'白い部分が次に消えます。':busy?'連鎖中…':idx===0&&seq.slice(0,L[1].length).join('')===L[1]?L[2]:s.k?s.k+'連鎖！ 「連鎖を見る」で消える順番を確認できます。':'列をタップして位置を選び、回転で向きを変更。'
+$('place').disabled=lock||d.some(p=>p[1]>=12);$('undo').disabled=busy||states.length===1;$('rot').disabled=lock
+for(let id of ['reset','mode','fresh','hint'])$(id).disabled=busy
+$('replay').disabled=busy||!s.k;$('replay').textContent=review?(review===s.k?'終了':'次へ'):'連鎖を見る'}
+function pick(i){if(!busy&&!review){x=Math.min(i,r%2?5:4);draw()}}
+$('rot').onclick=()=>{r=(r+1)%4;pick(x)}
+$('place').onclick=async()=>{let s=states.at(-1),a=s.a.map(c=>c.slice()),f=[];for(let [i,j,c] of positions(a))a[i].push(c)
+busy=true;for(let z=hits(a);z.length;z=hits(a)){f.push({a,z,k:f.length+1});draw(f.at(-1));await new Promise(done=>setTimeout(done,520));a=a.map((col,i)=>col.filter((_,j)=>!z.includes(i+j*6)))}
+states.push({a,k:f.length,best:Math.max(s.best,f.length),f});busy=false;ready()}
+$('replay').onclick=()=>{let f=states.at(-1).f;review=(review+1)%(f.length+1);draw(f[review-1])}
+$('undo').onclick=()=>{states.pop();ready()}
+$('reset').onclick=()=>start(0);$('fresh').onclick=()=>start(2);$('mode').onchange=()=>start(1)
+function show(t){$('body').textContent=t;$('info').showModal()}
+$('help').onclick=()=>show('盤面をタップして点線の位置を選び、回転で向きを変えて「ここに置く」。時間制限はありません。上下左右に同色が4個以上つながると消え、上の石が落ちます。練習を切り替えると初期化されます。「ツモを変える」は盤面を初期状態に戻し、最初からランダムにします。上端を越える配置はできません。')
+$('hint').onclick=()=>show((L[1]?'初期のお題の例　':'')+L[3]);start(1)
+</script></html>
