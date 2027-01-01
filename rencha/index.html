@@ -10,7 +10,7 @@ aside{width:clamp(88px,25vw,112px);height:100%;background:#fff;border-radius:15p
 #panel{text-align:center;padding:24px 19px}#panel h2{margin:6px 0 16px;color:#007368;font-size:23px}#panel button{min-height:44px;margin-top:8px}#panel .tabs{height:auto;margin-bottom:8px}#panel .tabs button{margin:0}#panel .tabs button[aria-current=true]{outline:2px solid #0a8378;outline-offset:1px}#panel .sub{background:transparent;box-shadow:none;color:#476172}#panel p{margin:6px auto;font-size:13px}#field .focus{background:#786538;box-shadow:inset 0 0 0 1px #ffdc72}#field i.pop{box-shadow:inset 0 0 0 3px var(--c),0 0 9px var(--c);color:#152d43}#choose{font-size:13px}#field i{min-height:0}#panel .advance{background:#00796d}#course button{min-height:34px;font-size:13px}button[hidden]{display:none}</style>
 
 
-<main><header><strong>連鎖ノート</strong><button id=choose>問題選択</button><select hidden id=mode aria-label=練習内容><option>1 基本消去</option><option>2 基本連鎖</option><option>3 階段</option><option>4 挟み込み</option><option>5 ツモ対応</option><option>6 ランダム構築</option><option>7 自由練習</option></select><button id=help>使い方</button></header>
+<main><header><strong>連鎖ノート</strong><button id=choose>問題選択</button><select hidden id=mode aria-label=練習内容><option>1 基本消去</option><option>2 基本連鎖</option><option>3 階段</option><option>4 挟み込み</option><option>5 ツモ対応</option><option>6 ランダム構築</option><option>7 GTR</option><option>8 自由練習</option></select><button id=help>使い方</button></header>
 <div id=course aria-live="polite"></div><section><div id=field></div><aside><label>今回</label><div class=pair id=now></div><label>次</label><div class="pair next" id=n1></div><label>その次</label><div class="pair next" id=n2></div><small id=count></small><b id=stat></b><button id=replay>連鎖を見る</button></aside></section><p id=msg></p>
 <nav><button id=undo>戻す</button><button id=left>↶ 左</button><button id=rot>右 ↷</button><button id=place>ここに置く</button></nav>
 <footer><button id=reset>やり直す</button><button id=fresh>ツモを変える</button><button id=hint>ヒント</button></footer></main>
@@ -48,6 +48,12 @@ variants.push([
  [[], '', '空の盤面から2連鎖を組もう。','',2,null,true,true,7],
  [[], '', '空の盤面から3連鎖を組もう。','',3,null,true,true,10]
 ]);
+variants.push([
+ [['011','0010'],'13','L字の青から赤へつなげよう。','青のL字が消えると、上の赤が下の赤3個につながる。',2,[[0,3]],true],
+ [['011','00102','22','2'],'13','GTRから右へ3連鎖。','青→赤→緑の順に消える。',3,[[0,3]],true],
+ [['01','00','22','2'],'110213','折り返しのL字と上のぷよを組もう。','青の横2を作り、赤と緑を上に重ねてから発火。',3,[[0,0],[1,3],[0,3]],true],
+ [[], '00101102222313','空の盤面からGTRを組もう。','左端に折り返しを作り、右側へ連鎖を伸ばす。',3,[[0,0],[0,0],[0,0],[1,3],[2,3],[3,0],[0,3]],true]
+]);
 function searchBuild(board,stream,target,width=48){
  let beam=[{a:board,path:[],score:0}];
  for(let t=0;t<stream.length/2;t++){
@@ -72,7 +78,7 @@ let exercise=0,usedHint=false;
 let seq=[],states=[],x,r,L,review=0,busy=false
 const colors=['#ff7275','#69aeff','#63d699','#ffd454'],sign='●◆▲✚'
 function gem(c,cl=''){return '<i class="'+cl+'" style="--c:'+colors[c]+'">'+sign[c]+'</i>'}
-function start(change){if(busy)return;let m=$('mode').selectedIndex;if(m===5){if(change||!L?.[7]){let task=randomTask(variants[m][exercise]);if(!task){show("ツモを生成できませんでした。もう一度選んでください。");return}L=task}}else L=m===6?lessons[4]:variants[m][exercise];usedHint=false;if(change)seq=change===2?[]:[...L[1]].map(Number);states=[{a:Array.from({length:6},(_,j)=>[...L[0][j]||''].map(Number)),best:0,k:0,f:[]}];ready();if(change&&L[4])intro()}
+function start(change){if(busy)return;let m=$('mode').selectedIndex;if(m===5){if(change||!L?.[7]){let task=randomTask(variants[m][exercise]);if(!task){show("ツモを生成できませんでした。もう一度選んでください。");return}L=task}}else L=m===7?lessons[4]:variants[m][exercise];usedHint=false;if(change)seq=change===2?[]:[...L[1]].map(Number);states=[{a:Array.from({length:6},(_,j)=>[...L[0][j]||''].map(Number)),best:0,k:0,f:[]}];ready();if(change&&L[4])intro()}
 function leftMoves(){return L[6]?L[1].length/2-states.length+1:Infinity}
 function ready(){clue=null;review=0;x=2;r=0;while(!L[6]&&seq.length<states.length*2+4)seq.push(Math.floor(Math.random()*4));draw()}
 function drops(){let [a,b]=seq.slice(2*states.length-2);return r===0?[a,b]:r===1?[b,a]:r===2?[b,a]:[a,b]}
@@ -119,7 +125,7 @@ $('replay').onclick=async()=>{
  review=(review+1)%(f.length+1);draw(f[review-1])
 }
 $('undo').onclick=()=>{if(busy||states.length<2)return;let last=states.pop();ready();[x,r]=last.move;draw()}
-$('reset').onclick=()=>start(0);$('fresh').onclick=()=>{if($('mode').selectedIndex===6)start(2);else if($('mode').selectedIndex===5)start(1);else{exercise=(exercise+1)%variants[$('mode').selectedIndex].length;start(1)}};$('mode').onchange=()=>{exercise=0;start(1)}
+$('reset').onclick=()=>start(0);$('fresh').onclick=()=>{if($('mode').selectedIndex===7)start(2);else if($('mode').selectedIndex===5)start(1);else{exercise=(exercise+1)%variants[$('mode').selectedIndex].length;start(1)}};$('mode').onchange=()=>{exercise=0;start(1)}
 function show(t){$('body').textContent=t;$('info').showModal()}
 $('help').onclick=()=>show('盤面をタップか横にドラッグして点線の位置を選び、回転で向きを変えて「ここに置く」。時間制限はありません。上下左右に同色が4個以上つながると消え、上の石が落ちます。練習を切り替えると初期化されます。上部の練習名から問題を選べます。自由練習ではツモを変えられます。「やり直す」は同じツモで再挑戦できます。上端を越える配置はできません。')
 let progress={};try{progress=JSON.parse(localStorage.getItem('rencha-course-v2')||'{}')}catch(e){}
@@ -149,17 +155,17 @@ function intro(){
 }
 function win(){
  if(busy||review)return
- let i=$('mode').selectedIndex,s=states.at(-1),end=i===5&&exercise===variants[i].length-1
+ let i=$('mode').selectedIndex,s=states.at(-1),end=i===6&&exercise===variants[i].length-1
  openPanel('<small>✓ 目標達成！</small><h2>'+s.best+'連鎖　'+(usedHint?'ヒントあり':'自力クリア')+'</h2><button class="advance" onclick="panel.close();nextLesson()">'+(end?'自由練習へ':'次の問題へ')+'</button><button onclick="panel.close();start(0)">もう一度</button>'+(s.k>=L[4]?'<button onclick="panel.close();document.getElementById(&quot;replay&quot;).click()">連鎖を見返す</button>':'')+(L[6]&&L[3]?'<p>組み方の一例<br>'+L[3]+'</p>':'')+'<button class="sub" onclick="panel.close()">盤面に戻る</button>')
 }
 function chooseTask(i,n){
  panel.close()
  if(i===$('mode').selectedIndex&&exercise===n)return
- $('mode').selectedIndex=i;exercise=n;start(i===6?2:1)
+ $('mode').selectedIndex=i;exercise=n;start(i===7?2:1)
 }
 $('choose').onclick=()=>{
  let p=Object.values(progress)
- openPanel('<b>問題選択</b><p>達成 '+p.filter(Boolean).length+' / '+totalExercises+'　✓ 自力 '+p.filter(v=>v===2).length+'　○ ヒントあり</p>'+variants.map((group,i)=>'<small>'+(i+1)+'　'+nameOf(i)+'</small><div class="tabs">'+group.map((_,n)=>'<button aria-current="'+(i===$('mode').selectedIndex&&n===exercise)+'" onclick="chooseTask('+i+','+n+')">'+(n+1)+(['','○','✓'][progress[i+':'+n]||0])+'</button>').join('')+'</div>').join('')+'<button onclick="chooseTask(6,0)">自由練習</button><button class="sub" onclick="panel.close()">閉じる</button>')
+ openPanel('<b>問題選択</b><p>達成 '+p.filter(Boolean).length+' / '+totalExercises+'　✓ 自力 '+p.filter(v=>v===2).length+'　○ ヒントあり</p>'+variants.map((group,i)=>'<small>'+(i+1)+'　'+nameOf(i)+'</small><div class="tabs">'+group.map((_,n)=>'<button aria-current="'+(i===$('mode').selectedIndex&&n===exercise)+'" onclick="chooseTask('+i+','+n+')">'+(n+1)+(['','○','✓'][progress[i+':'+n]||0])+'</button>').join('')+'</div>').join('')+'<button onclick="chooseTask(7,0)">自由練習</button><button class="sub" onclick="panel.close()">閉じる</button>')
 }
 start(1)
 </script></html>
