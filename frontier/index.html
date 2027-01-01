@@ -1,0 +1,370 @@
+<!doctype html><html lang=ja><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>森境の砦 ｜ 試作 0.18</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:550px;background:#112622;color:#f5eed8;font:15px/1.55 system-ui;padding:14px}header{display:flex;align-items:center;justify-content:space-between;color:#edcb90}h1,h2,b{font-family:serif}h1{font-size:25px;letter-spacing:3px;margin:7px 0}h2{font-size:19px;margin:8px 0}section{background:#f7f1df;color:#1d382e;padding:12px;border-radius:6px;margin:12px 0;border-top:3px solid #b99859}button{background:#275448;color:white;border:1px solid #698375;border-radius:5px;padding:10px;font:bold 14px system-ui;cursor:pointer;margin:3px 2px;touch-action:manipulation}button:disabled{opacity:.52;cursor:default}button.on,.go{background:#f2c67a;color:#2c352b}.go,.opt{width:100%;margin:4px 0}.opt{text-align:left;line-height:1.7}small{display:block;font:13px/1.55 system-ui;opacity:.88}.hud{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:#193831;padding:8px;font-size:14px}summary{cursor:pointer;padding:8px;color:#ebcb91}canvas{display:block;width:100%;max-width:355px;margin:auto;touch-action:manipulation;border-radius:6px}hr{border:0;border-top:1px solid #b7b99a}em{color:#a44325;font-style:normal}footer{margin-top:24px;text-align:center}#note{color:#ffd293}progress{width:100%;accent-color:#78d9cc;height:9px}
+body{padding:8px 12px calc(22px + env(safe-area-inset-bottom));-webkit-text-size-adjust:100%;overflow-wrap:anywhere}
+h1{font-size:21px}header{font-size:14px}h2{display:flex;justify-content:space-between;align-items:center}
+.hud{position:sticky;top:0;z-index:3;background:#193b33;border-block:1px solid #587263;padding:6px 0;gap:4px 0;font-variant-numeric:tabular-nums;box-shadow:0 4px 10px #091c1833;margin-bottom:6px}
+.hud span{text-align:center;border-right:1px solid #ffffff24;line-height:1.65}.hud span:nth-child(3n){border:0}
+.hud i{font:12px system-ui;color:#aee1c2}.hud i.loss{color:#ffb28d}
+button,summary{min-height:44px;min-width:44px;touch-action:manipulation}summary{padding:11px 6px}
+.agenda{background:#f7f1df;color:#1d382e;border-radius:6px;margin:8px 0;border-left:4px solid #b99859;scroll-margin-top:78px}
+.agenda summary{color:#213e34;padding:13px 12px;font-size:16px}.agenda summary span{float:right;font:14px/1.7 system-ui;color:#50665a}
+.agenda[open] summary{border-bottom:1px solid #d7ccb1}.body{padding:8px 10px}
+.opt{font-size:15px;line-height:1.5;padding:10px 12px;background:#214d42;border:0}
+.opt strong{font-size:13px;color:#f6d08e;margin-right:10px}.opt small{opacity:1;margin-top:3px;color:#e6efe8}
+.opt .cost{color:#ffdfaa;font-weight:600}.opt:disabled{background:#53655e;opacity:.84}
+.body>button:last-child{background:transparent;color:#365549;width:100%;margin:2px 0;border-color:#b6bdab}
+.go{min-height:50px;font-size:16px;margin:10px 0}canvas{max-width:min(100%,49svh);margin:8px auto}
+.units{display:flex;gap:6px;overflow-x:auto;padding:4px 0}.units button{flex:1 0 auto;margin:0}.units button.on{border:2px solid #fff1c4}
+@media(max-width:360px){body{padding-inline:8px}.hud{font-size:13px}.agenda summary{font-size:15px}.hud i{font-size:11px}}
+</style><main id="app"></main>
+<script>
+const INIT={"t":1,"g":32,"f":18,"m":19,"x":0,"r":0,"p":50,"w":22,"h":37,"i":1,"e":80,"max":80,"farm":8,"mine":3,"tax":5,"rate":0,"cap":3}
+const towers=[["弓塔",8,5,1,3,5,3],["壁",1,2,0,0,0,0],["砦",10,7,1,2,5,3],["連射塔",15,9,2,3,5,1],["砲台",18,12,2,4,14,4],["重砲",26,16,3,5,32,6],["魔導塔",22,12,2,4,8,2]]
+towers.push(...[["強化壁", 3, 5, 0, 0, 0, 0], ["大型砦", 20, 14, 2, 3, 9, 3], ["装甲壁", 6, 9, 0, 0, 0, 0], ["貫通弩塔", 22, 15, 2, 4, 12, 3], ["高速連射塔", 25, 15, 3, 3, 8, 1], ["長射程砲", 30, 18, 3, 7, 20, 5], ["広範囲砲", 32, 20, 3, 4, 18, 5], ["減速塔", 18, 10, 1, 3, 0, 3], ["範囲魔導塔", 30, 18, 3, 4, 10, 3]]);
+const towerX=i=>i===14?2:i===15?4:0;
+const tech=[["灌漑",5,-1,0,"農業＋4"],["採鉱",5,-1,0,"資材＋2／期"],["機巧",6,-1,0,"連射塔"],["火薬",8,2,0,"砲台"],["鋳造",10,3,3,"重砲"],["魔石学",8,-1,4,"魔導塔"],["結界術",9,5,5,"容量＋30・現在値＋30"],["衛生",6,0,0,"労働＋5・幸福＋10"]]
+tech.push(...[["輪作", 6, [0], 0, "農業＋4"], ["貯蔵技術", 5, [0], 0, "備蓄事業解放"], ["農業機械", 9, [8, 2], 0, "農業常勤軽減"], ["測量", 6, [1], 0, "広域調査解放"], ["石工", 6, [1], 0, "強化壁・建設費軽減"], ["建築工学", 10, [12, 2], 0, "大型砦・工期短縮"], ["精錬", 7, [1], 0, "資材＋2／期"], ["合金", 9, [14], 0, "装甲壁・加工収益増"], ["精密加工", 11, [15, 2], 0, "貫通弩塔・機械費軽減"], ["動力機構", 8, [2], 0, "生産常勤軽減"], ["自動装填", 10, [17], 0, "高速連射塔"], ["発破", 8, [3], 0, "鉱脈生産増"], ["弾道学", 12, [3, 16], 0, "長射程砲"], ["炸裂弾", 12, [4], 0, "広範囲砲"], ["魔物素材加工", 8, [5], 3, "素材分析＋3"], ["魔力伝導", 10, [5, 2], 4, "減速塔"], ["結界制御", 12, [6, 23], 5, "結界補充＋25%"], ["魔力増幅", 14, [23, 22], 6, "範囲魔導塔"], ["薬学", 7, [7], 0, "労働＋3・幸福＋5"], ["公衆衛生", 8, [7], 0, "移住人口増"], ["魔導医療", 12, [26, 22], 4, "魔導医療施設解放"], ["会計", 5, [], 0, "収入＋2"], ["物流", 8, [29, 11], 0, "輸入費軽減"], ["金融", 8, [29], 0, "融資利率軽減"], ["国際通商", 12, [30], 0, "通商収益増"]]);
+const prereq=b=>Array.isArray(b)?b.every(has):b<0||has(b);
+const plans=[["農地復旧","内政",9,5,2,2,"農業＋4・常勤＋1"],["診療所","内政",10,5,2,2,"労働＋4・幸福＋8"],["自国で鉱脈開発","開発",7,2,2,2,"資材＋2／期・常勤＋1"],["市場整備","財務",12,6,2,2,"収入＋3／期・常勤＋1"],["国内研究","開発",6,0,2,1,"研究＋6"],["備蓄の購入","財務",6,0,0,0,"食料＋15"],["住宅整備","内政",9,5,1,2,"幸福＋12・人口＋5・労働＋3"]]
+let s,sim,timer,speed=1,pick=0,tab=0,seed,log=[],key='forest01'
+const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),clamp=n=>Math.max(0,Math.min(100,n)),has=n=>s.tech.includes(n),wave=()=>Math.ceil(s.t/4),free=()=>s.w-(s.sick?2:0)-permanent()-s.jobs.reduce((a,b)=>a+b.w,0)-s.units.reduce((a,b)=>a+towers[b][3],0),food=()=>s.farm-(s.badCrop?4:0)-Math.ceil(s.p/5)+(s.ration?3:0),income=()=>s.tax+Math.floor((s.p-50)/10)-(s.debt?s.pay:0)
+function start(n){seed=n;s={...INIT,id:n,units:[0,0,1,1],board:{83:0,86:1,74:2,75:3},jobs:[],tech:[],done:0,debt:0,news:[],phase:'会議',countries:['北嶺','河港','銀都'].map((name,i)=>({name,rel:1+Math.floor(rand()*3),aim:Math.floor(rand()*5),rival:(i+1+Math.floor(rand()*2))%3}))};s.hidden=s.cap+Math.floor(rand()*3);s.cap=0;meeting()}
+const contracts=()=>s.contracts??(s.contracts=[]),contract=(j,k)=>contracts().find(a=>a.country===j&&a.kind===k),contractNames={food:'食料輸入',mat:'資材輸入',export:'素材供給',research:'共同研究',defense:'防衛協力'};
+const defensePartners=()=>contracts().filter(a=>a.kind==='defense'&&a.left>0&&!a.failed);
+function terms(j,k){let c=s.countries[j],discount=has(30)?0.9:1;let price=n=>Math.max(1,Math.round(n*discount));return {food:{g:-price(c.aim===0?2:3),f:6},mat:{g:-price(c.aim===0?2:3),m:5},export:{g:Math.round((c.aim===1?8:c.aim===2?4:6)+c.rel),x:-2},research:{g:-2,x:-1,r:c.aim===3?5:3},defense:{g:-2,m:c.aim===0?5:3}}[k]}
+const flowText=a=>Object.entries(a).map(([k,v])=>({g:'金',f:'食料',m:'資材',x:'素材',r:'研究'}[k])+(v>0?'＋':'')+v).join('・');
+function settleContracts(){for(let a of contracts()){if(a.left<=0||a.failed)continue;if(a.paidTurn===s.t){if(--a.left===0)s.news.push(s.countries[a.country].name+'との'+contractNames[a.kind]+' 満了');continue;}if(Object.entries(a.flow).some(([k,v])=>v<0&&s[k]<-v)){a.failed=true;s.countries[a.country].rel=Math.max(0,s.countries[a.country].rel-1);s.news.push(s.countries[a.country].name+'との'+contractNames[a.kind]+' 履行不能');continue}for(let [k,v] of Object.entries(a.flow))s[k]+=v;if(--a.left===0)s.news.push(s.countries[a.country].name+'との'+contractNames[a.kind]+' 満了')}}
+const foreign=(name,test=()=>true)=>s.countries.flatMap((c,j)=>test(c)?[name+'@'+j]:[])
+// 特別事業は既存の案件にまとめ、完了時に効果を適用する
+const projects={
+ survey:['建材の調達','開発','資源調査',-1,4,0,1,1,0,'鉱脈を1か所発見',()=>s.hidden>0,()=>{s.hidden--;s.cap++}],
+ wide:['建材の調達','開発','広域資源調査',11,8,0,2,2,0,'鉱脈を最大3か所発見',()=>s.hidden>=2,()=>{let n=Math.min(3,s.hidden);s.hidden-=n;s.cap+=n}],
+ field:['食料の確保','内政','農地改良',8,8,0,2,2,0,'農業＋4',()=>food()<3,()=>s.farm+=4],
+ store:['食料の確保','内政','備蓄施設整備',9,7,5,2,2,0,'食料＋20、以後毎期＋1',()=>s.f<25,()=>{s.f+=20;s.farm++}],
+ farmAuto:['働き手の不足','開発','農業機械化',10,9,7,2,2,0,'農業常勤を5人につき1人削減（最低1人）',()=>s.ag>0,()=>{}],
+ mineAuto:['働き手の不足','開発','生産設備の機械化',17,10,8,2,2,0,'生産常勤を5人につき1人削減（最低1人）',()=>s.prod>0,()=>{}],
+ logistics:['商業地区の整備','財務','物流網整備',30,12,8,2,3,0,'収入＋2／期、単発輸入費−1',()=>true,()=>s.tax+=2],
+ refine:['建材の調達','開発','精錬所整備',14,11,6,2,3,0,'資材＋3／期、常勤＋1',()=>s.m<30,()=>staff(0,1,3)],
+ shop:['資材余剰の活用','開発','精密工房整備',16,14,12,3,3,0,'収入＋3／期、防衛施設の資材費−1',()=>s.m>20,()=>s.tax+=3],
+ process:['魔物素材の使い道','財務','魔物素材加工場',22,12,0,2,3,4,'収入＋4／期、常勤＋1',()=>s.x>=4,()=>staff(0,1,0,4)],
+ care:['働き手の不足','内政','魔導医療施設',28,12,8,2,3,3,'労働＋6、幸福＋12',()=>free()<6||s.h<75,()=>{s.w+=6;s.h+=12}],
+ basecamp:['復興投資','軍務','防衛基盤整備',-1,10,8,2,3,0,'増設費−2金、損壊修復費−1材',()=>s.t%4===0||s.e<s.max,()=>{}]
+}
+function domestic(){s.policies??=[];s.delegated??=[];s.built??={};s.hidden??=0;s.ag??=0;s.prod??=0}
+function staff(a,p,m=0,g=0){s.ag+=a;s.prod+=p;s.rate+=a+p;s.mine+=m;s.tax+=g}
+function savings(){return ['farmAuto','mineAuto'].reduce((sum,id)=>{let n=id==='farmAuto'?s.ag:s.prod;return sum+(s.built[id]&&n?Math.max(1,Math.floor(n/5)):0)},0)}
+const permanent=()=>11+s.rate-savings()
+function available(id){let v=projects[id];return !s.built[id]&&(v[3]<0||has(v[3]))&&v[10]()&&!s.jobs.some(j=>j.n===id||(['survey','wide'].includes(id)&&['survey','wide'].includes(j.n)))}
+function dispatch(pool,issue){
+ s.context={}
+ function link(title,reason,...ids){
+  let row=pool.find(o=>o.title===title)
+  if(!row){issue(title,9,...ids);row=pool.find(o=>o.title===title)}
+  if(!row){s.news.push(reason);return}
+  row.rank=Math.max(row.rank,9)
+  row.ids=[...new Set([...ids,...row.ids])]
+  s.context[title]=reason
+ }
+ let partner=s.countries.map((c,j)=>({...c,j})).filter(c=>c.rel>=2).sort((a,b)=>b.rel-a.rel)[0]
+ let prior=s.result&&s.result[0]*4===s.t-1
+ if(s.t%4===0){
+  let v=wave(),types=[...new Set(Array.from({length:7+2*v},(_,i)=>enemyNames[v===10&&!i?7:enemyKind(v,i+1)]))]
+  s.news.push('今期末の侵攻　'+types.join('・'))
+ }
+ if(s.found){
+  s.found=false
+  s.context['鉱脈の利用方針']='新鉱脈を発見。未開発分は次期以降も残ります。'
+  if(rand()<.5)link('食料の確保','調査隊が肥沃な土地を発見。新田か開拓団のどちらかを今期選択。','land','colony')
+  return
+ }
+ if(prior){
+  if(!s.result[2]){link('防衛実績の活用','防衛実績を受け、周辺国から協力の打診。',...foreign('rewardTrade',c=>c.rel>=2&&c.aim===1&&s.x>=3),...foreign('rewardResearch',c=>c.rel>=2&&c.aim===3&&s.x>=2),...foreign('rewardAid',c=>c.rel>=2&&c.aim===0));}
+  else link('防衛後の復旧','防衛戦の負担により住民の不安が増加。', 'reassure',...foreign('recoveryAid',c=>c.aim===0&&c.rel>=2));
+  if(s.result[2])link('魔物素材の使い道','結界が'+s.result[2]+'消耗。補充には魔物素材が必要です。',...(s.x>=3?['shield']:[]))
+  else link('移住者の受け入れ','防衛成功の評判を聞き、職人一家が到着。今期中に返答。','family',...(s.jobs.some(j=>j.n===6)?[]:[6]))
+  return
+ }
+ if(s.t<3||s.t%4===0||s.t<(s.nextEvent||0)||rand()>.42)return
+ let options=[
+  ()=>{s.badCrop=2;link('食料の確保','不作で今期から2期、食料生産−4。',5,'relief')},
+  ()=>link('技術の導入','旅商人が魔導遺物を持ち込みました。遺物の扱いは今期一案のみ。','relic','broker',...(partner?['share@'+partner.j]:[]))
+ ]
+ if(s.h<55&&free()>=2)options.push(()=>{s.sick=2;link('働き手の不足','疫病で2人が今期から2期休業。','treat',...(s.jobs.some(j=>j.n===1)?[]:[1]))})
+ if(s.mine>=5)options.push(()=>{s.damage=2;link('建材の調達','設備損傷で2期、資材生産−2。修理か更新の一案。','fix','upgrade')})
+ if(partner)options.push(()=>link('技術の導入',partner.name+'の技術者が今期滞在。雇用か共同研究の一案。','hire@'+partner.j,'visit@'+partner.j))
+ if(s.f>=15&&s.h>=55)options.push(()=>link('移住者の受け入れ','移住希望者が到着。今期中に返答。','family'))
+ if(s.tax>=8)options.push(()=>link('商業地区の整備','商人が今期中に出店先を決定。','stall',...(s.jobs.some(j=>j.n===3)?[]:[3])))
+ options[Math.floor(rand()*options.length)]();s.nextEvent=s.t+3
+}
+const choices=[['2','rights','coMine','arsenal'],['land','colony'],['relic','broker','share'],['hire','visit'],['fix','upgrade']]
+const actionId=v=>String(v).split('@')[0]
+function eventOption(i,c,add){
+ const improve=()=>{c.rel=Math.min(5,c.rel+1);s.i++}
+ if(i==='rewardTrade')add('財務官　'+c.name+'へ戦果素材を輸出','金＋18・友好改善',0,0,0,0,()=>{s.g+=18;improve()},3)
+ if(i==='rewardResearch')add('開発官　'+c.name+'と戦果を分析','研究＋9・友好改善',0,0,0,0,()=>{s.r+=9;improve()},2)
+ if(i==='rewardAid')add('外交官　'+c.name+'の防衛支援を受ける','資材＋6・友好改善',0,0,0,0,()=>{s.m+=6;improve()})
+ if(i==='reassure')add('内政官　住民への生活支援','幸福＋6',4,0,0,0,()=>s.h=clamp(s.h+6))
+ if(i==='recoveryAid')add('外交官　'+c.name+'へ復旧支援を要請','資材＋8・食料＋5',2,0,0,0,()=>{s.m+=8;s.f+=5})
+ if(i==='arsenal'&&s.cap&&!s.arsenal&&!s.jobs.some(j=>j.n==='arsenal'))add('軍務官　軍需鉱山を開発','防衛施設の建設資材−1（最低1）・常勤＋1',8,4,2,2,'arsenal')
+ if(i==='rights'&&s.cap)add('財務官　採掘権を売却','鉱脈1か所を譲渡・金＋14',0,0,0,0,()=>{s.cap--;s.g+=14})
+ if(i==='coMine'&&s.cap&&c.rel>=2)add('外交官　'+c.name+'と共同開発','鉱脈1か所・資材＋1／期・友好と影響＋1',2,0,0,0,()=>{s.cap--;s.mine++;improve()})
+ if(i==='land')add('内政官　新田の開拓','農業＋3',5,4,0,0,()=>s.farm+=3)
+ if(i==='colony')add('外交官　開拓団を誘致','農業＋2・人口＋5・労働＋3',8,2,0,0,()=>{s.farm+=2;s.p+=5;s.w+=3})
+ if(i==='family'&&s.f>=8)add('内政官　家族を受け入れる','食料−8・人口＋5・労働＋3',2,0,0,0,()=>{s.f-=8;s.p+=5;s.w+=3})
+ if(i==='relief'&&s.badCrop)add('内政官　応急灌漑','今期から不作を解消',4,3,0,0,()=>s.badCrop=0)
+ if(i==='treat'&&s.sick)add('内政官　治療薬を配布','休業中の2人が復帰',has(26)?2:6,0,0,0,()=>s.sick=0)
+ if(i==='fix'&&s.damage)add('開発官　応急修理','資材生産が回復',3,2,0,0,()=>s.damage=0)
+ if(i==='upgrade'&&s.damage)add('開発官　設備更新','生産回復・資材＋1／期',8,5,0,0,()=>{s.damage=0;s.mine++})
+ if(i==='relic')add('開発官　遺物を買い取り解析','研究＋12',7,0,0,0,()=>s.r+=12)
+ if(i==='broker')add('財務官　遺物の売買を仲介','金＋6',0,0,0,0,()=>s.g+=6)
+ if(i==='share'||i==='visit')add('外交官　'+c.name+'と'+(i==='share'?'遺物を共同分析':'技術を共同研究'),'研究＋6・友好改善・影響＋1',3,0,0,0,()=>{s.r+=6;improve()})
+ if(i==='hire')add('開発官　技術者を雇用','労働＋2・人口＋2・研究＋4',8,0,0,0,()=>{s.w+=2;s.p+=2;s.r+=4})
+ if(i==='levy')add('財務官　臨時徴税','金＋12・幸福−8',0,0,0,0,()=>{s.g+=12;s.h=clamp(s.h-8)})
+ if(i==='ration'&&s.f>=4&&!s.ration)add('内政官　食料の配給調整','2期の食料消費−3／期・幸福−4',0,0,0,0,()=>{s.ration=2;s.h=clamp(s.h-4)})
+ if(i==='barter')add('財務官　資材と食料を交換','食料＋15',0,8,0,0,()=>s.f+=15)
+ if(i==='repairAid'&&s.e<s.max)add('外交官　'+c.name+'から防衛資材を受領','資材＋12・友好改善',0,0,0,0,()=>{s.m+=12;improve()},2)
+ if(i==='studyGrant')add('財務官　研究資金を調達','金＋10・研究−4',0,0,0,0,()=>s.g+=10,0,4)
+ if(i==='migration'&&s.f>=10)add('外交官　'+c.name+'と移住協定','食料−10・人口＋6・労働＋4・友好改善',6,0,0,0,()=>{s.f-=10;s.p+=6;s.w+=4;improve()})
+ if(i==='stall')add('財務官　出店を許可','収入＋1／期',2,2,0,0,()=>s.tax++)
+}
+
+// 承認済みの予算内で、担当官が順次着工する。追加徴収はしない。
+const policies=[
+ ['生活基盤整備','内政',[0,1,6]],
+ ['産業・技術振興','開発',[3,4]],
+ ['財政・生活再建','財務',[3,0]]
+]
+const managed=id=>s.policies.some(p=>p.ids.includes(id))
+const busy=id=>s.jobs.some(j=>j.n===id)||s.delegated.some(a=>a.id===id)
+const material=id=>plans[id][3]- (has(12)?Math.round(plans[id][3]*.1):0)
+const staffCost=id=>Number(id===0||id===3)
+function priority(id,role){
+ let net=s.farm-Math.ceil(s.p/5)
+ let score=0,why=''
+ if(id===0&&net<3){score=30-8*net+(s.f<12?50:0)+(role==='内政'?12:0);why=net<0?'食料赤字':'備蓄の確保'}
+ if(id===1&&(s.h<65||free()<4)){score=Math.max(0,65-s.h)+(free()<5?45:10);why=free()<5?'人手不足':'健康改善'}
+ if(id===6&&s.h<75&&s.f>=12&&net>=0){score=75-s.h+10;why='住環境の改善'}
+ if(id===3&&income()<12){score=4*(12-income())+(role==='財務'?30:0)+(s.debt?15:0);why='収入の安定'}
+ if(id===4&&s.r<18&&s.tech.length<tech.length){score=(18-s.r)*3+(role==='開発'?18:0);why='研究の推進'}
+ return {id,score,why}
+}
+function ranked(ids,role){
+ return ids.map(id=>priority(id,role)).filter(a=>a.score>0).sort((a,b)=>b.score-a.score)
+}
+function policyOptions(add){
+ for(let [name,role,ids] of policies){
+  if(ids.some(id=>managed(id)||busy(id)))continue
+  let items=ranked(ids,role)
+  if(items.length<2)continue
+  let sum=f=>items.reduce((n,a)=>n+f(a.id),0)
+  let g=sum(id=>plans[id][2]),m=sum(material),cap=sum(staffCost),d=sum(id=>plans[id][5])
+  if(s.t+d>40||s.g<g+10||s.m<m+8||free()<4)continue
+  let desc='対象 '+ids.map(id=>plans[id][0]).join('・')+'<br>初手 '+plans[items[0].id][0]+'（'+items[0].why+'）<br>最大'+items.length+'件・同時2人まで・余力2人を確保・常勤＋'+cap+'以内。順次見直し、残額返還'
+  add(role+'官　'+name,desc,g,m,0,0,()=>{
+   let p={name,role,ids,g,m,cap,left:items.length}
+   s.policies.push(p);runPolicy(p)
+  })
+ }
+}
+function runPolicy(p){
+ if(s.jobs.some(j=>j.policy===p.name))return
+ let options=ranked(p.ids,p.role).filter(({id})=>!busy(id)&&plans[id][2]<=p.g&&material(id)<=p.m&&staffCost(id)<=p.cap&&s.t+plans[id][5]<=40)
+ let next=options.find(({id})=>free()>=plans[id][4]+2)
+ if(!next&&options.length&&p.left&&s.t<39){p.paused=true;return}
+ if(!next||!p.left){
+  s.g+=p.g;s.m+=p.m
+  s.news.push(p.name+' 終了'+(p.g||p.m?'（返還 金'+p.g+'・材'+p.m+'）':''))
+  s.policies=s.policies.filter(a=>a!==p);return
+ }
+ let {id,why}=next,[label,,g,,w,d]=plans[id]
+ p.paused=false;p.g-=g;p.m-=material(id);p.cap-=staffCost(id);p.left--
+ s.jobs.push({n:id,name:p.name+'／'+label+'（'+why+'）',policy:p.name,w,d,L:1})
+}
+function proposalRank(source,name,g,m,w,d){
+ let role=name.split('官')[0],id=actionId(source),c=s.countries[Number(String(source).split('@')[1])]
+ if(id==='policy')return ranked(policies.find(a=>name.endsWith(a[0]))[2],role)[0].score
+ let score=typeof source==='number'?priority(source,role).score:0
+ if(role==='内政')score+=Math.max(0,55-s.h)+(s.f<12?15:0)
+ if(role==='開発')score+=Math.max(0,15-s.r)+(s.mine<5?10:0)
+ if(role==='財務')score+=Math.max(0,20-s.g)+(s.debt?12:0)
+ if(role==='外交'&&c)score+=c.rel*5+(c.aim===3&&['joint','exchange'].includes(id)?15:0)
+ if(role==='軍務')score+=s.t%4===0?30:10
+ if(id==='shield')score+=s.max-s.e
+ if(s.f+food()<5&&['5','import','aid','barter','relief'].includes(id))score+=100
+ return score-d*2-(free()<5?w*4:0)-(s.g<16?g:0)-(s.m<10?m:0)
+}
+function delegatedStart(){
+ for(let a of s.delegated){if(a.left<=0||s.jobs.some(j=>j.n===a.id)||free()<a.w+2)continue;
+ s.jobs.push({n:a.id,w:a.w,d:a.d,L:1,name:plans[a.id][0]+'（委任）'});a.left--;s.news.push(plans[a.id][0]+'：承認済み計画から着工');}
+ s.delegated=s.delegated.filter(a=>a.left>0);
+}
+function delegatedOption(i,need,add){
+ if(![0,1,3,4,6].includes(i)||need<2||s.delegated.some(a=>a.id===i))return;
+ let [n,o,g,m,w,d,h]=plans[i],q=Math.min(need,Math.floor((s.g-10)/g),m?Math.floor((s.m-8)/m):Infinity);
+ if(q<2||free()<w+2)return;
+ add(o+'官　'+n+'の継続計画を委任',q+'件分の予算を先に確保・順次着工・'+h+' ×'+q+'件',g*q,m*q,w,0,()=>{s.delegated.push({id:i,left:q,w,d});delegatedStart()});
+}
+// 見送りは提示した案ごとに記録。緊急案件・期限付きの機会は常に提示する。
+function urgent(k,source){
+ const title=s.titles[k],id=actionId(source)
+ if(s.context?.[title]||/^(renew_|close_)/.test(id)||/戦後|防衛後|防衛実績/.test(title))return true
+ if(/食料の確保|食料の継続/.test(title))return s.f+2*Math.min(food(),0)<5
+ if(/働き手/.test(title))return free()<2||s.h<30
+ if(/復興資金/.test(title))return s.g<6||s.g+income()<0
+ if(/建材/.test(title))return s.m<9
+ if(id==='shield'||id==='repairAid'||id==='supply'||id==='basecamp'||id==='contract_defense')return s.e<=s.max/2||s.t%4===0
+ return false
+}
+function reviewKey(k,source,name,desc){
+ let c=s.countries[Number(String(source).split('@')[1])]
+ return JSON.stringify([s.titles[k],source,name,desc,c?.rel,c?.aim,c&&s.countries[c.rival].rel])
+}
+function postpone(k,periods){
+ if(!s.cards[k])return
+ s.skipped??={}
+ for(let a of opts(k)){
+  if(a.ok&&!urgent(k,a.source)&&!a.deferred)s.skipped[a.key]=s.t+periods
+ }
+ s.cards[k]=null
+}
+function showHeld(){s.showHeld=true;render()}
+function meeting(){
+s.showHeld=false
+for(let key in s.skipped)if(s.skipped[key]<s.t)delete s.skipped[key]
+domestic()
+delegatedStart()
+for(let p of [...s.policies])runPolicy(p)
+
+s.contracts??=[];s.phase='会議';s.cards=[];s.titles=[];s.c=0;let pool=[]
+function issue(title,priority,...ids){ids=ids.filter(i=>i!==false&&!s.delegated.some(a=>a.id===i)&&!s.jobs.some(j=>j.n===({industry:7,district:8,academy:9}[i]??i)));if(ids.length)pool.push({title,rank:priority,ids})}
+if(food()<0||s.f<12)issue('食料の確保',s.f+food()*2<5?15:7,0,s.f<14&&5,s.f>=4&&s.h>=30&&'ration',s.m>=8&&'barter',...foreign('import',c=>c.rel>=2),...foreign('aid',c=>s.f<5&&c.aim===0&&c.rel>=1))
+if(free()<4||s.h<55)issue('働き手の不足',free()<2?12:6,1,s.h<55&&'homes',...foreign('workers',c=>c.rel>=3),...foreign('migration',c=>c.rel>=3&&s.f>=10))
+if(s.g<16)issue('復興資金の不足',s.g<6?14:7,s.h>=35&&'levy',s.r>=4&&'studyGrant',...foreign('aid',c=>s.g<6&&c.aim===0&&c.rel>=1),...foreign('loan',c=>c.rel>0&&!s.debt&&s.t<37),3)
+if(s.m<25)issue('建材の調達',s.m<9?8:4,...foreign('matimport',c=>c.rel>=2))
+if(s.x>=3)issue('魔物素材の使い道',s.e<s.max-15?10:6,...foreign('sale',c=>c.rel>=1),...foreign('joint',c=>c.aim===3&&c.rel>=2),s.m<25&&'supply',s.e<s.max&&'shield',s.x>=4&&'analysis',...foreign('repairAid',c=>c.rel>=2&&c.aim===0&&s.e<s.max))
+if(s.r<10||s.countries.some(c=>c.aim===3&&c.rel>=2))issue('技術の導入',5,4,...foreign('exchange',c=>c.rel>=2&& (s.r<10||c.aim===3)))
+let ids=tech.map((v,j)=>j).filter(j=>!has(j)&&prereq(tech[j][2])&&s.r>=tech[j][1]&&s.x>=tech[j][3]);if(ids.length)issue('研究成果の実用化',9,...ids.map(j=>'tech'+j))
+if(s.f>25&&food()>0)issue('食料余剰の活用',6,'exportfood','settle')
+if(s.m>30)issue('資材余剰の活用',5,'exportmat','industry')
+if(s.g>=24&&free()>=3)issue('復興投資',6,'district','academy')
+if(s.g>=10)issue('周辺国との協力',5,...foreign('trade',c=>c.rel>=3&&!c.trade))
+for(let [k,title,test] of [['food','食料の継続確保',c=>food()<0&&c.rel>=2],['mat','建材の継続確保',c=>s.m<25&&c.rel>=2],['export','素材の継続供給',c=>s.x>=4&&c.rel>=2&&(c.aim===1||c.aim===2)],['research','共同研究協定',c=>s.x>=2&&c.rel>=2&&c.aim===3],['defense','防衛協力協定',c=>c.rel>=3&&(c.aim===0||c.aim===4)&&s.e<s.max]])issue(title,6,...s.countries.flatMap((c,j)=>test(c)&&!contract(j,k)?['contract_'+k+'@'+j]:[]));
+for(let a of contracts())if(a.left<=0||a.failed)issue(s.countries[a.country].name+'との'+contractNames[a.kind]+'の'+(a.failed?'再交渉':'更新'),8,'renew_'+a.kind+'@'+a.country,'close_'+a.kind+'@'+a.country);
+if(s.f>15&&s.h>=45)issue('移住者の受け入れ',4,6)
+if(s.g>=16)issue('商業地区の整備',4,3,s.m>=5&&'road')
+for(let [id,[title]] of Object.entries(projects))if(available(id)){
+ let group=pool.find(o=>o.title===title)
+ if(group)group.ids.push(id);else issue(title,4,id)
+}
+if(s.cap)issue('鉱脈の利用方針',s.found?9:4,2,'rights',...foreign('coMine',c=>c.rel>=2),'arsenal')
+if(s.g>=25)issue("複合的な復興計画",6,"policy");
+dispatch(pool,issue)
+for(let o of pool.sort((a,b)=>b.rank-a.rank)){let card=o.ids.filter(i=>!s.cards.flat().includes(i));if(!card.length)continue;s.cards.push(card);s.titles.push(o.title)}
+s.state=seed;s.schema=8}
+function opts(k,all=false){let out=[]
+function add(name,desc,g,m,w,d,run,x=0,r=0,batch=1){if(d&&m){if(has(12))m-=Math.round(m*.1);if(has(16)&&['farmAuto','mineAuto','shop',7].includes(run))m-=Math.round(m*.1);if(has(13)&&d>=3)d--}
+let source=active,ok=s.g>=g&&s.m>=m&&free()>=w&&s.x>=x&&s.r>=r;out.push({source,rank:proposalRank(source,name,g,m,w,d),name,desc:desc+' ｜ '+([['金',g],['材',m],['人',w],['素材',x],['研究',r],['期',d]].filter(a=>a[1]).map(a=>a.join('')).join(' ')||'即時'),ok,act(){if(!ok||!s.cards[k]?.includes(source))return;s.g-=g;s.m-=m;s.x-=x;s.r-=r;if(d){if(run===2||run==='arsenal')s.cap-=batch;s.jobs.push({w,d,n:run,L:batch,name,reserved:run===2})}else if(run===5)s.f+=15;else run();let group=choices.find(g=>g.includes(actionId(source)))
+if(group)delete s.context?.[s.titles[k]]
+s.cards[k]=s.cards[k].filter(v=>(source==='policy'||v!==source)&&(!String(source).includes('@')||actionId(v)!==actionId(source))&&!group?.includes(actionId(v)));if(!s.cards[k].length)s.cards[k]=null}})}
+let active;for(let i of s.cards[k]||[]){active=i;let ci=s.c;if(typeof i==='string'&&i.includes('@')){let parts=i.split('@');i=parts[0];ci=+parts[1]}let c=s.countries[ci];
+if(i==='policy'){policyOptions(add);continue}eventOption(i,c,add);if(projects[i]){if(available(i)){let [,role,n,,g,m,w,d,x,h]=projects[i];add(role+'官　'+n,h,g,m,w,d,i,x)}continue}
+if(typeof i==='number'){if(managed(i)||s.delegated.some(a=>a.id===i)||s.jobs.some(j=>j.n===i))continue;let [n,o,g,m,w,d,h]=plans[i];if(i===2&&has(19))h='資材＋3／期・常勤＋1';if(i==2&&!s.cap)continue;let need=[Math.max(1,Math.ceil((Math.ceil(s.p/5)+3-s.farm)/4)),Math.max(1,Math.ceil((65-s.h)/8)),s.cap,Math.max(1,Math.ceil((s.g/8-s.tax)/3)),Math.max(1,Math.ceil((18-s.r)/6)),1,Math.max(1,Math.ceil((75-s.h)/12))][i];let capacity=Math.min(g?Math.floor(s.g*.65/g):Infinity,m?Math.floor(s.m*.7/m):Infinity,w?Math.floor(Math.max(0,free()-2)/w):Infinity);let q=i===2?1:Math.max(1,Math.min(need,capacity));let names=['農業整備計画','医療整備計画','資源開発計画','商業振興計画','研究計画','備蓄購入','住宅整備計画'];add(o+'官　'+(q>1?names[i]+'（'+q+'件）':n),h+(q>1?' ×'+q+'件':''),g*q,m*q,w*q,d,i,0,0,q);delegatedOption(i,need,add)}
+{
+let a=1
+if(typeof i==='string'&&/^(contract|renew|close)_/.test(i)){let [action,k]=i.split('_'),old=contract(ci,k),flow=terms(ci,k);if(action==='close'&&old&&(old.failed||old.left<=0))add('外交官　契約終了','以後の供給・支払いなし',0,0,0,0,()=>{s.contracts=contracts().filter(v=>v!==old)});else if(action==='contract'&&!old||action==='renew'&&old&&(old.failed||old.left<=0))add('外交官　'+c.name+'と'+contractNames[k]+(old?'を更新':'契約'),'4期・毎期 '+flowText(flow),0,0,0,0,()=>{s.contracts=contracts().filter(v=>v!==old);s.contracts.push({country:ci,kind:k,flow,left:4});c.rel=Math.min(5,c.rel+1)})}
+if(i==='exportfood'&&s.f>=20)add('財務官　余剰食料の輸出','食料−20・金＋12',0,0,0,0,()=>{s.f-=20;s.g+=12})
+if(i==='settle'&&s.f>=15)add('内政官　移住者の誘致','食料−15・人口＋8・労働＋5',4,0,0,0,()=>{s.f-=15;s.p+=8;s.w+=5})
+if(i==='exportmat')add('財務官　資材の輸出','金＋12',0,15,0,0,()=>s.g+=12)
+if(i==='industry')add('開発官　加工産業の育成','収入＋'+(has(15)?5:4)+'／期・常勤＋2',10,12,2,3,7)
+if(i==='district')add('内政官　集落復興計画','農業＋4・人口＋5・労働＋4・幸福＋10・常勤＋1',18,10,3,3,8)
+if(i==='academy')add('開発官　研究拠点の整備','研究＋12・労働＋2',16,8,3,3,9)
+if(i==='analysis')add('開発官　魔物素材の分析','研究＋'+(10+(has(22)?3:0)),4,0,0,0,()=>s.r+=10+(has(22)?3:0),4)
+if(i==='trade'&&!c.trade)add('外交官　'+c.name+'と通商協定','収入＋2／期・関係改善',10,0,0,0,()=>{s.tax+=2;c.trade=true;c.rel=Math.min(5,c.rel+1);s.i++})
+if(i==='workers')add('外交官　'+c.name+'から技術者の受け入れ','人口＋4・労働＋4・研究＋3',10,0,0,0,()=>{s.p+=4;s.w+=4;s.r+=3})
+if(i==='homes')add('内政官　食住の整備','食料＋'+12*a+'・人口＋4・労働＋4・幸福＋8、農業＋2',5,2,0,0,()=>{s.f+=12*a;s.p+=4;s.w+=4;s.h=clamp(s.h+8);s.farm+=2;s.done++})
+if(i==='road')add('財務官　交易路の整備','毎期の収入＋1・資材＋1、影響＋1',9,3,0,0,()=>{s.tax+=1;s.mine++;s.i++;s.done++})
+if(i==='exchange')add('外交官　'+c.name+'と技術交流','研究＋'+(6+2*a)+'・資材＋8',6,0,0,0,()=>{s.r+=6+2*a;s.m+=8;s.done++})
+if(i==='supply')add('軍務官　防衛物資の調達','資材＋14・臨時増員を常勤化（労働＋2）',3,0,0,0,()=>{s.m+=14;s.w+=2;s.done++},3)
+}
+{let friend=()=>{c.rel=Math.min(5,c.rel+1);s.i++},p=3+c.rel+(c.aim===1?3:0)+Math.floor(s.i/10)
+if(i==='loan'&&!s.debt)add('財務官　'+c.name+'の復興融資','金＋20、次期から4期 各'+(9-c.rel-(has(31)?1:0))+'返済',0,0,0,0,()=>{s.g+=20;s.pay=9-c.rel-(has(31)?1:0);s.debt=4;s.lender=ci})
+if(i==='import'&&(food()<0||s.f<12)){let cost=(c.aim===0?2:4)-Number(!!s.built.logistics);add('外交官　'+c.name+'から食料輸入','食料＋12・関係改善',cost,0,0,0,()=>{s.f+=12;friend()})}if(i==='matimport'&&s.m<25)add('外交官　'+c.name+'から資材輸入','資材＋12',(c.aim===0?3:5)-Number(!!s.built.logistics),0,0,0,()=>{s.m+=12;friend()})
+if(i==='joint')add('外交官　'+c.name+'と共同分析','研究＋5・影響＋1・関係改善',0,0,0,0,()=>{s.r+=5;friend()},3)
+if(i==='sale')add('財務官　'+c.name+'へ優先輸出','金＋'+(p*2)+'・関係改善、'+s.countries[c.rival].name+'との関係低下',0,0,0,0,()=>{s.g+=p*2;friend();let v=s.countries[c.rival];v.rel=Math.max(0,v.rel-1)},3)
+if(i==='aid'&&(s.f<5||s.g<6))add('外交官　'+c.name+'の緊急援助','金＋5・食料＋6',0,0,0,0,()=>{s.g+=5;s.f+=6})}
+{if(i==='shield')add('軍務官　結界補充','残量＋'+(has(24)?25:20)+'まで',2,0,0,0,()=>s.e=Math.min(s.max,s.e+(has(24)?25:20)),3)
+tech.forEach(([n,r,b,x,h],j)=>{if(i==='tech'+j&&!has(j)&&prereq(b)&&r<=s.r)add('開発官　'+n,h,0,0,0,0,()=>{s.tech.push(j);if(!j)s.farm+=4;if(j===1)s.mine+=2;if(j===6){s.max+=30;s.e+=30}if(j===7){s.w+=5;s.h=clamp(s.h+10)}if(j===8)s.farm+=4;if(j===14)s.mine+=2;if(j===26){s.w+=3;s.h=clamp(s.h+5)}if(j===29)s.tax+=2},x,r)})
+}}
+let recommendations=new Map()
+for(let a of out){
+ let id=actionId(a.source),role=a.name.split('官')[0]
+ let key=String(a.source).includes('@')?role+'|'+id:a.name
+ let prev=recommendations.get(key)
+ if(!prev||(a.ok!==prev.ok?a.ok:a.rank>prev.rank))recommendations.set(key,a)
+}
+let unique=new Map()
+for(let a of recommendations.values()){
+ a.key=reviewKey(k,a.source,a.name,a.desc)
+ if(unique.has(a.key))continue
+ a.deferred=s.skipped?.[a.key]>=s.t&&!urgent(k,a.source)
+ if(all||s.showHeld||!a.deferred)unique.set(a.key,a)
+}
+return [...unique.values()].sort((a,b)=>Number(a.deferred)-Number(b.deferred)||Number(b.ok)-Number(a.ok)||b.rank-a.rank)}
+function finish(){s.news=[];s.g+=income();if(s.debt)s.debt--;if(s.g<0){s.g=0;s.countries[s.lender??s.c].rel=0;s.news.push('返済難で信用低下')}
+s.f+=food();s.m+=s.mine-(s.damage?2:0);settleContracts();if(s.f<0){s.f=0;s.h-=7;s.w=Math.max((s.sick?2:0)+permanent()+s.units.reduce((a,i)=>a+towers[i][3],0)+s.jobs.reduce((a,j)=>a+j.w,0),s.w-1);s.news.push('食料不足')}else if(s.h>=55&&s.t%3===0){s.p+=3;s.w+=2;s.news.push('移住者＋3')}
+s.jobs=s.jobs.filter(j=>{if(--j.d)return true;let l=j.L;s.news.push(j.name+' 完了');s.done++;
+if(j.n==="arsenal"){s.arsenal=true;staff(0,1);return false}
+if(["survey","wide"].includes(j.n))s.found=true;if(projects[j.n]){projects[j.n][11]();if(!['survey','wide'].includes(j.n))s.built[j.n]=true;return false}
+[()=>{s.farm+=4*l;staff(l,0)},()=>{s.w+=4*l;s.h+=8*l},()=>{s.mine+=(has(19)?3:2)*l;if(!j.reserved)s.cap=Math.max(0,s.cap-l);staff(0,l)},()=>{s.tax+=3*l;s.rate+=l},()=>s.r+=6*l,null,()=>{s.h+=12*l;s.p+=5*l;s.w+=3*l},()=>{staff(0,2,0,has(15)?5:4)},()=>{s.farm+=4;s.p+=5;s.w+=4;s.h+=10;staff(1,0)},()=>{s.r+=12;s.w+=2}][j.n]();return false});for(let key of ["damage","badCrop","sick","ration"])if(s[key])s[key]--;s.h=clamp(s.h);s.t++;meeting()}
+function end(){s.cards.forEach((_,k)=>postpone(k,1));if(s.t%4===0){s.phase='配置';pick=0}else finish()}
+const unlock=i=>i<3||has([0,0,0,2,3,4,5,12,13,15,16,18,20,21,23,25][i])
+function quote(i){let [n,g,m,w]=towers[i];return [n,Math.max(1,g-(s.built.basecamp?2:0)),Math.max(1,m-(s.built.shop?1:0)-(s.arsenal?1:0)),w]}
+function buy(i){let [,g,m,w]=quote(i);if(s.units.length>=34||!unlock(i)||s.g<g||s.m<m||s.x<towerX(i)||free()<w)return false;s.g-=g;s.m-=m;s.x-=towerX(i);s.units.push(i);return true}
+const dist=(a,b)=>Math.hypot(a%10-b%10,Math.floor(a/10)-Math.floor(b/10)),neighbors=Array.from({length:120},(_,a)=>[a+10,a-1,a+1,a-10].filter(b=>b>=0&&b<120&&dist(a,b)==1)),near=a=>neighbors[a]
+const enemyKind=(v,n)=>v===1?0:([0,1,3,2,4,5,6][(n+v)%Math.min(7,v+1)]);const enemyNames=['通常','高速','重装','群体','破壊','飛行','魔耐','ボス'];
+function init(){let support=0;for(let a of defensePartners()){if(Object.entries(a.flow).some(([k,v])=>v<0&&s[k]<-v))continue;for(let [k,v] of Object.entries(a.flow))s[k]+=v;a.paidTurn=s.t;support++}sim={support,tick:0,kill:0,loss:0,foes:[],lines:[],wall:{},remain:7+wave()*2};for(let p in s.board)sim.wall[p]=({2:60,7:48,8:120,9:72}[s.units[s.board[p]]]||24)}
+function step(){let z=sim,t=z.tick++,v=wave();z.lines=[]
+if(z.remain&&t%3===0){let boss=v===10&&z.remain===1,h=boss?150:6+v*3+(z.remain%4===0?4*v:0);let kind=boss?7:enemyKind(v,z.remain);if(kind===3)h=Math.ceil(h*.55);if(kind===2)h*=2;z.foes.push({kind,slow:0,p:(z.remain*7+v+s.id)%10,h,max:h,boss});z.remain--}
+let d={114:0,115:0},q=[114,115];if(z.routes)d=z.routes;else for(let p of q)for(let b of near(p))if(!(b in d)&&!z.wall[b]){d[b]=d[p]+1;q.push(b)}
+z.routes=d;if(z.support&&t%4===0){let target=z.foes.filter(o=>o.h>0).sort((a,b)=>(d[a.p]??999)-(d[b.p]??999))[0];if(target)target.h-=4*z.support;}for(let p in z.wall){if(!z.wall[p])continue;let i=s.units[s.board[p]],[,,,w,r,a,c]=towers[i];if(!c||t%c)continue;let f=z.foes.filter(o=>o.h>0&&dist(o.p,+p)<=r&&(o.kind!==5||![2,8,14].includes(i))).sort((a,b)=>d[a.p]-d[b.p])[0];if(f){z.lines.push([+p,f.p]);for(let o of z.foes)if(o===f||[4,13,15].includes(i)&&dist(o.p,f.p)<=1.5){if(i===14)o.slow=6;else {let magic=[6,15].includes(i);o.h-=a*(o.kind===2&&!magic&&i!==10?.5:o.kind===6&&magic?.5:1)}}}}
+z.foes=z.foes.filter(o=>{if(o.h<=0){z.kill++;return false}let delay=o.kind===1?2:3;if(o.slow>0){o.slow--;delay=Math.ceil(delay/.7)}if(t%delay)return true
+let b=near(o.p).sort((a,b)=>(d[a]??200+dist(a,114))-(d[b]??200+dist(b,114)))[0]
+if(d[o.p]==null)b=near(o.p).sort((a,b)=>dist(a,114)-dist(b,114))[0]
+if(o.kind===5)b=near(o.p).sort((a,b)=>dist(a,114)-dist(b,114))[0];if(o.kind===4){let target=near(o.p).find(p=>z.wall[p]);if(target!==undefined)b=target}if(z.wall[b]&&o.kind!==5){z.routes=null;z.wall[b]=Math.max(0,z.wall[b]-(o.kind===4?16:8));return true}o.p=b;if(b===114||b===115){let cost=o.boss?s.e+1:4+Math.floor(v/3);s.e-=cost;z.loss+=cost;return false}return true})
+if(s.e<0||(!z.remain&&!z.foes.length)||t>1000){let x=Math.floor(z.kill/2),broken=Object.values(z.wall).filter(h=>!h).length;s.m=Math.max(0,s.m-broken*(s.built.basecamp?1:2));s.x+=x;if(!z.loss){s.i+=2;for(let c of s.countries)if(c.aim===0)c.rel=Math.min(5,c.rel+1)}else{s.h=clamp(s.h-Math.min(8,Math.ceil(z.loss/4)))}
+s.result=[v,z.kill,z.loss,x,broken];s.phase=s.e<0||t>1000?'陥落':v===10?'討伐成功':'戦果';s.e=Math.max(0,s.e);return true}}
+function draw(){let c=document.querySelector('canvas'),a=c.getContext('2d'),z=sim,xy=p=>[p%10*60+30,Math.floor(p/10)*60+30];a.textAlign='center';a.font='bold 25px serif'
+for(let i=0;i<120;i++){let [x,y]=xy(i);a.fillStyle=i<10?'#844d3f':i>=110?'#276467':(i+Math.floor(i/10))%2?'#395549':'#415e50';a.fillRect(x-30,y-30,60,60);if([114,115].includes(i)){a.fillStyle='#9bfff0';a.fillText(i===114?'結':'界',x,y+9)}
+if(i in s.board){let j=s.board[i];a.fillStyle=z?.wall[i]===0?'#36322b':j===pick&&!z?'#fff7c5':'#d1ad71';a.fillRect(x-24,y-24,48,48);a.fillStyle='#162d27';a.fillText('弓壁砦連砲重魔強大装貫速長範遅魔'[s.units[j]],x,y+9)}}
+if(!z)return;for(let [u,v] of z.lines){a.beginPath();a.moveTo(...xy(u));a.lineTo(...xy(v));a.strokeStyle='#ffd477';a.lineWidth=4;a.stroke()}
+for(let o of z.foes){let [x,y]=xy(o.p);a.beginPath();a.arc(x,y,o.boss?27:16,0,7);a.fillStyle=['#f08058','#f8cc55','#9baab4','#e9a4c5','#c95a40','#83d5e7','#9c79d8','#b493fd'][o.kind];a.fill();a.fillStyle='#fff';a.fillText(enemyNames[o.kind][0],x,y+8);a.fillRect(x-18,y-23,36*o.h/o.max,4)}}
+function place(e){let r=e.target.getBoundingClientRect(),p=Math.floor((e.clientX-r.left)*10/r.width)+10*Math.floor((e.clientY-r.top)*12/r.height);if(p<10||p>=110)return
+let old=Object.keys(s.board).find(i=>s.board[i]===pick);if(p in s.board){pick=s.board[p]}else{delete s.board[old];s.board[p]=pick;let next=s.units.findIndex((_,j)=>!Object.values(s.board).includes(j));if(next>=0)pick=next}render()}
+function fight(){init();s.phase='迎撃';render();timer=setInterval(()=>{for(let i=0;i<speed;i++)if(step()){clearInterval(timer);sim=null;speed=1;render();return}draw();document.getElementById('live').textContent='撃破 '+sim.kill+'　結界 '+Math.max(s.e,0)},160)}
+let lastView=''
+function render(){let view=[s.id,s.t,s.phase].join('-'),changed=view!==lastView
+let expanded=new Set(changed?[]:Array.from(app.querySelectorAll?.('.agenda[open]')||[],e=>e.id))
+let strip=app.querySelector?.('.units')?.scrollLeft||0,first=true
+lastView=view
+let p=s.phase,c=s.countries[s.c],html='',btn=(n,fn,off=false,cl='')=>'<button class="'+cl+'" onclick="'+fn+'" '+(off?'disabled':'')+'>'+n+'</button>',sg=n=>n>=0?'+'+n:n
+if(p!=='迎撃')try{localStorage.setItem(key,JSON.stringify(s))}catch{}
+if(p==='会議'){
+html='<h2>政務会議　<small style="display:inline">第'+wave()+'波まで '+(4-s.t%4)%4+' 期</small></h2>'+s.news.join(' ・ ')+[['badCrop','不作 食料−4'],['sick','疫病 余力−2'],['damage','損傷 資材−2']].map(([k,t])=>s[k]?'<small>'+t+'／残り'+s[k]+'期</small>':'').join('')+s.jobs.map(j=>'<small>'+j.name+'　残り'+j.d+'期</small>').join('')+s.delegated.map(a=>'<small>委任済み：'+plans[a.id][0]+' 未着工'+a.left+'件（予算確保済み）</small>').join('')
+for(let p of s.policies)if(p.left)html+='<small>'+p.name+'　残予算 金'+p.g+'・材'+p.m+(p.paused?'　人手待ち '+btn('未着工分を中止','cancelRest('+s.policies.indexOf(p)+')'):'')+'</small>'
+s.cards.forEach((card,k)=>{if(!card)return;let o=opts(k);if(!o.length)return;let open=changed?first:expanded.has('case'+k);first=false;html+='<details class=agenda id=case'+k+(open?' open':'')+'><summary><span>'+o.length+'案</span><b>'+ (s.titles?.[k]||'政務')+'</b></summary><div class=body>'+ (s.context?.[s.titles[k]]?'<small><em>'+s.context[s.titles[k]]+'</em></small>':'')+ (card.some(v=>[2,'survey','wide'].includes(v))?'<small>開発可能な鉱脈 '+s.cap+'か所</small>':'')+'<small>'+(o.length>1?(card.includes('rights')?'今期は1か所だけ方針を決定。残りは次期へ':card.includes('policy')?'対象事業が重なる政策は併用不可':card.includes('wide')&&card.includes('survey')?'調査は一案のみ・開発は併用可':''):'')+'</small>'+o.map((a,j)=>btn((a.deferred?'〔見送り中〕':'')+a.name.replace(/^([^　]+官)　/,'<strong>$1</strong>')+'<small>'+a.desc.replace(' ｜ ','</small><small class=cost>')+'</small>','opts('+k+')['+j+'].act();render()',!a.ok,'opt')).join('')+btn('見送る','postpone('+k+',2);render()')+'</div></details>'})
+let held=s.cards.reduce((n,card,k)=>n+(card?opts(k,true).filter(a=>a.deferred).length:0),0)
+if(held&&!s.showHeld)html+=btn('見送り中の提案も表示（'+held+'件）','showHeld()')
+html+=btn(s.t%4?'残りを見送り、次の期へ':'残りを見送り、防衛配置へ','end();render()',false,'go')
+}else if(['配置','迎撃'].includes(p)){html='<h2>第'+wave()+'波　'+(7+wave()*2)+'体'+(wave()===10?'・ボス含む':'')+'</h2><small>侵攻予告：'+[...new Set(Array.from({length:7+wave()*2},(_,i)=>enemyNames[wave()===10&&i===0?7:enemyKind(wave(),i+1)]))].join('・')+'</small><canvas width=600 height=720 '+(sim?'':'onclick="place(event)"')+'></canvas>'
+if(sim)html+='<b id=live></b><br>'+[0,1,3].map(i=>btn(i?i+'倍':'停止','speed='+i)).join('')
+else html+='<small>防衛協力国 '+defensePartners().length+'（契約費を支払える国が援護射撃）</small><small>施設を選び、空きマスで配置・移設。赤い辺から中央下へ侵攻。</small><div class=units>'+s.units.map((i,j)=>btn(towers[i][0]+(Object.values(s.board).includes(j)?'':'＋'),'pick='+j+';render()',false,pick===j?'on':'')).join('')+'</div><small>選択中　射程 '+towers[s.units[pick]][4]+'　威力 '+towers[s.units[pick]][5]+'</small><section><b>軍務官　増設</b><br>'+towers.map((_,i)=>quote(i)).map(([n,g,m,w],i)=>unlock(i)?btn(n+' 金'+g+' 材'+m+' 人'+w+(towerX(i)?' 素'+towerX(i):''),'buy('+i+');pick=s.units.length-1;render()',s.units.length>=34||s.g<g||s.m<m||s.x<towerX(i)||free()<w):'').join('')+'</section>'+btn('迎撃開始','fight()',Object.keys(s.board).length<s.units.length,'go')
+}else{let [v,k,e,x,b]=s.result;html='<section><h2>第'+v+'波　'+p+'</h2>撃破 '+k+' / '+(7+2*v)+'　素材＋'+x+'<br>結界消費 '+e+'　損壊 '+b+'基<small>自動修復費は1基あたり資材'+(s.built.basecamp?1:2)+'まで</small></section>'+(p==='戦果'?btn('政務へ','finish();render()',false,'go'):'')}
+app.innerHTML='<header><h1>森境の砦</h1>第 '+s.t+' / 40 期　'+p+'</header><div class=hud>'+['金 '+s.g+'('+sg(income())+')','食 '+s.f+'('+sg(food())+')','材 '+s.m+'('+sg(s.mine-(s.damage?2:0))+')','素材 '+s.x,'研究 '+s.r,'余力 '+free()].map(n=>'<span>'+n.replace(/[(]([+-]\d+)[)]/,(_,v)=>' <i class='+ (v.startsWith('-')?'loss':'gain')+'>'+v+'</i>')+'</span>').join('')+'</div><small>結界 '+s.e+' / '+s.max+'　人口 '+s.p+'　幸福 '+s.h+'　影響 '+s.i+'</small><progress max='+s.max+' value='+s.e+'></progress>'+html+(sim?'':'<details><summary>国情報・周辺国・研究系統</summary>労働力 '+s.w+'　常勤 '+permanent()+'　防衛 '+s.units.reduce((n,i)=>n+towers[i][3],0)+'　事業 '+s.jobs.reduce((n,j)=>n+j.w,0)+'<br>返済 残り'+s.debt+'期<hr>'+s.countries.map(a=>a.name+'　友好'+a.rel+'　'+['防衛重視','優先確保','安価な調達','共同研究','勢力均衡'][a.aim]+'　対立 '+s.countries[a.rival].name).join('<br>')+'<hr>国内開発　'+(s.arsenal?'軍需鉱山稼働中・':'')+'鉱脈 '+s.cap+'か所が開発可能<br>'+(s.hidden?'未調査地域あり':'調査完了')+'　常勤削減 '+savings()+'人<br>'+Object.keys(s.built).map(id=>projects[id][2]).join('・')+'<hr>継続契約<br>'+contracts().map(a=>s.countries[a.country].name+' '+contractNames[a.kind]+' '+(a.failed?'履行不能':a.left?'残り'+a.left+'期':'満了')+' '+flowText(a.flow)).join('<br>')+'<hr>'+tech.map(([n,r,b,x,d],i)=>(has(i)?'済 ':'')+((Array.isArray(b)?b:b<0?[]:[b]).map(j=>tech[j][0]).join('・')||'')+'　'+n+'　研'+r+' 素'+x+'<small>'+d+'</small>').join('')+'</details><footer>試作 0.18　#'+s.id+btn('新しい国','resetRun()')+'</footer>');if(changed&&typeof window!=='undefined')window.scrollTo(0,0)
+let bar=app.querySelector?.('.units')
+if(bar){bar.scrollLeft=strip;let el=bar.querySelector('.on');if(el)bar.scrollLeft=el.offsetLeft-bar.offsetLeft-(bar.clientWidth-el.offsetWidth)/2}
+if(document.querySelector('canvas'))draw()}
+function cancelRest(i){let p=s.policies[i];if(!p?.paused)return;p.left=0;runPolicy(p);render()}
+function resetRun(){if(confirm('現在の記録を消して新しく始めますか？')){start(Date.now()%100000);render()}}
+try{s=JSON.parse(localStorage.getItem(key));if(s&&s.phase==='会議'&&s.schema!==8){seed=s.state;meeting()}}catch{}if(!s)start(Date.now()%100000);domestic();seed=s.state;render()
+</script></html>
